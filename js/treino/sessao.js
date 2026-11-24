@@ -8,6 +8,7 @@ import {
   temCargaDeTrabalho,
   PAUSA_DO_AQUECIMENTO,
 } from './aquecimento.js';
+import { regras } from '../planos/index.js';
 import { hojeISO, diferencaDias } from '../util/datas.js';
 import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO } from '../dados/regioes.js';
 
@@ -50,8 +51,8 @@ export function iniciarSessao(estado, treinoId) {
   return estado.sessaoEmAndamento;
 }
 
-// Exercícios da sessão, com as séries válidas e, no 1º composto de cada
-// região, as séries de aquecimento.
+// Exercícios da sessão, com as séries válidas e, nos planos com aquecimento
+// em séries, as de aquecimento no 1º composto de cada região.
 function montarItens(estado, treino, circuito, fase) {
   const itens = treino.exercicios
     .filter((item) => item.exercicioId)
@@ -64,7 +65,7 @@ function montarItens(estado, treino, circuito, fase) {
       aquecimento: [],
       series: seriesIniciais(estado, item.exercicioId, item.alvo, circuito ? treino.voltas : item.series),
     }));
-  if (!circuito) {
+  if (regras.aquecimentoEmSeries && !circuito) {
     for (const i of indicesComAquecimento(itens.map((item) => item.exercicioId))) {
       itens[i].aquecimento = aquecimentoInicial(estado, itens[i].exercicioId, fase);
     }
@@ -143,7 +144,7 @@ function cardioInicial(estado, treino) {
     .filter((sessao) => sessao.cardio)
     .sort((a, b) => a.data.localeCompare(b.data));
   const ultimo = anteriores.filter((sessao) => opcoes.some((tipo) => tipo.id === sessao.cardio.tipo)).at(-1)?.cardio;
-  const tipo = ultimo?.tipo ?? opcoes[0]?.id ?? 'esteira';
+  const tipo = ultimo?.tipo ?? opcoes[0]?.id ?? regras.cardioPadrao;
   const sugerido = sugestaoDeMinutos(estado, meta);
   const planejado = Boolean(meta.intervalado);
   return {

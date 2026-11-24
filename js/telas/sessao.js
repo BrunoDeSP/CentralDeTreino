@@ -31,6 +31,7 @@ import {
   pausaDepoisDaSerie,
 } from '../treino/sessao.js';
 import { REPS_SEM_CARGA } from '../treino/aquecimento.js';
+import { regras } from '../planos/index.js';
 import {
   prepararAudio,
   agendarBipe,
@@ -298,7 +299,7 @@ function orientacoes(sessao, treino, ciclo) {
   const fase = ciclo?.fase ? buscarFase(ciclo.fase) : null;
   const linhas = [];
   if (treino.aquecimento) {
-    linhas.push(html`<p><strong>Aquecimento (${treino.aquecimento} min):</strong> 5 min leves na esteira ou bike são opcionais. O aquecimento que conta já está nas séries marcadas como <em>aquecimento</em>, no 1º composto de cada região.</p>`);
+    linhas.push(html`<p><strong>Aquecimento (${treino.aquecimento} min):</strong> ${regras.textoDoAquecimento}</p>`);
   }
   if (fase && sessao.itens.length) {
     linhas.push(html`<p><strong>${fase.nome}:</strong> a última repetição sai com ${fase.sobrando} sobrando (esforço ${10 - fase.sobrando} de 10).${fase.id === 'leve' ? ' Mesmas cargas, metade das séries.' : ''}</p>`);

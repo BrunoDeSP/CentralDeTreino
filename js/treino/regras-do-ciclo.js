@@ -1,6 +1,7 @@
 import { montarTreinos, montarExtra } from './gerador.js';
 import { CONFIG } from '../config.js';
 import { FASES, PROXIMA_FASE, OPCOES, DIAS_A_MAIS, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
+import { regras } from '../planos/index.js';
 import { hojeISO, somarDias, diferencaDias } from '../util/datas.js';
 
 // Regras do ciclo de treino.
@@ -239,15 +240,7 @@ export function sugerirProximoCiclo(estado, data = hojeISO()) {
     return sugestao(anterior.fase, 2, `${placar}: o plano repete a ${buscarFase(anterior.fase).nome} por mais 2 semanas.`);
   }
   const fase = PROXIMA_FASE[anterior.fase];
-  if (fase === 'construcao' && anterior.fase === 'adaptacao') {
-    lembretes.push('Checagem da semana 4: medir a cintura (meta: abaixo de 82,5 cm) e fazer a bioimpedância, se ainda não fez.');
-    if (anterior.diasPorSemana < 4) lembretes.push('O plano sugere passar para 4 dias por semana, inferior e superior.');
-  }
-  if (fase === 'consolidacao') {
-    lembretes.push('Hora da bioimpedância da semana 8: ela decide a dieta e se dá para passar para 5 dias.');
-    if (anterior.diasPorSemana < 4) lembretes.push('Nesta fase o plano pede 4 ou 5 dias por semana.');
-  }
-  if (anterior.fase === 'leve') lembretes.push('Hora das medidas e da bioimpedância antes da nova rodada.');
+  lembretes.push(...regras.lembretesDoProximoCiclo(anterior, fase));
   return sugestao(fase, buscarFase(fase).semanas, `${placar}: pode avançar para a ${buscarFase(fase).nome}.`);
 }
 
