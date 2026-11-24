@@ -1,4 +1,4 @@
-// Banco de exercícios do plano do Bruno (seção "Exercícios" do plano).
+// Banco de exercícios do plano de hipertrofia (seção "Exercícios" do plano).
 // O plano completo fica fora deste repositório, porque tem dados pessoais;
 // o resumo das regras que o site aplica está no CLAUDE.md.
 //

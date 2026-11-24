@@ -1,6 +1,6 @@
 // Regiões do corpo usadas na aba Exercícios e os tipos de cardio, com o
 // passo a passo de cada aparelho (seções "Exercícios" e "Cardio na esteira"
-// do plano do Bruno, que fica fora deste repositório).
+// do plano de hipertrofia, que fica fora deste repositório).
 
 export const REGIOES = [
   { id: 'inferiores', nome: 'Inferiores', descricao: 'Pernas e glúteos', padroes: ['agachar', 'quadril', 'unilateral'] },

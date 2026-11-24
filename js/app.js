@@ -40,8 +40,8 @@ const pilha = []; // hashes visitados, para o botão "Voltar"
 
 function lerRota() {
   const [nome, ...params] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  // Sem perfil escolhido, a única tela é "Quem está treinando?"; com perfil,
-  // ela não existe mais.
+  // Sem plano escolhido, a única tela é a da escolha; com plano, ela não
+  // existe mais.
   if (!temPerfil()) return { nome: 'perfil', params: [] };
   if (nome === 'perfil') return { nome: 'hoje', params: [] };
   return ROTAS[nome] ? { nome, params } : { nome: 'hoje', params: [] };
@@ -162,9 +162,9 @@ window.addEventListener('hashchange', () => {
 });
 
 async function iniciar() {
-  // Sem perfil escolhido, a tela "Quem está treinando?" vem antes de tudo: o
-  // app não carrega o estado nem liga a cópia na planilha, porque ainda não
-  // sabe de quem são os dados deste celular.
+  // Sem plano escolhido, a tela de escolha vem antes de tudo: o app não
+  // carrega o estado nem liga a cópia na planilha, porque ainda não sabe de
+  // qual plano são os dados deste celular.
   if (!temPerfil()) {
     history.replaceState(null, '', '#/perfil');
     pilha.push(location.hash);
@@ -181,7 +181,7 @@ async function iniciar() {
   iniciarSincronizacao(); // cópia na planilha, se estiver conectada
 }
 
-// Recado deixado antes de um recarregamento (a troca de perfil recarrega a
+// Recado deixado antes de um recarregamento (a troca de plano recarrega a
 // página, e um aviso na tela se perderia).
 function mostrarRecado() {
   const recado = pegarRecado();

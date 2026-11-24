@@ -1,8 +1,8 @@
 import { html } from '../../ui/html.js';
 
-// O que muda do plano do Bruno para o da Talita. Tudo o que o motor faz
-// diferente de um plano para o outro passa por aqui, em vez de virar um "if"
-// no gerador. Os valores abaixo são o comportamento do site dele.
+// O que muda do plano de hipertrofia para o de emagrecimento. Tudo o que o
+// motor faz diferente de um plano para o outro passa por aqui, em vez de virar
+// um "if" no gerador. Os valores abaixo reproduzem o site de origem.
 
 export const regras = {
   // Na Hipertrofia, quantos compostos do começo ganham 1 série.

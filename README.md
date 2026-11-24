@@ -6,13 +6,13 @@ Durante o treino, o app mostra uma série por vez com a carga sugerida,
 registra o que você fez e cuida da pausa. No Início ficam o botão do treino e
 o rastreador de hábitos.
 
-O mesmo site atende dois planos, um por perfil: o da Talita (emagrecimento) e
-o do Bruno (hipertrofia).
+O mesmo site atende dois planos, um por perfil: emagrecimento e hipertrofia.
 
-## Perfis
+## Planos e perfis
 
 O app funciona igual para os dois; o que muda é o plano. Na primeira abertura,
-o celular pergunta **"Quem está treinando?"** e a resposta fica guardada nele.
+o celular pergunta **"Qual é o seu plano?"** e a resposta fica guardada nele.
+No código, essa escolha se chama perfil.
 
 - Os ciclos, o histórico, as cargas, os hábitos e a conexão com a planilha de
   cada perfil ficam em chaves separadas do `localStorage`
@@ -85,21 +85,21 @@ cardio (`regioes.js`) e o `regras.js`, que diz o que o motor faz diferente de
 um plano para o outro. O motor em si (`js/treino/`) é o mesmo para os dois, e
 `js/dados/` só reexporta o plano do perfil ativo.
 
-| Opção do `regras.js`       | Talita                          | Bruno                       |
+| Opção do `regras.js`       | Emagrecimento                   | Hipertrofia                 |
 | -------------------------- | ------------------------------- | --------------------------- |
 | `compostosQueGanhamSerie`  | 2                               | 3                           |
 | `fasesComTiros`            | todas menos a semana leve       | Construção e Hipertrofia    |
 | `tirosNoCardioLongo`       | não                             | sim                         |
 | `aquecimentoEmSeries`      | não                             | sim                         |
 | `cardioPadrao`             | bike                            | esteira                     |
-| `textoDoAquecimento`       | o texto dela                    | o texto dele                |
-| `lembretesDoProximoCiclo`  | os lembretes dela               | os dele                     |
+| `textoDoAquecimento`       | o texto do plano                | o texto do plano            |
+| `lembretesDoProximoCiclo`  | os lembretes do plano           | os do plano                 |
 
 O check-up médico e o botão "Joelho incomodou" funcionam igual nos dois.
 
-### O plano da Talita (emagrecimento)
+### O plano de emagrecimento
 
-O plano do PDF "Treino para emagrecimento" está em `js/planos/talita/`:
+O plano do PDF "Treino para emagrecimento" está em `js/planos/emagrecimento/`:
 
 - **Exercícios** (`exercicios.js`): os 23 do plano, cada um com a dica de
   execução e uma alternativa para quando o aparelho estiver ocupado. O
@@ -146,11 +146,11 @@ O plano do PDF "Treino para emagrecimento" está em `js/planos/talita/`:
 - **Aquecimento geral:** bike leve, mobilidade de quadril e tornozelo e uma
   série leve do primeiro exercício. Este plano não usa séries de aquecimento.
 
-### O plano do Bruno (hipertrofia)
+### O plano de hipertrofia
 
-O plano do Bruno está em `js/planos/bruno/`. O documento completo dele fica
-fora deste repositório, porque tem dados pessoais; o resumo das regras que o
-site aplica está no `CLAUDE.md`.
+Está em `js/planos/hipertrofia/`. O documento completo do plano fica fora
+deste repositório, porque tem dados pessoais; o resumo das regras que o site
+aplica está no `CLAUDE.md`.
 
 - **Exercícios** (`exercicios.js`): os 36 do plano, cada um com a dica de
   execução e uma alternativa para quando o aparelho estiver ocupado. O
@@ -294,8 +294,8 @@ central-de-treino/
     │   └── regioes.js          regiões do corpo e tipos de cardio
     ├── planos/
     │   ├── index.js            escolhe o plano pelo perfil ativo
-    │   ├── talita/             exercicios, modelos, regioes e regras do plano dela
-    │   └── bruno/              o mesmo, do plano dele
+    │   ├── emagrecimento/      exercicios, modelos, regioes e regras do plano
+    │   └── hipertrofia/        o mesmo, do outro plano
     ├── habitos/
     │   └── regras-dos-habitos.js  metas, contagens e resumo do mês
     ├── treino/
@@ -353,13 +353,14 @@ fases). Serve para conferir que uma mudança no motor não mexeu em nenhum dos
 planos sem querer:
 
 ```
-node testes/gerar-referencia.mjs . /tmp/depois-talita.json talita
-node testes/comparar-referencia.mjs testes/referencia-talita.json /tmp/depois-talita.json talita
+node testes/gerar-referencia.mjs . /tmp/depois.json emagrecimento
+node testes/comparar-referencia.mjs testes/referencia-emagrecimento.json /tmp/depois.json emagrecimento
 ```
 
-O mesmo com `bruno`. Os arquivos `testes/referencia-*.json` foram gerados dos
-dois sites antes da unificação; o comparador só aceita as diferenças previstas
-na conversão do plano da Talita e falha em qualquer outra.
+O mesmo com `hipertrofia`. Os arquivos `testes/referencia-*.json` foram
+gerados dos dois sites antes da unificação; o comparador só aceita as
+diferenças previstas na conversão do plano de emagrecimento e falha em
+qualquer outra.
 
 ## Publicar e atualizar no GitHub Pages
 
@@ -482,11 +483,9 @@ mudado nelas se perde. Os mais recentes ficam em cima.
 
 ## Próximos passos
 
-1. Dados separados por plano, para o do Bruno e o da Talita conviverem no
-   mesmo app.
-2. Pergunta de local de treino (academia ou casa) na tela de novo ciclo.
-3. Avaliações (bioimpedância, cintura) e dieta.
-4. Faixa de 6 a 10 repetições nos quatro principais a partir da semana 9
+1. Pergunta de local de treino (academia ou casa) na tela de novo ciclo.
+2. Avaliações (bioimpedância, cintura) e dieta.
+3. Faixa de 6 a 10 repetições nos quatro principais a partir da semana 9
    (o plano deixa opcional).
 
 ---

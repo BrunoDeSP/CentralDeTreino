@@ -1,8 +1,8 @@
 # Central de Treino
 
 Site pessoal de treino e hábitos, usado no celular durante a academia. Um
-código, um endereço e dois perfis: o da Talita (emagrecimento) e o do Bruno
-(hipertrofia e definição), com a mesma lógica de funcionamento.
+código, um endereço e dois planos: emagrecimento e hipertrofia, com a mesma
+lógica de funcionamento.
 
 ## Stack
 
@@ -15,15 +15,16 @@ código, um endereço e dois perfis: o da Talita (emagrecimento) e o do Bruno
 
 ## Perfis e planos
 
-Cada celular escolhe o perfil uma vez, na primeira abertura, e pode trocar em
-Configurações. O perfil decide **as chaves dos dados** e **qual plano carrega**.
+Cada celular escolhe o plano uma vez, na primeira abertura, e pode trocar em
+Configurações. A escolha decide **as chaves dos dados** e **qual plano carrega**.
+No código, essa escolha se chama perfil.
 
 ```
 js/perfil.js        perfil ativo, chaves de cada um e migração dos dados antigos
 js/planos/
   index.js          escolhe o plano pelo perfil ativo
-  talita/  exercicios.js  modelos.js  regioes.js  regras.js
-  bruno/   exercicios.js  modelos.js  regioes.js  regras.js
+  emagrecimento/  exercicios.js  modelos.js  regioes.js  regras.js
+  hipertrofia/    exercicios.js  modelos.js  regioes.js  regras.js
 js/dados/           fachadas: reexportam exercicios, modelos e regioes do plano ativo
 ```
 
@@ -39,19 +40,19 @@ Regras da arquitetura, para não quebrar um plano ao mexer no outro:
   planos vira opção em `js/planos/<perfil>/regras.js`, nunca um `if` por
   perfil no gerador:
 
-  | Opção                      | Talita                     | Bruno                    |
+  | Opção                      | Emagrecimento              | Hipertrofia              |
   | -------------------------- | -------------------------- | ------------------------ |
   | `compostosQueGanhamSerie`  | 2                          | 3                        |
   | `fasesComTiros`            | todas menos a semana leve  | Construção e Hipertrofia |
   | `tirosNoCardioLongo`       | não                        | sim                      |
   | `aquecimentoEmSeries`      | não                        | sim                      |
-  | `textoDoAquecimento`       | o texto dela               | o texto dele             |
+  | `textoDoAquecimento`       | o texto de cada plano      | o texto de cada plano    |
   | `cardioPadrao`             | bike                       | esteira                  |
-  | `lembretesDoProximoCiclo`  | os lembretes dela          | os dele                  |
+  | `lembretesDoProximoCiclo`  | os lembretes de cada plano | os de cada plano         |
 
 - **Os treinos são identificados por chave** (`inteiro-a`, `inferior-a`,
   `cardio-core`…). A letra da anilha sai de `modelo.letra` quando o plano tem
-  uma (Talita) e da posição na semana quando não tem (Bruno).
+  uma (emagrecimento) e da posição na semana quando não tem (hipertrofia).
 - **O perfil só muda com o recarregamento da página.** `escolherPerfil` e
   `esquecerPerfil` chamam `location.reload()`. Por isso os módulos podem
   calcular a chave e o plano uma vez, no carregamento.
@@ -62,7 +63,7 @@ Regras da arquitetura, para não quebrar um plano ao mexer no outro:
 
 ## Regras que o site aplica, por plano
 
-### Plano da Talita (emagrecimento)
+### Plano de emagrecimento
 
 Fonte: o PDF "Treino para emagrecimento".
 
@@ -82,12 +83,12 @@ Fonte: o PDF "Treino para emagrecimento".
 - **Aquecimento:** só o geral, em minutos. Este plano não usa séries de
   aquecimento.
 
-### Plano do Bruno (hipertrofia)
+### Plano de hipertrofia
 
 O documento completo do plano **não fica neste repositório**: ele tem dados
-pessoais (peso, medidas e metas) e o repositório é público. Fica no computador
-do Bruno, e está no `.gitignore` como `docs/treino-hipertrofia-bruno.md`. Se o
-plano mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
+pessoais (peso, medidas e metas) e o repositório é público. Fica só no
+computador, e o `.gitignore` cobre `docs/treino-hipertrofia-*.md`. Se o plano
+mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
 
 - **Dias por semana escolhem a divisão:** 1 dia treino único; 2 e 3 dias corpo
   inteiro; 4 dias inferior/superior; 5 dias superior/inferior mais
@@ -140,7 +141,8 @@ plano mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
 - Não quebrar um plano ao mexer no outro: a lógica é compartilhada, os dados
   de cada plano são separados.
 - Nada de dado pessoal (peso, medidas, metas) em arquivo versionado. Falta
-  resolver um resto: o lembrete da semana 4, em `js/planos/bruno/regras.js`,
+  resolver um resto: o lembrete da semana 4, em
+  `js/planos/hipertrofia/regras.js`,
   cita a meta de cintura. É texto que aparece na tela, então tirá-lo muda o
   app — decidir à parte se vale trocar por uma frase sem número.
 - Ao terminar uma alteração, entregar o projeto completo organizado nas pastas

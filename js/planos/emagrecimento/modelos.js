@@ -1,4 +1,4 @@
-// O plano da Talita dentro do app: fases, treinos por dias da semana e cardio.
+// O plano de emagrecimento dentro do app: fases, treinos por dias da semana e cardio.
 // Fonte: o PDF "Treino para emagrecimento".
 //
 // As tabelas abaixo trazem as séries da Construção. O gerador ajusta para a
@@ -134,7 +134,7 @@ const TREINOS = {
 // - intervalado: treino que leva os tiros da semana.
 // - intervaladoExtra: o 2º intervalado da semana, só na Consolidação.
 // - maisSeries: quantos exercícios do começo levam 1 série a mais (o plano
-//   dela não usa; é o mesmo campo do plano do Bruno).
+//   de emagrecimento não usa; é o mesmo campo do de hipertrofia).
 export const OPCOES = {
   1: { sequencia: ['inteiro-a'], tempo: '1h30', cardio: [30, 40], intervalado: null, intervaladoExtra: null, maisSeries: 0, nome: 'Corpo inteiro, 1 treino', descricao: 'Para semana muito corrida: só o Treino A. Não serve de rotina.' },
   2: { sequencia: ['inteiro-a', 'inteiro-b'], tempo: '1h30', cardio: [30, 40], intervalado: 'inteiro-b', intervaladoExtra: null, maisSeries: 0, nome: 'Corpo inteiro em 2 treinos', descricao: 'A e B trabalham o corpo todo. Se der, some 2 cardios de 30 min em outros dias.' },

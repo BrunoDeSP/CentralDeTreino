@@ -2,8 +2,9 @@
 //
 //   node testes/comparar-referencia.mjs <antes.json> <depois.json> <plano>
 //
-// O plano (talita ou bruno) diz quais diferenças são esperadas. Na conversão
-// do plano da Talita para o formato por chave, estas são aceitas:
+// O plano (emagrecimento ou hipertrofia) diz quais diferenças são esperadas.
+// Na conversão do plano de emagrecimento para o formato por chave, estas são
+// aceitas:
 //
 //   - campo novo "modelo" nos treinos (a chave do modelo);
 //   - campo novo "nome" nos treinos do resumoDoModelo;
@@ -16,24 +17,24 @@ import { readFileSync } from 'node:fs';
 
 const [antes, depois, plano] = process.argv.slice(2);
 if (!antes || !depois || !plano) {
-  console.error('Uso: node testes/comparar-referencia.mjs <antes.json> <depois.json> <talita|bruno>');
+  console.error('Uso: node testes/comparar-referencia.mjs <antes.json> <depois.json> <emagrecimento|hipertrofia>');
   process.exit(1);
 }
 
 const ESPERADAS = {
-  talita: [
+  emagrecimento: [
     /^treinos\.[^.]+\.\d+\.modelo$/,
     /^extras\.[^.]+\.modelo$/,
     /^extras\.[^.]+\.extra\.origem$/,
     /^extras\.[^.]+\.extra\.divisao$/,
     /^resumos\.\d+\.treinos\.\d+\.nome$/,
   ],
-  bruno: [],
+  hipertrofia: [],
 };
 
 const esperadas = ESPERADAS[plano];
 if (!esperadas) {
-  console.error(`Plano desconhecido: ${plano}. Use talita ou bruno.`);
+  console.error(`Plano desconhecido: ${plano}. Use emagrecimento ou hipertrofia.`);
   process.exit(1);
 }
 

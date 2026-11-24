@@ -1,4 +1,4 @@
-// O plano do Bruno dentro do app: fases, treinos por dias da semana e cardio.
+// O plano de hipertrofia dentro do app: fases, treinos por dias da semana e cardio.
 // Fonte: seções "Regras do plano", "Opções por dias na semana" e "Primeiras
 // 12 semanas" do plano, que fica fora deste repositório (tem dados pessoais).
 // O resumo das regras que o site aplica está no CLAUDE.md.

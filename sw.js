@@ -5,7 +5,7 @@
 // atualização. Sem internet, usa a cópia guardada. Ao criar arquivos novos,
 // adicione-os em ARQUIVOS para já ficarem disponíveis offline.
 
-const CACHE = 'central-de-treino-v11';
+const CACHE = 'central-de-treino-v12';
 
 const ARQUIVOS = [
   './',
@@ -29,14 +29,14 @@ const ARQUIVOS = [
   './js/dados/regioes.js',
   './js/habitos/regras-dos-habitos.js',
   './js/planos/index.js',
-  './js/planos/talita/exercicios.js',
-  './js/planos/talita/modelos.js',
-  './js/planos/talita/regioes.js',
-  './js/planos/talita/regras.js',
-  './js/planos/bruno/exercicios.js',
-  './js/planos/bruno/modelos.js',
-  './js/planos/bruno/regioes.js',
-  './js/planos/bruno/regras.js',
+  './js/planos/emagrecimento/exercicios.js',
+  './js/planos/emagrecimento/modelos.js',
+  './js/planos/emagrecimento/regioes.js',
+  './js/planos/emagrecimento/regras.js',
+  './js/planos/hipertrofia/exercicios.js',
+  './js/planos/hipertrofia/modelos.js',
+  './js/planos/hipertrofia/regioes.js',
+  './js/planos/hipertrofia/regras.js',
   './js/treino/aquecimento.js',
   './js/treino/gerador.js',
   './js/treino/historico.js',

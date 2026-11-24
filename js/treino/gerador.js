@@ -24,7 +24,7 @@ import {
 // primeiros compostos (quantos, cada plano diz em compostosQueGanhamSerie, até
 // 4); semana leve = metade das séries da 3ª fase. Os exercícios que entram na
 // semana 5 só aparecem a partir da Construção; antes disso vale o exercício da
-// linha (só o plano do Bruno usa isso).
+// linha (só o plano de hipertrofia usa isso).
 
 // Cada treino da semana leva a cor de uma anilha olímpica, na ordem em que
 // aparece: A vermelha, B azul, C amarela, D verde, E branca, F preta. Os dias
@@ -33,8 +33,8 @@ const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const letraDaPosicao = (posicao) => LETRAS[Math.min(posicao, LETRAS.length - 1)];
 
-// A letra sai do modelo quando ele tem uma (plano da Talita, em que o Treino E
-// é sempre o E); se não tem, sai da posição na semana (plano do Bruno).
+// A letra sai do modelo quando ele tem uma (plano de emagrecimento, em que o
+// Treino E é sempre o E); se não tem, sai da posição na semana (hipertrofia).
 const letraDoModelo = (chave, posicao) => buscarModelo(chave)?.letra ?? letraDaPosicao(posicao);
 
 export function montarTreinos({ diasPorSemana, fase = 'construcao' }) {
@@ -79,7 +79,7 @@ export function montarExtra({ diasPorSemana, fase = 'construcao', posicao, seman
   const chave = grupo ? GRUPOS_A_MAIS[grupo].chaves[vezesDoGrupo % 2] : item.chave;
   const opcaoDoTotal = OPCOES[total];
   // Inferior e Superior que entram numa semana de corpo inteiro podem ter nome
-  // e anilha próprios (as anilhas I e S do plano da Talita).
+  // e anilha próprios (as anilhas I e S do plano de emagrecimento).
   const comoExtra = grupo ? GRUPOS_A_MAIS[grupo].comoExtra?.[chave] ?? null : null;
   // Um dia só de cardio é o melhor lugar para os tiros: não tem perna nenhuma.
   const noCardioLongo = regras.tirosNoCardioLongo && Boolean(DIAS_DE_CARDIO[chave]);

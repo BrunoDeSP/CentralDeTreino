@@ -1,8 +1,8 @@
 import { html } from '../../ui/html.js';
 
-// O que muda do plano da Talita para o do Bruno. Tudo o que o motor faz
-// diferente de um plano para o outro passa por aqui, em vez de virar um "if"
-// no gerador. Os valores abaixo são o comportamento do site dela.
+// O que muda do plano de emagrecimento para o de hipertrofia. Tudo o que o
+// motor faz diferente de um plano para o outro passa por aqui, em vez de virar
+// um "if" no gerador. Os valores abaixo reproduzem o site de origem.
 
 export const regras = {
   // Na Consolidação, quantos compostos do começo ganham 1 série.
@@ -14,7 +14,7 @@ export const regras = {
   // O dia a mais de cardio longo pode levar os tiros da semana.
   tirosNoCardioLongo: false,
 
-  // Séries de aquecimento antes das válidas (só no plano do Bruno).
+  // Séries de aquecimento antes das válidas (só no plano de hipertrofia).
   aquecimentoEmSeries: false,
 
   // Aquecimento geral, nas orientações do treino em andamento.

@@ -1,9 +1,9 @@
-// Quem está treinando neste celular.
+// Qual plano este celular segue.
 //
 // Os dois planos moram no mesmo site, no mesmo endereço, e por isso dividem o
 // mesmo localStorage. O perfil é o que separa os dados: cada um tem as
 // próprias chaves, com os ciclos, as cargas, os hábitos e a conexão com a
-// planilha. Um celular escolhe o perfil uma vez, na primeira abertura
+// planilha. Um celular escolhe o plano uma vez, na primeira abertura
 // (js/telas/perfil.js), e pode trocar nas Configurações.
 //
 // O perfil é lido uma vez, quando este módulo carrega, e só muda com o
@@ -12,8 +12,8 @@
 // trocar de perfil sem recarregar.
 
 export const PERFIS = {
-  talita: { nome: 'Talita', plano: 'Emagrecimento' },
-  bruno: { nome: 'Bruno', plano: 'Hipertrofia' },
+  emagrecimento: { nome: 'Emagrecimento', descricao: 'Com cardio e intervalado' },
+  hipertrofia: { nome: 'Hipertrofia', descricao: 'Com séries de aquecimento' },
 };
 
 export const CHAVE_DO_PERFIL = 'central-de-treino-perfil';
@@ -42,8 +42,8 @@ export function nomeDoPerfil(id = escolhido) {
 // Chaves de cada perfil. O argumento serve para a migração, que precisa das
 // chaves do perfil que a pessoa acabou de escolher.
 //
-// Sem perfil escolhido, ninguém lê nem grava dados: o app mostra a tela "Quem
-// está treinando?" antes de carregar o estado e antes de ligar a cópia na
+// Sem perfil escolhido, ninguém lê nem grava dados: o app mostra a tela de
+// escolha do plano antes de carregar o estado e antes de ligar a cópia na
 // planilha. Mesmo assim as funções devolvem uma chave, porque os módulos de
 // armazenamento calculam a deles ao carregar.
 export function chaveDoEstado(perfil = escolhido) {
@@ -127,15 +127,15 @@ export function migrarDadosAntigos(perfil) {
   return 'migrado';
 }
 
-// Guarda o perfil deste celular, move os dados antigos e recarrega a página,
-// para todos os módulos pegarem o plano e as chaves do perfil novo. Devolve o
+// Guarda o plano deste celular, move os dados antigos e recarrega a página,
+// para todos os módulos pegarem o plano e as chaves novos. Devolve o
 // resultado da migração; com 'falhou' nada é gravado e a página não recarrega.
 export function escolherPerfil(id) {
   if (!PERFIS[id]) throw new Error(`Perfil desconhecido: ${id}.`);
   const migracao = migrarDadosAntigos(id);
   if (migracao === 'falhou') return migracao;
   if (migracao === 'perfil-ocupado') {
-    guardarRecado(`${PERFIS[id].nome} já tinha dados neste celular. Os de antes dos perfis continuam guardados e não foram usados.`);
+    guardarRecado(`O plano de ${PERFIS[id].nome.toLowerCase()} já tinha dados neste celular. Os de antes dos perfis continuam guardados e não foram usados.`);
   }
   try {
     globalThis.localStorage?.setItem(CHAVE_DO_PERFIL, id);
@@ -147,8 +147,8 @@ export function escolherPerfil(id) {
   return migracao;
 }
 
-// Volta este celular para a tela "Quem está treinando?" e recarrega. Não
-// apaga nada: os dados de cada perfil continuam nas chaves deles.
+// Volta este celular para a tela de escolha do plano e recarrega. Não apaga
+// nada: os dados de cada perfil continuam nas chaves deles.
 export function esquecerPerfil() {
   globalThis.localStorage?.removeItem(CHAVE_DO_PERFIL);
   globalThis.location?.reload();
