@@ -1,6 +1,7 @@
 import { html, cru } from '../ui/html.js';
 import { avisar, confirmar } from '../ui/avisos.js';
 import { apagarTudo, lerEstado } from '../estado.js';
+import { nomeDoPerfil, esquecerPerfil } from '../perfil.js';
 import { CONFIG } from '../config.js';
 import { cancelarBipe, pararAcompanhamento } from '../ui/cronometro.js';
 import { duracao, plural } from '../util/texto.js';
@@ -17,8 +18,8 @@ import {
   desconectar,
 } from '../armazenamento/sincronizacao.js';
 
-// Configurações: tempo de pausa, comportamento durante o treino, cópia na
-// planilha e dados.
+// Configurações: perfil, tempo de pausa, comportamento durante o treino,
+// cópia na planilha e dados.
 
 export const titulo = 'Configurações';
 
@@ -57,6 +58,12 @@ export function render(_params, { estado }) {
     <h1>Configurações</h1>
 
     <section class="secao secao--primeira">
+      <h2>Perfil</h2>
+      <p class="texto-apoio secao-ajuda">Treinando como <strong>${nomeDoPerfil()}</strong>. Os dados de cada perfil ficam separados neste celular, e cada perfil tem a própria planilha.</p>
+      <button class="botao botao--secundario" type="button" data-acao="trocar-perfil">Trocar de perfil</button>
+    </section>
+
+    <section class="secao">
       <h2>Tempo de pausa</h2>
       <div class="ajuste">
         <button class="passo-botao passo-botao--grande" type="button" data-acao="pausa" data-delta="-1" data-foco="pausa-menos" aria-label="Diminuir a pausa" ${configuracoes.pausaSegundos <= min ? cru('disabled') : ''}>−</button>
@@ -77,8 +84,8 @@ export function render(_params, { estado }) {
 
     <section class="secao">
       <h2>Dados</h2>
-      <p class="texto-apoio secao-ajuda">Ciclos, histórico, cargas e hábitos ficam guardados neste celular${statusDaPlanilha().conectada ? ', com cópia na planilha' : ''}.</p>
-      <button class="botao botao--perigo" type="button" data-acao="apagar-tudo">Apagar todos os dados</button>
+      <p class="texto-apoio secao-ajuda">Os ciclos, o histórico, as cargas e os hábitos de ${nomeDoPerfil()} ficam guardados neste celular${statusDaPlanilha().conectada ? ', com cópia na planilha' : ''}. Os do outro perfil ficam à parte.</p>
+      <button class="botao botao--perigo" type="button" data-acao="apagar-tudo">Apagar os dados de ${nomeDoPerfil()}</button>
     </section>`;
 }
 
@@ -307,13 +314,26 @@ export const acoes = {
     ctx.render();
   },
 
+  async 'trocar-perfil'(_dados) {
+    const ok = await confirmar({
+      titulo: 'Trocar de perfil?',
+      texto: 'Os dados de cada perfil ficam separados neste celular, e cada perfil tem a própria planilha. Trocar não apaga nada: dá para voltar quando quiser.',
+      botao: 'Trocar de perfil',
+    });
+    if (!ok) return;
+    cancelarBipe();
+    pararAcompanhamento();
+    esquecerPerfil(); // recarrega na tela "Quem está treinando?"
+  },
+
   async 'apagar-tudo'(_dados, ctx) {
     const conectada = statusDaPlanilha().conectada;
+    const nome = nomeDoPerfil();
     const ok = await confirmar({
-      titulo: 'Apagar todos os dados?',
+      titulo: `Apagar os dados de ${nome}?`,
       texto: conectada
-        ? 'Ciclos, histórico, cargas, hábitos e configurações deste celular serão apagados. A cópia na planilha continua lá, e o app se desconecta dela.'
-        : 'Ciclos, histórico, cargas, hábitos e configurações deste celular serão apagados. Não dá para desfazer.',
+        ? `Ciclos, histórico, cargas, hábitos e configurações de ${nome} neste celular serão apagados. A cópia na planilha continua lá, e o app se desconecta dela. Os dados do outro perfil não são tocados.`
+        : `Ciclos, histórico, cargas, hábitos e configurações de ${nome} neste celular serão apagados. Os dados do outro perfil não são tocados. Não dá para desfazer.`,
       botao: 'Apagar tudo',
       perigo: true,
     });

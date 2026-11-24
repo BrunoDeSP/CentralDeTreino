@@ -146,3 +146,10 @@ export function escolherPerfil(id) {
   globalThis.location?.reload();
   return migracao;
 }
+
+// Volta este celular para a tela "Quem está treinando?" e recarrega. Não
+// apaga nada: os dados de cada perfil continuam nas chaves deles.
+export function esquecerPerfil() {
+  globalThis.localStorage?.removeItem(CHAVE_DO_PERFIL);
+  globalThis.location?.reload();
+}
