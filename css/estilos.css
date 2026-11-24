@@ -2730,7 +2730,14 @@ button.dia--feito:active {
   margin: 0.75rem 0 0;
 }
 
-/* --- Perfil: quem está treinando ----------------------------------------- */
+/* O campo de arquivo fica oculto e quem aparece é o rótulo: o foco do teclado
+   precisa aparecer nele. */
+.visualmente-oculto:focus-visible + .botao {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* --- Perfil: escolha do plano -------------------------------------------- */
 
 /* A tela do perfil vem antes de tudo e não tem a barra de abas. */
 body.sem-abas .abas {

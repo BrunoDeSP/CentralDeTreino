@@ -273,6 +273,7 @@ central-de-treino/
 ├── sw.js                       funciona offline e busca atualizações
 ├── README.md
 ├── apps-script/Codigo.gs       vai dentro da planilha (ver Cópia na planilha)
+├── ferramentas/                baixar a cópia de uma planilha (ver Backup em arquivo)
 ├── testes/                     referência dos treinos (ver Como testar)
 ├── css/estilos.css             visual (cores e tamanhos no topo do arquivo)
 ├── fontes/                     fonte Archivo + licença
@@ -480,6 +481,36 @@ mudado nelas se perde. Os mais recentes ficam em cima.
   planilha, que continua com a cópia.
 - O Google Planilhas também guarda o histórico de versões (**Arquivo →
   Histórico de versões**), mais uma rede de segurança.
+
+## Backup em arquivo
+
+Fora do Google, o backup é um arquivo `.json` com tudo de um plano: ciclos,
+histórico, cargas, hábitos e configurações. Não leva a conexão com a planilha,
+que é de cada aparelho.
+
+**Pelo app:** Configurações → Dados.
+
+- **Baixar backup** salva `central-de-treino-<plano>-<data>.json` no celular.
+- **Restaurar de um arquivo** troca os dados do plano ativo pelo arquivo,
+  depois de confirmar. Se os exercícios do arquivo parecerem ser do outro
+  plano, o aviso diz isso antes — cada plano tem o próprio banco, e um arquivo
+  restaurado no plano errado deixa os treinos salvos sem os exercícios deles.
+  Com a planilha conectada, a cópia dela passa a ser a restaurada.
+
+É também o conserto para quem escolheu o plano errado na primeira abertura:
+baixe o backup, troque de plano em Configurações e restaure o arquivo lá.
+
+**Pelo computador**, direto da planilha, sem precisar do celular:
+
+```
+node ferramentas/baixar-planilha.mjs <endereco> <chave> backup.json
+```
+
+O endereço e a chave são os mesmos que estão em Configurações → Cópia na
+planilha (o endereço termina em `/exec`). Cada plano tem a planilha dele, então
+rode uma vez para cada. O script só lê: não grava nada na planilha e não muda o
+aparelho que salva nela. O arquivo que ele gera é o mesmo que "Restaurar de um
+arquivo" aceita.
 
 ## Próximos passos
 

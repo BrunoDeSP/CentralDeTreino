@@ -1,13 +1,14 @@
 import { html, cru } from '../ui/html.js';
 import { avisar, confirmar } from '../ui/avisos.js';
-import { apagarTudo, lerEstado } from '../estado.js';
-import { nomeDoPerfil, esquecerPerfil } from '../perfil.js';
+import { apagarTudo, lerEstado, substituirEstado } from '../estado.js';
+import { nomeDoPerfil, perfilAtual, esquecerPerfil } from '../perfil.js';
 import { CONFIG } from '../config.js';
 import { cancelarBipe, pararAcompanhamento } from '../ui/cronometro.js';
 import { duracao, plural } from '../util/texto.js';
-import { dataEHora } from '../util/datas.js';
+import { dataEHora, hojeISO } from '../util/datas.js';
 import { limparEndereco, mensagemDoErro } from '../armazenamento/planilha.js';
 import { resumoDosDados } from '../armazenamento/tabelas.js';
+import { perfilPeloHistorico } from '../planos/index.js';
 import {
   statusDaPlanilha,
   aoMudarStatus,
@@ -85,7 +86,13 @@ export function render(_params, { estado }) {
     <section class="secao">
       <h2>Dados</h2>
       <p class="texto-apoio secao-ajuda">Os ciclos, o histórico, as cargas e os hábitos do plano de ${nomeDoPerfil().toLowerCase()} ficam guardados neste celular${statusDaPlanilha().conectada ? ', com cópia na planilha' : ''}. Os do outro plano ficam à parte.</p>
-      <button class="botao botao--perigo" type="button" data-acao="apagar-tudo">Apagar os dados deste plano</button>
+      <p class="texto-apoio secao-ajuda">O backup é um arquivo com tudo deste plano, para guardar fora do Google ou levar para outro celular. Escolheu o plano errado? Troque de plano e restaure o arquivo lá.</p>
+      <div class="acoes">
+        <button class="botao botao--secundario" type="button" data-acao="baixar-backup">Baixar backup</button>
+        <input id="restaurar-arquivo" class="visualmente-oculto" type="file" name="arquivo" accept="application/json,.json">
+        <label class="botao botao--secundario" for="restaurar-arquivo">Restaurar de um arquivo</label>
+        <button class="botao botao--perigo" type="button" data-acao="apagar-tudo">Apagar os dados deste plano</button>
+      </div>
     </section>`;
 }
 
@@ -233,13 +240,85 @@ function chave({ nome, titulo: tituloDaChave, ajuda }, ligada) {
 
 export async function aoMudar(evento, ctx) {
   const campo = evento.target;
+  if (campo.type === 'file') return restaurarDeArquivo(campo, ctx);
   if (campo.type !== 'checkbox') return;
   await ctx.alterar((estado) => {
     estado.configuracoes[campo.name] = campo.checked;
   });
 }
 
+// --- Backup em arquivo ---------------------------------------------------------
+
+function nomeDoBackup() {
+  return `central-de-treino-${perfilAtual()}-${hojeISO()}.json`;
+}
+
+// Entrega um arquivo para o celular guardar. O link temporário é o jeito que
+// funciona em todo navegador, inclusive dentro do app instalado na tela inicial.
+function baixarArquivo(nome, conteudo) {
+  const endereco = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = endereco;
+  link.download = nome;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(endereco), 60000);
+}
+
+// Lê o arquivo escolhido e, com a confirmação, troca os dados deste plano por
+// ele. O campo é limpo sempre, para dar para escolher o mesmo arquivo de novo.
+async function restaurarDeArquivo(campo, ctx) {
+  const arquivo = campo.files?.[0] ?? null;
+  campo.value = '';
+  if (!arquivo) return;
+
+  let dados = null;
+  try {
+    dados = JSON.parse(await arquivo.text());
+  } catch {
+    dados = null;
+  }
+  if (!dados || !Array.isArray(dados.ciclos)) {
+    avisar('Esse arquivo não é um backup do app.');
+    return;
+  }
+
+  const nome = nomeDoPerfil().toLowerCase();
+  const conectada = statusDaPlanilha().conectada;
+  const doArquivo = resumoDosDados(dados);
+  // Cada plano tem o próprio banco de exercícios, então um arquivo restaurado
+  // no plano errado deixa os treinos salvos sem os exercícios deles.
+  const parece = perfilPeloHistorico(dados);
+  const outroPlano = parece && parece !== perfilAtual()
+    ? ` Atenção: os exercícios deste arquivo parecem ser do plano de ${nomeDoPerfil(parece).toLowerCase()}.`
+    : '';
+  const ok = await confirmar({
+    titulo: `Restaurar no plano de ${nome}?`,
+    texto: `O arquivo tem ${plural(doArquivo.treinos, 'treino')} e ${plural(doArquivo.ciclos, 'ciclo')}.${outroPlano} Ele substitui os ciclos, o histórico, as cargas e os hábitos do plano de ${nome} neste celular.${conectada ? ' A cópia na planilha também passa a ser esta.' : ''} Não dá para desfazer.`,
+    botao: 'Restaurar',
+    perigo: true,
+  });
+  if (!ok) return;
+
+  cancelarBipe();
+  pararAcompanhamento();
+  if (!(await substituirEstado(dados))) {
+    avisar('Esse arquivo não é um backup do app.');
+    return;
+  }
+  // Este celular passa a ser o dono dos dados, então a planilha acompanha.
+  if (conectada) await substituirPlanilha().catch(() => {});
+  ctx.ir('#/hoje');
+  avisar(`Dados restaurados: ${plural(resumoDosDados(lerEstado()).treinos, 'treino')}`);
+}
+
 export const acoes = {
+  'baixar-backup'() {
+    baixarArquivo(nomeDoBackup(), JSON.stringify(lerEstado(), null, 2));
+    avisar('Backup baixado');
+  },
+
   async 'enviar-planilha'(_dados, ctx) {
     try {
       await enviarAgora();

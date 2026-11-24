@@ -133,6 +133,10 @@ mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
   do perfil.
 - **Dias a mais na semana**, constância, hábitos e cópia na planilha: iguais
   para os dois.
+- **Backup em arquivo** (Configurações → Dados): baixa e restaura o `.json` de
+  um plano, sem depender do Google. `ferramentas/baixar-planilha.mjs` faz o
+  mesmo pelo computador, lendo direto da planilha. Ao restaurar, o app avisa
+  quando os exercícios do arquivo parecem ser do outro plano.
 
 ## Convenções
 
