@@ -1,6 +1,7 @@
 import { buscarExercicio } from '../dados/exercicios.js';
 
-// Séries de aquecimento (seção "Aquecimento" de docs/treino-hipertrofia-bruno.md).
+// Séries de aquecimento (seção "Aquecimento" do plano do Bruno; o resumo da
+// regra está no CLAUDE.md). Valem só nos planos com aquecimentoEmSeries.
 //
 // São séries **extras**: vêm antes das séries válidas do mesmo exercício e não
 // substituem nenhuma delas. As válidas continuam com 100% da carga de
