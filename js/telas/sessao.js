@@ -2,6 +2,7 @@ import { html, cru } from '../ui/html.js';
 import { anilha } from '../ui/componentes.js';
 import { avisar, confirmar } from '../ui/avisos.js';
 import { buscarExercicio, ehDePerna } from '../dados/exercicios.js';
+import { regiaoDoExercicio } from '../dados/regioes.js';
 import { lerEstado } from '../estado.js';
 import { usaCarga, registroDe, descreverSeries } from '../treino/progressao.js';
 import { buscarTreino } from '../treino/regras-do-ciclo.js';
@@ -51,6 +52,27 @@ import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERV
 export const titulo = 'Treino em andamento';
 
 const ICONE_FEITO = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>');
+const ICONE_SETA = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>');
+
+// Cartões e detalhes abertos. É estado de tela, não dos dados: o treino abre
+// com tudo minimizado, como uma lista do que vem pela frente, e cada exercício
+// se abre no toque. Zera quando começa outro treino.
+let cartoesAbertos = new Set();
+let detalhesAbertos = new Set();
+let sessaoDosCartoes = null;
+
+function sincronizarCartoes(sessao) {
+  const marca = sessao?.iniciadaEm ?? null;
+  if (marca === sessaoDosCartoes) return;
+  sessaoDosCartoes = marca;
+  cartoesAbertos = new Set();
+  detalhesAbertos = new Set();
+}
+
+function alternarNoConjunto(conjunto, i) {
+  if (conjunto.has(i)) conjunto.delete(i);
+  else conjunto.add(i);
+}
 
 export function render(_params, { estado }) {
   const sessao = sessaoAtual(estado);
@@ -63,6 +85,7 @@ export function render(_params, { estado }) {
       </section>`;
   }
 
+  sincronizarCartoes(sessao);
   const { feitas, total } = progresso(sessao);
   const atual = serieAtual(sessao);
   const porcentagem = total ? Math.round((feitas / total) * 100) : 0;
@@ -103,38 +126,77 @@ export function render(_params, { estado }) {
 }
 
 // Treino comum: um cartão por exercício, séries em sequência.
+//
+// O cartão começa fechado, mostrando só o essencial: número, nome, a região
+// que está sendo treinada e como está o exercício. Abre no toque. O que
+// explica o exercício (meta, carga sugerida, dica e aquecimento) fica atrás do
+// botão "Detalhes", para o cartão aberto mostrar o que é para fazer agora.
 function porExercicio(sessao, atual, estado) {
   return sessao.itens.map((item, i) => {
     const exercicio = buscarExercicio(item.exercicioId);
     const ehAtual = atual?.[0] === i;
     const terminado = item.series.every((serie) => serie.feita);
+    const aberto = cartoesAbertos.has(i);
     const aquecimento = listaDeSeries(item, true);
+    const classes = ['exercicio', ehAtual ? 'exercicio--atual' : '', terminado ? 'exercicio--feito' : '', aberto ? 'exercicio--aberto' : ''].join(' ');
     return html`
-      <section class="exercicio ${ehAtual ? 'exercicio--atual' : ''} ${terminado ? 'exercicio--feito' : ''}">
-        <header class="exercicio-cabeca">
-          <span class="exercicio-numero">${terminado ? ICONE_FEITO : i + 1}</span>
-          <div>
-            <h2 class="exercicio-nome">${exercicio?.nome ?? 'Exercício removido do banco'}</h2>
-            <p class="exercicio-alvo">${meta(item, exercicio)}</p>
-          </div>
-        </header>
-        ${infoDeCarga(exercicio, registroDe(estado, item.exercicioId))}
-        ${notaDoAquecimento(item, exercicio)}
-        ${apoioDoExercicio(item, exercicio, i, terminado)}
-        <ol class="series">
-          ${aquecimento.map((_, a) =>
-            ehAtual && atual[2] && atual[1] === a
-              ? serieAtiva(item, exercicio, i, a, rotuloDoAquecimento(item, a), { aquecimento: true })
-              : serieCompacta(item, exercicio, i, a, rotuloDoAquecimento(item, a, true), false, true),
-          )}
-          ${item.series.map((_, s) =>
-            ehAtual && !atual[2] && atual[1] === s
-              ? serieAtiva(item, exercicio, i, s, `Série ${s + 1} de ${item.series.length}`)
-              : serieCompacta(item, exercicio, i, s, `Série ${s + 1}`, false),
-          )}
-        </ol>
+      <section class="${classes}">
+        <h2 class="exercicio-titulo">
+          <button
+            class="exercicio-cabeca"
+            type="button"
+            data-acao="abrir"
+            data-item="${i}"
+            data-foco="abrir-${i}"
+            aria-expanded="${aberto ? 'true' : 'false'}"
+            aria-controls="exercicio-${i}">
+            <span class="exercicio-numero">${terminado ? ICONE_FEITO : i + 1}</span>
+            <span class="exercicio-identidade">
+              <span class="exercicio-nome">${exercicio?.nome ?? 'Exercício removido do banco'}</span>
+              <span class="exercicio-sub">
+                ${etiquetaDaRegiao(exercicio)}
+                <span class="exercicio-resumo">${resumoDoExercicio(item, exercicio, estado)}</span>
+              </span>
+            </span>
+            <span class="exercicio-seta">${ICONE_SETA}</span>
+          </button>
+        </h2>
+        <div class="exercicio-corpo" id="exercicio-${i}" ${aberto ? '' : cru('hidden')}>
+          ${apoioDoExercicio(item, exercicio, i, terminado, estado)}
+          <ol class="series">
+            ${aquecimento.map((_, a) =>
+              ehAtual && atual[2] && atual[1] === a
+                ? serieAtiva(item, exercicio, i, a, rotuloDoAquecimento(item, a), { aquecimento: true })
+                : serieCompacta(item, exercicio, i, a, rotuloDoAquecimento(item, a, true), false, true),
+            )}
+            ${item.series.map((_, s) =>
+              ehAtual && !atual[2] && atual[1] === s
+                ? serieAtiva(item, exercicio, i, s, `Série ${s + 1} de ${item.series.length}`)
+                : serieCompacta(item, exercicio, i, s, `Série ${s + 1}`, false),
+            )}
+          </ol>
+        </div>
       </section>`;
   });
+}
+
+// A linha do cartão fechado: quanto já foi feito e com qual carga. A meta de
+// repetições e o resto ficam nos detalhes, para esta linha caber numa só.
+function resumoDoExercicio(item, exercicio, estado) {
+  if (item.joelho) return 'Encerrado hoje';
+  const feitas = item.series.filter((serie) => serie.feita).length;
+  const total = item.series.length;
+  const partes = [`${feitas}/${plural(total, 'série', 'séries')}`];
+  const carga = registroDe(estado, item.exercicioId)?.carga;
+  if (usaCarga(exercicio) && Number.isFinite(carga)) partes.push(kg(carga));
+  return partes.join(' · ');
+}
+
+// A região que está sendo treinada, em linguagem simples ("Pernas e glúteo").
+// A cor vem da região do corpo: as mesmas dos dias a mais Inferior e Superior.
+function etiquetaDaRegiao(exercicio) {
+  if (!exercicio?.grupo) return '';
+  return html`<span class="regiao" data-regiao="${regiaoDoExercicio(exercicio) ?? ''}">${exercicio.grupo}</span>`;
 }
 
 // Circuito: um cartão por volta, com todos os exercícios em sequência.
@@ -308,30 +370,49 @@ function orientacoes(sessao, treino, ciclo) {
 }
 
 // Dica de execução, troca pela alternativa e o botão do joelho.
-function apoioDoExercicio(item, exercicio, i, terminado) {
+// Botões do exercício aberto e o painel de detalhes.
+//
+// Fora dos detalhes ficam só ações e avisos: trocar de aparelho, encerrar pelo
+// joelho e o aviso de quando ele já foi encerrado.
+function apoioDoExercicio(item, exercicio, i, terminado, estado) {
   const base = buscarExercicio(item.base ?? item.exercicioId);
   const trocado = Boolean(item.base) && item.exercicioId !== item.base;
   const alternativa = trocado ? base : buscarExercicio(exercicio?.alternativa);
   const comecou = item.series.some((serie) => serie.feita);
-  const partes = [];
-  if (trocado) partes.push(html`<p class="exercicio-troca">No lugar de ${base?.nome}, que estava ocupado.</p>`);
-  if (exercicio?.dica) partes.push(html`<p class="exercicio-dica">${exercicio.dica}</p>`);
-  if (item.joelho) {
-    partes.push(html`
-      <div class="joelho-aviso" role="status">
-        <p><strong>Encerrado hoje: o joelho incomodou.</strong> No próximo treino este exercício volta com uns 15% menos carga; se precisar, diminua a amplitude. Se a dor passar de 5 de 10 ou piorar de uma semana para outra, pare os exercícios de perna e procure um fisioterapeuta ou ortopedista.</p>
-        <button class="botao botao--texto" type="button" data-acao="retomar" data-item="${i}">Desfazer</button>
-      </div>`);
-  }
-  const botoes = [];
+  const comDetalhes = detalhesAbertos.has(i);
+
+  const botoes = [html`
+    <button
+      class="exercicio-acao"
+      type="button"
+      data-acao="detalhes"
+      data-item="${i}"
+      data-foco="detalhes-${i}"
+      aria-expanded="${comDetalhes ? 'true' : 'false'}"
+      aria-controls="detalhes-${i}">${comDetalhes ? 'Esconder detalhes' : 'Detalhes'}</button>`];
   if (alternativa && !comecou && !item.joelho) {
     botoes.push(html`<button class="exercicio-acao" type="button" data-acao="trocar" data-item="${i}">${trocado ? `Voltar para ${base?.nome}` : `Aparelho ocupado? Trocar por ${alternativa.nome}`}</button>`);
   }
   if (ehDePerna(exercicio) && !item.joelho && !terminado) {
     botoes.push(html`<button class="exercicio-acao exercicio-acao--joelho" type="button" data-acao="joelho" data-item="${i}">Joelho incomodou</button>`);
   }
-  if (botoes.length) partes.push(html`<div class="exercicio-acoes">${botoes}</div>`);
-  return partes;
+
+  return html`
+    <div class="exercicio-acoes">${botoes}</div>
+    <div class="exercicio-detalhes" id="detalhes-${i}" ${comDetalhes ? '' : cru('hidden')}>
+      <p class="exercicio-alvo">${meta(item, exercicio)}</p>
+      ${infoDeCarga(exercicio, registroDe(estado, item.exercicioId))}
+      ${trocado ? html`<p class="exercicio-troca">No lugar de ${base?.nome}, que estava ocupado.</p>` : ''}
+      ${exercicio?.dica ? html`<p class="exercicio-dica">${exercicio.dica}</p>` : ''}
+      ${notaDoAquecimento(item, exercicio)}
+    </div>
+    ${item.joelho
+      ? html`
+        <div class="joelho-aviso" role="status">
+          <p><strong>Encerrado hoje: o joelho incomodou.</strong> No próximo treino este exercício volta com uns 15% menos carga; se precisar, diminua a amplitude. Se a dor passar de 5 de 10 ou piorar de uma semana para outra, pare os exercícios de perna e procure um fisioterapeuta ou ortopedista.</p>
+          <button class="botao botao--texto" type="button" data-acao="retomar" data-item="${i}">Desfazer</button>
+        </div>`
+      : ''}`;
 }
 
 function avisoDaProgressao(registro) {
@@ -550,9 +631,14 @@ export function aoSair() {
 export function depoisDeRenderizar(extras) {
   acompanharIntervalado();
   if (!extras.rolar) return;
-  const alvo = document.getElementById('serie-atual')
-    ?? document.getElementById('cardio-atual')
-    ?? document.getElementById('fim-do-treino');
+  // Com os cartões fechados, a série da vez pode estar escondida: aí vale o
+  // próximo alvo visível, para a tela não ficar parada sem explicação.
+  const visivel = (elemento) => Boolean(elemento) && elemento.offsetParent !== null;
+  const alvo = [
+    document.getElementById('serie-atual'),
+    document.getElementById('cardio-atual'),
+    document.getElementById('fim-do-treino'),
+  ].find(visivel);
   const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   alvo?.scrollIntoView({ block: 'center', behavior: semAnimacao ? 'auto' : 'smooth' });
 }
@@ -590,6 +676,16 @@ function comecarPausa(ctx) {
 // --- Ações -------------------------------------------------------------------
 
 export const acoes = {
+  abrir({ item }, ctx) {
+    alternarNoConjunto(cartoesAbertos, Number(item));
+    ctx.render();
+  },
+
+  detalhes({ item }, ctx) {
+    alternarNoConjunto(detalhesAbertos, Number(item));
+    ctx.render();
+  },
+
   async serie({ item, serie, aq }, ctx) {
     const i = Number(item);
     const s = Number(serie);

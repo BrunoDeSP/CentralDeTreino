@@ -62,6 +62,9 @@
     --sobre-perigo: #1C2129;
     --anilha-e: #D9DDE3;
     --anilha-f: #4B5563;
+    --regiao-inferiores: #B9A5EC;
+    --regiao-superiores: #67C9DF;
+    --regiao-core: #EFA765;
   }
 }
 
@@ -1002,11 +1005,124 @@ body.em-treino .aviso {
   border-top-color: var(--linha-forte);
 }
 
+.exercicio-titulo {
+  margin: 0;
+  font: inherit;
+}
+
 .exercicio-cabeca {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
   padding: 1rem 1rem 0;
+}
+
+/* No exercício, o cabeçalho é o botão que abre e fecha o cartão: ocupa a
+   largura toda para dar um alvo de toque generoso. O cartão de cardio não
+   abre nem fecha, e continua com o cabeçalho comum. */
+button.exercicio-cabeca {
+  align-items: center;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exercicio-identidade {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Segunda linha do cabeçalho: a região treinada e como está o exercício. */
+.exercicio-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.exercicio-resumo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exercicio-seta {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--aco);
+  transition: transform 0.15s ease;
+}
+
+.exercicio-seta svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exercicio--aberto .exercicio-seta {
+  transform: rotate(180deg);
+}
+
+button.exercicio-cabeca .exercicio-nome {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
+.exercicio-corpo {
+  padding-bottom: 0.1rem;
+  border-top: 1px solid var(--linha);
+}
+
+.exercicio-corpo[hidden] {
+  display: none;
+}
+
+/* Região que está sendo treinada, ao lado do nome. */
+.regiao {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.regiao[data-regiao="inferiores"] { color: var(--regiao-inferiores); }
+.regiao[data-regiao="superiores"] { color: var(--regiao-superiores); }
+.regiao[data-regiao="core"] { color: var(--regiao-core); }
+
+/* Detalhes do exercício: o que explica, atrás do botão "Detalhes". */
+.exercicio-detalhes {
+  margin-top: 0.7rem;
+}
+
+.exercicio-detalhes[hidden] {
+  display: none;
+}
+
+.exercicio-detalhes .exercicio-alvo {
+  margin: 0;
+  padding: 0 1rem 0 3.5rem;
+  font-weight: 600;
 }
 
 .exercicio-numero {
@@ -1560,6 +1676,12 @@ button.serie-marca {
   --habito-verde: #2B7A3B;
   --habito-grafite: #495057;
   --sobre-habito: #FFFFFF;
+
+  /* Região do corpo, na etiqueta do exercício. Inferiores e superiores usam
+     as cores das anilhas I e S dos dias a mais. */
+  --regiao-inferiores: #6B46C1;
+  --regiao-superiores: #0E7490;
+  --regiao-core: #B54708;
 
   /* Dourado: semana (ou mês) com a meta batida */
   --ouro: #D9A520;
@@ -2510,7 +2632,7 @@ button.dia--feito:active {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.7rem;
+  margin-top: 0.9rem;
   padding: 0 1rem 0 3.5rem;
 }
 

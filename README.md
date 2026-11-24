@@ -43,9 +43,13 @@ No código, essa escolha se chama perfil.
 - **Ciclo e divisão:** você escolhe a fase do plano, de 1 a 6 dias por semana
   e de 1 a 5 semanas. Os exercícios ficam fixos durante o ciclo e os treinos
   andam em fila. A tela Ciclo mostra também a ordem dos dias a mais.
-- **Treino em andamento:** uma série por vez, com carga e repetições já
-  preenchidas (ajustáveis no + e − ou digitando) e o botão "Concluir série".
-  Tudo é salvo a cada toque: fechar o app no meio não perde nada.
+- **Treino em andamento:** o treino abre como uma lista do que vem pela
+  frente, com um cartão fechado por exercício — número, nome, a região
+  treinada e quantas séries já foram feitas. O cartão abre no toque e mostra
+  uma série por vez, com carga e repetições já preenchidas (ajustáveis no + e
+  − ou digitando) e o botão "Concluir série". O que explica o exercício (meta,
+  carga sugerida, dica e aquecimento) fica atrás do botão "Detalhes". Tudo é
+  salvo a cada toque: fechar o app no meio não perde nada.
 - **Pausa:** botão que dispara um cronômetro, com +15, −15 e pular. Pode
   começar sozinho ao concluir a série, tocar um bipe, vibrar e manter a tela
   ligada (cada item liga e desliga em Configurações).
