@@ -1,6 +1,8 @@
 import { carregarEstado, lerEstado, alterarEstado } from './estado.js';
 import { iniciarSincronizacao } from './armazenamento/sincronizacao.js';
+import { temPerfil, pegarRecado } from './perfil.js';
 import { avisar } from './ui/avisos.js';
+import * as perfil from './telas/perfil.js';
 import * as hoje from './telas/hoje.js';
 import * as ciclo from './telas/ciclo.js';
 import * as treino from './telas/treino.js';
@@ -14,10 +16,11 @@ import * as exercicio from './telas/exercicio.js';
 
 // Rotas por "#" (ex.: #/treino/B) funcionam no GitHub Pages sem configuração extra.
 // A tela inicial continua na rota #/hoje para não quebrar o app já instalado no celular.
-const ROTAS = { hoje, ciclo, treino, 'novo-ciclo': novoCiclo, sessao, configuracoes, habitos, habito, exercicios, exercicio };
+const ROTAS = { perfil, hoje, ciclo, treino, 'novo-ciclo': novoCiclo, sessao, configuracoes, habitos, habito, exercicios, exercicio };
 
 // Aba marcada em cada tela. O treino em andamento esconde as abas.
 const ABA_DA_ROTA = {
+  perfil: null,
   hoje: 'hoje',
   ciclo: 'ciclo',
   treino: 'ciclo',
@@ -37,6 +40,10 @@ const pilha = []; // hashes visitados, para o botão "Voltar"
 
 function lerRota() {
   const [nome, ...params] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  // Sem perfil escolhido, a única tela é "Quem está treinando?"; com perfil,
+  // ela não existe mais.
+  if (!temPerfil()) return { nome: 'perfil', params: [] };
+  if (nome === 'perfil') return { nome: 'hoje', params: [] };
   return ROTAS[nome] ? { nome, params } : { nome: 'hoje', params: [] };
 }
 
@@ -58,6 +65,7 @@ function renderizar(extras = null) {
   conteudo.innerHTML = String(tela.render(params, contexto(extrasDaVez)));
   document.title = `${tela.titulo} | Central de Treino`;
   document.body.classList.toggle('em-treino', nome === 'sessao');
+  document.body.classList.toggle('sem-abas', ABA_DA_ROTA[nome] === null && nome !== 'sessao');
   marcarAba(ABA_DA_ROTA[nome]);
 
   // Devolve o foco ao mesmo botão depois de redesenhar (ex.: botões + e −).
@@ -154,12 +162,30 @@ window.addEventListener('hashchange', () => {
 });
 
 async function iniciar() {
+  // Sem perfil escolhido, a tela "Quem está treinando?" vem antes de tudo: o
+  // app não carrega o estado nem liga a cópia na planilha, porque ainda não
+  // sabe de quem são os dados deste celular.
+  if (!temPerfil()) {
+    history.replaceState(null, '', '#/perfil');
+    pilha.push(location.hash);
+    renderizar();
+    return;
+  }
+
   const [nome] = location.hash.replace(/^#\/?/, '').split('/');
-  if (!ROTAS[nome]) history.replaceState(null, '', '#/hoje');
+  if (!ROTAS[nome] || nome === 'perfil') history.replaceState(null, '', '#/hoje');
   pilha.push(location.hash);
   await carregarEstado();
   renderizar();
+  mostrarRecado();
   iniciarSincronizacao(); // cópia na planilha, se estiver conectada
+}
+
+// Recado deixado antes de um recarregamento (a troca de perfil recarrega a
+// página, e um aviso na tela se perderia).
+function mostrarRecado() {
+  const recado = pegarRecado();
+  if (recado) avisar(recado);
 }
 
 iniciar();

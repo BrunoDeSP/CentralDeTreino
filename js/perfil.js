@@ -53,3 +53,96 @@ export function chaveDoEstado(perfil = escolhido) {
 export function chaveDaPlanilha(perfil = escolhido) {
   return `central-de-treino-planilha:${perfil ?? 'sem-perfil'}`;
 }
+
+// --- Dados de antes dos perfis -------------------------------------------------
+
+// Até a unificação, os dois sites usavam estas chaves, no mesmo domínio. No
+// celular de cada um, os dados dele já estão aqui: a migração abaixo os move
+// para as chaves do perfil escolhido.
+export const CHAVES_ANTIGAS = { estado: 'central-de-treino', planilha: 'central-de-treino-planilha' };
+
+// Recado para mostrar depois de um recarregamento (a troca de perfil recarrega
+// a página, e um aviso na tela se perderia).
+const CHAVE_DO_RECADO = 'central-de-treino-recado';
+
+function lerJSON(chave) {
+  try {
+    return JSON.parse(globalThis.localStorage?.getItem(chave) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+// O estado salvo antes dos perfis, se ainda estiver aqui.
+export function estadoAntigo() {
+  return lerJSON(CHAVES_ANTIGAS.estado);
+}
+
+export function guardarRecado(texto) {
+  try {
+    globalThis.localStorage?.setItem(CHAVE_DO_RECADO, texto);
+  } catch {
+    // Um recado perdido não é motivo para travar a troca de perfil.
+  }
+}
+
+export function pegarRecado() {
+  const recado = globalThis.localStorage?.getItem(CHAVE_DO_RECADO) ?? null;
+  globalThis.localStorage?.removeItem(CHAVE_DO_RECADO);
+  return recado;
+}
+
+// Move os dados de antes dos perfis para as chaves do perfil escolhido.
+// Devolve:
+//   'sem-dados'      não havia nada de antes dos perfis;
+//   'migrado'        os dados antigos agora são deste perfil;
+//   'perfil-ocupado' o perfil já tinha dados; nada foi sobrescrito nem apagado;
+//   'falhou'         a cópia não conferiu; nada foi apagado.
+//
+// A conexão com a planilha vai junto, com o mesmo "dispositivo". Assim a
+// planilha continua reconhecendo o celular como dono da cópia, e não aparece o
+// bloqueio de "outro aparelho".
+export function migrarDadosAntigos(perfil) {
+  const loja = globalThis.localStorage;
+  const antigo = loja?.getItem(CHAVES_ANTIGAS.estado) ?? null;
+  if (!loja || antigo === null) return 'sem-dados';
+  if (loja.getItem(chaveDoEstado(perfil)) !== null) return 'perfil-ocupado';
+
+  const antigaPlanilha = loja.getItem(CHAVES_ANTIGAS.planilha);
+  try {
+    loja.setItem(chaveDoEstado(perfil), antigo);
+    if (antigaPlanilha !== null) loja.setItem(chaveDaPlanilha(perfil), antigaPlanilha);
+  } catch (erro) {
+    console.error('Não foi possível copiar os dados antigos para o perfil.', erro);
+    return 'falhou';
+  }
+
+  // Lê de volta e confere antes de apagar o original.
+  const copiou = loja.getItem(chaveDoEstado(perfil)) === antigo
+    && (antigaPlanilha === null || loja.getItem(chaveDaPlanilha(perfil)) === antigaPlanilha);
+  if (!copiou) return 'falhou';
+
+  loja.removeItem(CHAVES_ANTIGAS.estado);
+  loja.removeItem(CHAVES_ANTIGAS.planilha);
+  return 'migrado';
+}
+
+// Guarda o perfil deste celular, move os dados antigos e recarrega a página,
+// para todos os módulos pegarem o plano e as chaves do perfil novo. Devolve o
+// resultado da migração; com 'falhou' nada é gravado e a página não recarrega.
+export function escolherPerfil(id) {
+  if (!PERFIS[id]) throw new Error(`Perfil desconhecido: ${id}.`);
+  const migracao = migrarDadosAntigos(id);
+  if (migracao === 'falhou') return migracao;
+  if (migracao === 'perfil-ocupado') {
+    guardarRecado(`${PERFIS[id].nome} já tinha dados neste celular. Os de antes dos perfis continuam guardados e não foram usados.`);
+  }
+  try {
+    globalThis.localStorage?.setItem(CHAVE_DO_PERFIL, id);
+  } catch (erro) {
+    console.error('Não foi possível guardar o perfil.', erro);
+    return 'falhou';
+  }
+  globalThis.location?.reload();
+  return migracao;
+}
