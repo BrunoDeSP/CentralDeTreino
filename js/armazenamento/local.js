@@ -1,9 +1,15 @@
+import { chaveDoEstado } from '../perfil.js';
+
 // Guarda tudo no navegador do celular (localStorage).
 //
 // A interface é assíncrona de propósito: o adaptador do Google Planilhas vai
 // ter as mesmas três funções, e o resto do app não precisa mudar.
+//
+// Cada perfil tem a sua chave, então os dados dos dois não se misturam neste
+// celular. O perfil só muda com o recarregamento da página, por isso a chave
+// pode ser calculada uma vez.
 
-const CHAVE = 'central-de-treino';
+const CHAVE = chaveDoEstado();
 
 export const armazenamentoLocal = {
   async carregar() {

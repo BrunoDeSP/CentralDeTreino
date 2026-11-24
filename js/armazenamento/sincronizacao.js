@@ -2,6 +2,7 @@ import { lerEstado, aoSalvar, substituirEstado, temDados } from '../estado.js';
 import { chamarPlanilha, ErroDaPlanilha } from './planilha.js';
 import { montarTabelas, resumoDosDados } from './tabelas.js';
 import { PLANILHA } from '../config.js';
+import { chaveDaPlanilha } from '../perfil.js';
 
 // Cópia dos dados na planilha do Google.
 //
@@ -17,8 +18,12 @@ import { PLANILHA } from '../config.js';
 // teste ou antigo não apagar a cópia boa.
 //
 // O endereço e a chave ficam só neste aparelho (fora dos dados e do GitHub).
+//
+// Cada perfil tem a própria planilha e a própria conexão, guardadas numa
+// chave só dele. A conexão é lida quando este módulo carrega, o que funciona
+// porque o perfil só muda com o recarregamento da página.
 
-const CHAVE_LOCAL = 'central-de-treino-planilha';
+const CHAVE_LOCAL = chaveDaPlanilha();
 
 let conexao = lerConexao(); // { url, chave, dispositivo, revisaoEnviada, enviadoEm, erro, bloqueada, assumirNoProximo }
 let espera = null;
