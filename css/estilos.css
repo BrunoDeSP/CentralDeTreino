@@ -42,7 +42,18 @@
 
   --fonte: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --raio: 12px;
+  --raio-g: 16px;
   --altura-abas: 4rem;
+
+  /* Profundidade. No claro é a sombra que descola o cartão do fundo; no
+     escuro, a superfície mais clara, com a sombra só reforçando a borda. */
+  --sombra-1: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --sombra-2: 0 2px 6px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(16, 24, 40, 0.10);
+  --sombra-barra: 0 -1px 2px rgba(16, 24, 40, 0.04), 0 -10px 28px rgba(16, 24, 40, 0.10);
+
+  /* Barras fixas: o conteúdo passa por baixo e some num vidro fosco. */
+  --vidro: rgba(255, 255, 255, 0.82);
+  --realce: rgba(24, 33, 46, 0.08);
 
   font-size: 106.25%; /* 17px, respeitando o tamanho de fonte do celular */
 }
@@ -62,6 +73,11 @@
     --sobre-perigo: #1C2129;
     --anilha-e: #D9DDE3;
     --anilha-f: #4B5563;
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --sombra-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35);
+    --sombra-barra: 0 -10px 28px rgba(0, 0, 0, 0.45);
+    --vidro: rgba(38, 44, 54, 0.82);
+    --realce: rgba(238, 241, 245, 0.14);
     --regiao-inferiores: #B9A5EC;
     --regiao-superiores: #67C9DF;
     --regiao-core: #EFA765;
@@ -181,8 +197,18 @@ a {
   display: flex;
   justify-content: center;
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--superficie);
   border-top: 1px solid var(--linha);
+  background: var(--superficie);
+  box-shadow: var(--sombra-barra);
+}
+
+/* Onde dá, a barra vira um vidro fosco e o conteúdo some por baixo dela. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .abas {
+    background: var(--vidro);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
 }
 
 .abas a {
@@ -193,11 +219,23 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.25rem;
   color: var(--tinta-suave);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
+}
+
+/* A aba da vez ganha uma pílula atrás do ícone, que é o que marca onde você
+   está — a cor sozinha seria discreta demais no escuro. */
+.abas-icone {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 2rem;
+  border-radius: 999px;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
 .abas svg {
@@ -212,10 +250,19 @@ a {
 
 .abas a[aria-current="page"] {
   color: var(--tinta);
+  font-weight: 700;
+}
+
+.abas a[aria-current="page"] .abas-icone {
+  background: var(--realce);
 }
 
 .abas a[aria-current="page"] svg {
-  stroke-width: 2.4;
+  stroke-width: 2.3;
+}
+
+.abas a:active .abas-icone {
+  transform: scale(0.94);
 }
 
 .abas a:focus-visible {
@@ -690,8 +737,9 @@ a {
   margin: -0.5rem 0 2rem;
   padding: 1rem;
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: var(--raio-g);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
 }
 
 .previa-anilhas {
@@ -862,6 +910,7 @@ a {
   border-radius: 20px;
   background: var(--superficie);
   color: var(--tinta);
+  box-shadow: var(--sombra-2);
 }
 
 .dialogo::backdrop {
@@ -990,15 +1039,24 @@ body.em-treino .aviso {
 }
 
 .exercicio {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   overflow: hidden;
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: var(--raio-g);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow 0.18s ease;
 }
 
+/* O exercício da vez sobe um degrau e leva a cor da anilha do treino. */
 .exercicio--atual {
   border-top: 4px solid var(--cor);
+  box-shadow: var(--sombra-2);
+}
+
+/* O que já foi feito encosta no fundo e sai da frente. */
+.exercicio--feito {
+  box-shadow: none;
 }
 
 .sessao[data-anilha="e"] .exercicio--atual {
@@ -1030,6 +1088,12 @@ button.exercicio-cabeca {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Resposta ao toque: o cabeçalho acende enquanto o dedo está nele. */
+button.exercicio-cabeca:active {
+  background: var(--realce);
 }
 
 .exercicio-identidade {
@@ -1439,6 +1503,7 @@ button.serie-marca {
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
   background: var(--tinta);
   color: var(--fundo);
+  box-shadow: var(--sombra-barra);
 }
 
 .pausa-interno {
@@ -1768,8 +1833,9 @@ button.serie-marca {
 .semana-treino {
   padding: 1rem;
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: var(--raio-g);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
 }
 
 .semana-treino--ouro {
@@ -1881,8 +1947,9 @@ button.serie-marca {
   margin-top: 1rem;
   padding: 1rem 1rem 1.1rem;
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: var(--raio-g);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
 }
 
 .habito-cabeca {
@@ -2458,8 +2525,9 @@ button.dia--feito:active {
 .cartao {
   padding: 1rem;
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: var(--raio-g);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
 }
 
 .destaques {
@@ -2884,8 +2952,8 @@ body.sem-abas .conteudo {
   width: 100%;
   padding: 1.1rem 1.25rem;
   border: 0;
-  border-radius: var(--raio);
-  box-shadow: inset 0 0 0 1.5px var(--linha-forte);
+  border-radius: var(--raio-g);
+  box-shadow: inset 0 0 0 1.5px var(--linha-forte), var(--sombra-1);
   background: var(--superficie);
   color: inherit;
   font: inherit;
@@ -2895,7 +2963,7 @@ body.sem-abas .conteudo {
 
 /* O perfil que o histórico deste celular sugere. A escolha continua livre. */
 .perfil-opcao--sugerido {
-  box-shadow: inset 0 0 0 2.5px var(--tinta);
+  box-shadow: inset 0 0 0 2.5px var(--tinta), var(--sombra-2);
 }
 
 .perfil-nome {
