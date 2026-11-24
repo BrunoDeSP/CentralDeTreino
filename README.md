@@ -6,6 +6,27 @@ Durante o treino, o app mostra uma série por vez com a carga sugerida,
 registra o que você fez e cuida da pausa. No Início ficam o botão do treino e
 o rastreador de hábitos.
 
+O mesmo site atende dois planos, um por perfil: o da Talita (emagrecimento) e
+o do Bruno (hipertrofia).
+
+## Perfis
+
+O app funciona igual para os dois; o que muda é o plano. Na primeira abertura,
+o celular pergunta **"Quem está treinando?"** e a resposta fica guardada nele.
+
+- Os ciclos, o histórico, as cargas, os hábitos e a conexão com a planilha de
+  cada perfil ficam em chaves separadas do `localStorage`
+  (`central-de-treino:<perfil>`), então os dados de um não aparecem para o
+  outro e cada um tem a própria planilha.
+- Cada perfil tem o próprio banco de exercícios: os mesmos ids podem existir
+  nos dois com dica, alternativa, status e degrau de carga diferentes.
+- Para trocar: **Configurações → Perfil → Trocar de perfil**. Trocar não apaga
+  nada, e o app recarrega para pegar o plano e as chaves do perfil novo.
+- Num celular que já usava um dos dois sites antigos, os dados de antes dos
+  perfis são movidos para o perfil escolhido na primeira abertura, depois de
+  conferidos. A tela sugere o perfil pelo histórico de exercícios, mas quem
+  escolhe é você.
+
 ## O que o app faz
 
 - **Início:** a data, a semana atual com os dias de treino pintados e o
@@ -58,7 +79,78 @@ o rastreador de hábitos.
 
 ## O plano dentro do app
 
-O plano de `docs/treino-hipertrofia-bruno.md` está em `js/dados/`:
+Cada plano fica em `js/planos/<perfil>/`, com o banco de exercícios
+(`exercicios.js`), os treinos por dias da semana (`modelos.js`), os tipos de
+cardio (`regioes.js`) e o `regras.js`, que diz o que o motor faz diferente de
+um plano para o outro. O motor em si (`js/treino/`) é o mesmo para os dois, e
+`js/dados/` só reexporta o plano do perfil ativo.
+
+| Opção do `regras.js`       | Talita                          | Bruno                       |
+| -------------------------- | ------------------------------- | --------------------------- |
+| `compostosQueGanhamSerie`  | 2                               | 3                           |
+| `fasesComTiros`            | todas menos a semana leve       | Construção e Hipertrofia    |
+| `tirosNoCardioLongo`       | não                             | sim                         |
+| `aquecimentoEmSeries`      | não                             | sim                         |
+| `cardioPadrao`             | bike                            | esteira                     |
+| `textoDoAquecimento`       | o texto dela                    | o texto dele                |
+| `lembretesDoProximoCiclo`  | os lembretes dela               | os dele                     |
+
+O check-up médico e o botão "Joelho incomodou" funcionam igual nos dois.
+
+### O plano da Talita (emagrecimento)
+
+O plano do PDF "Treino para emagrecimento" está em `js/planos/talita/`:
+
+- **Exercícios** (`exercicios.js`): os 23 do plano, cada um com a dica de
+  execução e uma alternativa para quando o aparelho estiver ocupado. O
+  `status` decide o que entra: `liberado` vai para os treinos, `alternativa`
+  só aparece pela troca, `testar` e `fora` não entram. Os exercícios do banco
+  de exemplo ficaram como `fora`, para o histórico não sumir.
+- **Treinos por dias** (`modelos.js`): 1 a 3 dias = corpo inteiro (A, B, C);
+  4 dias = Inferior A, Superior A, Inferior B e Superior B (anilhas A a D);
+  5 dias = os 4 + Cardio + core (E) no meio; 6 dias = os 5 + Cardio longo (F).
+  A letra vem do próprio treino, e não da posição na semana: o Treino E é
+  sempre o E. Com 4 dias, os isolados têm 2 séries; com 5 ou 6, a última linha
+  de cada treino sai e o core vai para o dia E.
+- **Dias a mais na semana** (`DIAS_A_MAIS` em `modelos.js`): depois dos
+  treinos da semana do ciclo, o botão "Adicionar treino" traz o próximo de uma
+  ordem fixa, sem você escolher nada:
+
+  | Dias do ciclo | Dias a mais, na ordem                      |
+  | ------------- | ------------------------------------------ |
+  | 1             | B, C, A, B e Cardio longo                  |
+  | 2             | C, A, B e Cardio longo                     |
+  | 3             | Inferior, Superior e Cardio longo          |
+  | 4             | Cardio + core e Cardio longo               |
+  | 5             | Cardio longo                               |
+  | 6             | nenhum: o 7º dia é descanso                |
+
+  Com 3 dias, o Inferior e o Superior usam a versão de 4 dias, alternam A e B
+  a cada vez que você faz um e têm anilhas próprias (I roxa e S azul-petróleo).
+- **Tempo por treino:** cerca de 1h30 com 1 ou 2 dias, 1h20 com 3, 1h10 com 4
+  e 1h com 5 ou 6. O aquecimento é de 10 min até 3 dias e de 5 min depois.
+- **Fases** (escolhidas ao montar o ciclo): Adaptação (2 séries, 3 repetições
+  sobrando), Construção (séries do plano), Consolidação (+1 série nos dois
+  primeiros compostos de cada treino, até 4) e Semana leve (metade das séries,
+  mesmas cargas). Depois da semana leve, a sugestão volta para a Construção.
+- **Cardio** (`regioes.js`): bike, bike horizontal e elíptico no fim do treino;
+  hidroginástica ou natação também no Cardio longo; remo em `testar`. Cada
+  aparelho tem o passo a passo (ajuste, como fazer, ritmo, intervalado e
+  joelho). Os minutos começam no mínimo da faixa dos dias e sobem 5 min por
+  semana quando você completa. O nível do aparelho é opcional.
+- **Intervalado:** uma vez por semana no último treino da sequência (B com 2
+  dias, C com 3, D com 4 a 6) e, na Consolidação, também no dia E. Só entra
+  depois do check-up marcado em Configurações. Tiros de 30 s forte e 1 min 30 s
+  leve, começando com 6 e subindo 1 a cada intervalado, até 10, com cronômetro
+  que bipa e vibra a cada troca.
+- **Aquecimento geral:** bike leve, mobilidade de quadril e tornozelo e uma
+  série leve do primeiro exercício. Este plano não usa séries de aquecimento.
+
+### O plano do Bruno (hipertrofia)
+
+O plano do Bruno está em `js/planos/bruno/`. O documento completo dele fica
+fora deste repositório, porque tem dados pessoais; o resumo das regras que o
+site aplica está no `CLAUDE.md`.
 
 - **Exercícios** (`exercicios.js`): os 36 do plano, cada um com a dica de
   execução e uma alternativa para quando o aparelho estiver ocupado. O
@@ -78,7 +170,8 @@ O plano de `docs/treino-hipertrofia-bruno.md` está em `js/dados/`:
   treino usa a versão de entrada (goblet, supino com halteres, agachamento no
   smith e puxada frente) e a troca acontece sozinha da Construção em diante
   (campo `semana5` nas tabelas).
-- **Séries de aquecimento** (`js/treino/aquecimento.js`): séries **extras**,
+- **Séries de aquecimento** (`js/treino/aquecimento.js`, só neste plano):
+  séries **extras**,
   antes das válidas do mesmo exercício. As válidas continuam com 100% da carga.
   - **Quem aquece:** o 1º composto de cada região (inferior e superior) do
     treino do dia. Não é exercício fixo: como os treinos giram e a fase troca
@@ -161,11 +254,11 @@ O plano de `docs/treino-hipertrofia-bruno.md` está em `js/dados/`:
   articular do plano (acima de 3 de 10 encerra o exercício).
 - **Alternativa:** tem carga própria; voltar ao exercício principal retoma a
   carga dele.
-- **Semana de alívio:** nenhuma carga muda.
+- **Semana leve (ou de alívio):** nenhuma carga muda.
 - **Séries de aquecimento:** ficam fora de tudo — volume, constância,
   progressão e histórico.
-- Exercícios sem carga (prancha, barra fixa assistida): ao bater o topo da
-  meta, o app avisa que dá para dificultar — na barra fixa, tirando
+- Exercícios sem carga (prancha, elástico, barra fixa assistida): ao bater o
+  topo da meta, o app avisa que dá para dificultar — na barra fixa, tirando
   assistência.
 - As repetições de cada série começam com o que você fez da última vez com a
   mesma carga. Se a carga subiu, começam no mínimo da meta.
@@ -180,6 +273,7 @@ central-de-treino/
 ├── sw.js                       funciona offline e busca atualizações
 ├── README.md
 ├── apps-script/Codigo.gs       vai dentro da planilha (ver Cópia na planilha)
+├── testes/                     referência dos treinos (ver Como testar)
 ├── css/estilos.css             visual (cores e tamanhos no topo do arquivo)
 ├── fontes/                     fonte Archivo + licença
 ├── icones/                     ícones do app
@@ -187,16 +281,21 @@ central-de-treino/
     ├── app.js                  inicia o app, rotas (#/hoje, #/sessao...) e eventos
     ├── config.js               dias, semanas, limites e valores iniciais das configurações
     ├── estado.js               carrega, altera, salva e migra os dados
+    ├── perfil.js               perfil do celular, chaves de cada um e migração
     ├── armazenamento/
     │   ├── index.js            armazenamento local usado pelo app
     │   ├── local.js            salva no navegador do celular
     │   ├── sincronizacao.js    quando e o que mandar para a planilha
     │   ├── planilha.js         conversa com o Apps Script
     │   └── tabelas.js          monta as abas para ver na planilha
-    ├── dados/
+    ├── dados/                  fachadas: reexportam o plano do perfil ativo
     │   ├── exercicios.js       exercícios do plano e alternativas
     │   ├── modelos.js          fases e treinos de 1 a 6 dias
     │   └── regioes.js          regiões do corpo e tipos de cardio
+    ├── planos/
+    │   ├── index.js            escolhe o plano pelo perfil ativo
+    │   ├── talita/             exercicios, modelos, regioes e regras do plano dela
+    │   └── bruno/              o mesmo, do plano dele
     ├── habitos/
     │   └── regras-dos-habitos.js  metas, contagens e resumo do mês
     ├── treino/
@@ -207,6 +306,7 @@ central-de-treino/
     │   ├── historico.js        histórico de cada exercício, para a aba Exercícios
     │   └── progressao.js       regras da progressão de carga
     ├── telas/
+    │   ├── perfil.js           "Quem está treinando?" (rota #/perfil)
     │   ├── hoje.js             Início: botão do treino + hábitos (rota #/hoje)
     │   ├── habitos.js          lista de hábitos
     │   ├── habito.js           criar e editar um hábito
@@ -242,6 +342,25 @@ python -m http.server 8000
 
 e abra `http://localhost:8000`.
 
+Para testar os dois perfis no mesmo navegador, troque em Configurações → Perfil
+ou apague a chave `central-de-treino-perfil` no console.
+
+### Referência dos treinos
+
+`testes/` guarda tudo o que o gerador de cada plano monta (treinos da semana,
+dias a mais, resumo do modelo e ordem dos dias a mais, em 1 a 6 dias e nas 4
+fases). Serve para conferir que uma mudança no motor não mexeu em nenhum dos
+planos sem querer:
+
+```
+node testes/gerar-referencia.mjs . /tmp/depois-talita.json talita
+node testes/comparar-referencia.mjs testes/referencia-talita.json /tmp/depois-talita.json talita
+```
+
+O mesmo com `bruno`. Os arquivos `testes/referencia-*.json` foram gerados dos
+dois sites antes da unificação; o comparador só aceita as diferenças previstas
+na conversão do plano da Talita e falha em qualquer outra.
+
 ## Publicar e atualizar no GitHub Pages
 
 - **Primeira vez:** envie os arquivos mantendo as pastas, com o `index.html`
@@ -265,11 +384,13 @@ e abra `http://localhost:8000`.
 
 | Quero mudar...                                       | Arquivo                    |
 | ---------------------------------------------------- | -------------------------- |
-| Exercícios, alternativas, dicas e status             | `js/dados/exercicios.js`   |
-| Treinos por dias, fases, séries e minutos de cardio  | `js/dados/modelos.js`      |
+| Exercícios, alternativas, dicas e status             | `js/planos/<perfil>/exercicios.js` |
+| Treinos por dias, fases, séries e minutos de cardio  | `js/planos/<perfil>/modelos.js` |
+| Ordem dos dias a mais na semana                      | `js/planos/<perfil>/modelos.js` |
+| Aparelhos de cardio, passo a passo e intervalado     | `js/planos/<perfil>/regioes.js` |
+| O que muda de um plano para o outro                  | `js/planos/<perfil>/regras.js` |
 | Regra das séries de aquecimento                      | `js/treino/aquecimento.js` |
-| Ordem dos dias a mais na semana                      | `js/dados/modelos.js`      |
-| Aparelhos de cardio, passo a passo e intervalado     | `js/dados/regioes.js`      |
+| Perfis, chaves de cada um e migração                 | `js/perfil.js`             |
 | Regras da progressão                                 | `js/treino/progressao.js`  |
 | Cores e sugestões de hábitos                         | `js/habitos/regras-dos-habitos.js` |
 | Valores iniciais e limites das configurações         | `js/config.js`             |
@@ -282,11 +403,14 @@ Ao criar um arquivo novo, adicione o caminho dele na lista `ARQUIVOS` do
 
 ## Onde ficam os dados
 
-No navegador do celular (`localStorage`, chave `central-de-treino`), que
-é o dono dos dados. Com a planilha conectada, uma cópia vai para o Google
-Planilhas (seção abaixo), e é por ela que os dados voltam se o navegador for
-limpo ou se você trocar de celular. Os dados da versão anterior são convertidos
-sozinhos na primeira abertura.
+No navegador do celular (`localStorage`, chave `central-de-treino:<perfil>`),
+que é o dono dos dados. A conexão com a planilha fica em
+`central-de-treino-planilha:<perfil>`, e o perfil escolhido, em
+`central-de-treino-perfil`. Com a planilha conectada, uma cópia vai para o
+Google Planilhas (seção abaixo), e é por ela que os dados voltam se o navegador
+for limpo ou se você trocar de celular. Os dados da versão anterior são
+convertidos sozinhos na primeira abertura, e os de antes dos perfis (chave
+`central-de-treino`, sem perfil) são movidos para o perfil escolhido.
 
 Formato salvo (versão 5): `revisao` (sobe a cada mudança; a cópia na
 planilha compara por ele), `ciclos` (com o histórico e as séries de cada

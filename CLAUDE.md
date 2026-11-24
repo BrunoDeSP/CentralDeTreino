@@ -1,42 +1,144 @@
 # Central de Treino
 
-Site pessoal de treino, dieta e hábitos, usado no celular durante a academia. Hoje tem o plano da Talita (emagrecimento); este passo adiciona o plano do Bruno (hipertrofia e definição), com a mesma lógica de funcionamento.
+Site pessoal de treino e hábitos, usado no celular durante a academia. Um
+código, um endereço e dois perfis: o da Talita (emagrecimento) e o do Bruno
+(hipertrofia e definição), com a mesma lógica de funcionamento.
 
 ## Stack
 
 - HTML, CSS e JavaScript puro, sem framework e sem build.
-- Hospedado no GitHub Pages.
-- Dados salvos no próprio celular (localStorage). O Google Planilhas (via Apps Script) é só cópia de leitura e backup: o app não lê de volta da planilha.
+- Hospedado no GitHub Pages, em repositório público.
+- Dados salvos no próprio celular (localStorage). O Google Planilhas (via Apps
+  Script) é só cópia de leitura e backup: o app não lê de volta da planilha.
 - Sem login obrigatório.
 - Mobile-first: todo layout precisa funcionar bem no celular antes do desktop.
 
-## Onde está o conteúdo
+## Perfis e planos
 
-- `docs/treino-hipertrofia-bruno.md` — plano completo do Bruno: exercícios com alternativas, divisões de 1 a 6 dias, regra de progressão de carga, fases de 12 semanas, cardio e métricas.
-- O `.md` é a fonte da verdade para o plano. Não ler o PDF original; se o plano mudar, atualizar o `.md`.
+Cada celular escolhe o perfil uma vez, na primeira abertura, e pode trocar em
+Configurações. O perfil decide **as chaves dos dados** e **qual plano carrega**.
 
-## Regras do plano que o site aplica
+```
+js/perfil.js        perfil ativo, chaves de cada um e migração dos dados antigos
+js/planos/
+  index.js          escolhe o plano pelo perfil ativo
+  talita/  exercicios.js  modelos.js  regioes.js  regras.js
+  bruno/   exercicios.js  modelos.js  regioes.js  regras.js
+js/dados/           fachadas: reexportam o plano ativo (ninguém mais importa js/planos/)
+```
 
-Detalhes em `docs/treino-hipertrofia-bruno.md`, seção "Regras do plano". Resumo:
+Regras da arquitetura, para não quebrar um plano ao mexer no outro:
 
-- **Dias por semana escolhem a divisão:** 1–3 dias corpo inteiro, 4 inferior/superior, 5 superior/inferior + empurrar/puxar/pernas, 6 empurrar/puxar/pernas 2x. A sequência roda; treino perdido é o próximo (não pula).
-- **Fase pela semana do ciclo:** semanas 1–4 (2 séries, esforço 7), 5–8 (3 séries, esforço 8), 9–12 (3–4 séries, esforço 8–9), semana 13 de alívio (metade das séries).
-- **Exercícios por semana de entrada:** alguns só liberam a partir da semana 5 (ex.: agachamento livre, supino com barra, búlgaro, barra fixa).
-- **Progressão:** bateu o topo da faixa em todas as séries → sobe a carga no treino seguinte (1–2 kg braço/ombro, 2,5–5 kg compostos de perna). Não atingiu o mínimo 2 sessões seguidas → mantém; na 3ª → baixa ~10%.
-- **Faixas:** compostos 8–12, isolados 10–15; da semana 9, os 4 principais podem ir a 6–10.
-- **Descanso sugerido:** 2 min compostos, 90 s isolados (ajustável nas Configurações).
-- **Dor articular > 3/10:** encerra o exercício no dia e volta com 10–20% menos carga.
-- **Aquecimento** (detalhes na seção "Aquecimento" do `.md`): séries extras antes das séries válidas, que continuam com 100% da carga.
-  - Só no 1º composto de cada região (inferior e superior) do treino do dia. Muda conforme o treino, a fase e o número de dias (tabela no `.md`). Isolados não aquecem.
-  - Semanas 1–4 e 13: 1 série a ~50% × 8. Semanas 5–12: ~50% × 8 e ~80% × 5.
-  - Carga = % × carga de trabalho do dia, arredondada para baixo. Sem carga registrada → só orienta aquecer subindo aos poucos.
-  - Peso do corpo ou barra assistida: 1 série fácil de 5–6 repetições (na barra, com mais assistência). Se trocar pela alternativa, o aquecimento vai para ela.
-  - Marcadas como "aquecimento". Não contam para volume, constância nem progressão, e não alteram a carga registrada.
-- Cada exercício tem uma alternativa para quando o aparelho estiver ocupado.
-- Carga registrada por exercício vale para qualquer ciclo e treino.
+- **Cada plano tem o próprio banco de exercícios.** Os mesmos ids existem nos
+  dois com dica, alternativa, status e incremento diferentes. Nunca mexer no
+  banco de um achando que vale para o outro.
+- **O motor (`js/treino/`) é um só.** Diferença de comportamento entre os
+  planos vira opção em `js/planos/<perfil>/regras.js`, nunca um `if` por
+  perfil no gerador:
+
+  | Opção                      | Talita                     | Bruno                    |
+  | -------------------------- | -------------------------- | ------------------------ |
+  | `compostosQueGanhamSerie`  | 2                          | 3                        |
+  | `fasesComTiros`            | todas menos a semana leve  | Construção e Hipertrofia |
+  | `tirosNoCardioLongo`       | não                        | sim                      |
+  | `aquecimentoEmSeries`      | não                        | sim                      |
+  | `textoDoAquecimento`       | o texto dela               | o texto dele             |
+  | `cardioPadrao`             | bike                       | esteira                  |
+  | `lembretesDoProximoCiclo`  | os lembretes dela          | os dele                  |
+
+- **Os treinos são identificados por chave** (`inteiro-a`, `inferior-a`,
+  `cardio-core`…). A letra da anilha sai de `modelo.letra` quando o plano tem
+  uma (Talita) e da posição na semana quando não tem (Bruno).
+- **O perfil só muda com o recarregamento da página.** `escolherPerfil` e
+  `esquecerPerfil` chamam `location.reload()`. Por isso os módulos podem
+  calcular a chave e o plano uma vez, no carregamento.
+- **Mudou o motor? Rode a referência dos treinos** (`testes/`, instruções no
+  README). Ela prova que os dois planos continuam montando exatamente os
+  mesmos treinos.
+- **Arquivo novo entra no `ARQUIVOS` do `sw.js`**, e o nome do cache sobe.
+
+## Regras que o site aplica, por plano
+
+### Plano da Talita (emagrecimento)
+
+Fonte: o PDF "Treino para emagrecimento".
+
+- **Dias por semana escolhem a divisão:** 1 a 3 dias corpo inteiro (A, B, C);
+  4 dias Inferior A, Superior A, Inferior B e Superior B; 5 dias os 4 mais o
+  Cardio + core (E) no meio; 6 dias os 5 mais o Cardio longo (F).
+- **Linhas `so4`:** com 5 ou 6 dias, a última linha de cada treino dividido
+  sai (o core vai para o dia E e a elevação lateral sai).
+- **Fases:** Adaptação (2 séries, 3 sobrando), Construção (séries do plano, 2
+  sobrando), Consolidação (+1 série nos 2 primeiros compostos, até 4) e Semana
+  leve (metade das séries, sem intervalado).
+- **Intervalado:** 1 vez por semana no treino marcado da opção (B com 2 dias,
+  C com 3, D de 4 a 6) e, na Consolidação, também no Cardio + core. Tiros de
+  30 s forte e 90 s leve, de 6 a 10, subindo 1 a cada intervalado concluído.
+- **Cardio:** bike, bike horizontal e elíptico; hidroginástica só no Cardio
+  longo; remo em teste. Começa pela bike.
+- **Aquecimento:** só o geral, em minutos. Este plano não usa séries de
+  aquecimento.
+
+### Plano do Bruno (hipertrofia)
+
+O documento completo do plano **não fica neste repositório**: ele tem dados
+pessoais (peso, medidas e metas) e o repositório é público. Fica no computador
+do Bruno, e está no `.gitignore` como `docs/treino-hipertrofia-bruno.md`. Se o
+plano mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
+
+- **Dias por semana escolhem a divisão:** 1 dia treino único; 2 e 3 dias corpo
+  inteiro; 4 dias inferior/superior; 5 dias superior/inferior mais
+  empurrar/puxar/pernas; 6 dias empurrar/puxar/pernas 2x. A sequência roda;
+  treino perdido é o próximo (não pula).
+- **Fases:** Readaptação (semanas 1 a 4: 2 séries, esforço 7), Construção (5 a
+  8: 3 séries, esforço 8), Hipertrofia (9 a 12: 3 a 4 séries nos 3 primeiros
+  compostos, esforço 8 a 9) e semana 13 de alívio (metade das séries).
+- **Exercícios por semana de entrada:** alguns só liberam a partir da semana 5
+  (agachamento livre, supino com barra, búlgaro e barra fixa). Quem decide
+  quando eles entram é a fase, pelo campo `semana5` em `modelos.js`.
+- **Faixas:** compostos 8 a 12, isolados 10 a 15.
+- **Tiros:** 1 min forte e 2 min caminhando, de 6 a 8, da semana 5 em diante,
+  1 vez por semana e nunca em dia de perna; com 1 a 3 dias vão para a
+  caminhada longa. Na Hipertrofia, um 2º dia de tiros.
+- **Aquecimento** (`js/treino/aquecimento.js`): séries extras antes das
+  válidas, que continuam com 100% da carga.
+  - Só no 1º composto de cada região (inferior e superior) do treino do dia.
+    Muda conforme o treino e a fase. Isolados não aquecem.
+  - Readaptação e alívio: 1 série a ~50% × 8. Construção e Hipertrofia:
+    ~50% × 8 e ~80% × 5.
+  - Carga = % × carga de trabalho do dia, arredondada para baixo. Sem carga
+    registrada, só orienta aquecer subindo aos poucos.
+  - Peso do corpo ou barra assistida: 1 série fácil de 5 a 6 repetições. Se
+    trocar pela alternativa, o aquecimento vai para ela.
+  - Não contam para volume, constância nem progressão, e não alteram a carga
+    registrada.
+- **Cardio:** caminhada inclinada na esteira é o principal; bike, elíptico,
+  corrida alternada e remo também entram.
+
+## Regras compartilhadas pelos dois planos
+
+- **Progressão** (`js/treino/progressao.js`): bateu o topo da faixa em todas
+  as séries → sobe a carga no treino seguinte, no `incremento` do exercício.
+  Não atingiu o mínimo em 2 sessões seguidas → mantém; na 3ª → baixa ~10%.
+- **Dor articular / "Joelho incomodou":** encerra o exercício no dia e ele
+  volta com ~15% menos carga.
+- **Check-up médico** (Configurações): libera o intervalado nos dois planos.
+- **Alternativa por exercício**, para quando o aparelho estiver ocupado, com
+  carga própria.
+- **Carga registrada por exercício** vale para qualquer ciclo e treino, dentro
+  do perfil.
+- **Dias a mais na semana**, constância, hábitos e cópia na planilha: iguais
+  para os dois.
 
 ## Convenções
 
-- Textos da interface em português do Brasil.
-- Não quebrar o plano da Talita ao mexer no do Bruno: a lógica é compartilhada, os dados de cada plano são separados.
-- Ao terminar uma alteração, entregar o projeto completo organizado nas pastas (zip), não só os arquivos alterados.
+- Textos da interface em português do Brasil, em "você": o mesmo texto serve
+  para os dois perfis.
+- Não quebrar um plano ao mexer no outro: a lógica é compartilhada, os dados
+  de cada plano são separados.
+- Nada de dado pessoal (peso, medidas, metas) em arquivo versionado. Falta
+  resolver um resto: o lembrete da semana 4, em `js/planos/bruno/regras.js`,
+  cita a meta de cintura. É texto que aparece na tela, então tirá-lo muda o
+  app — decidir à parte se vale trocar por uma frase sem número.
+- Ao terminar uma alteração, entregar o projeto completo organizado nas pastas
+  (zip), não só os arquivos alterados.
