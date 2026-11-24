@@ -27,7 +27,10 @@ import {
   momentoDoIntervalado,
   intervaladoAtivo,
   rotuloDaSessao,
+  listaDeSeries,
+  pausaDepoisDaSerie,
 } from '../treino/sessao.js';
+import { REPS_SEM_CARGA } from '../treino/aquecimento.js';
 import {
   prepararAudio,
   agendarBipe,
@@ -37,7 +40,7 @@ import {
   pararAcompanhamento,
   manterTelaLigada,
 } from '../ui/cronometro.js';
-import { kg, numero, tempo, plural } from '../util/texto.js';
+import { kg, numero, tempo, duracao, plural } from '../util/texto.js';
 import { finalizarComAviso } from './comum.js';
 import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO, SINAIS_PARA_PARAR } from '../dados/regioes.js';
 
@@ -104,6 +107,7 @@ function porExercicio(sessao, atual, estado) {
     const exercicio = buscarExercicio(item.exercicioId);
     const ehAtual = atual?.[0] === i;
     const terminado = item.series.every((serie) => serie.feita);
+    const aquecimento = listaDeSeries(item, true);
     return html`
       <section class="exercicio ${ehAtual ? 'exercicio--atual' : ''} ${terminado ? 'exercicio--feito' : ''}">
         <header class="exercicio-cabeca">
@@ -114,10 +118,16 @@ function porExercicio(sessao, atual, estado) {
           </div>
         </header>
         ${infoDeCarga(exercicio, registroDe(estado, item.exercicioId))}
+        ${notaDoAquecimento(item, exercicio)}
         ${apoioDoExercicio(item, exercicio, i, terminado)}
         <ol class="series">
+          ${aquecimento.map((_, a) =>
+            ehAtual && atual[2] && atual[1] === a
+              ? serieAtiva(item, exercicio, i, a, rotuloDoAquecimento(item, a), { aquecimento: true })
+              : serieCompacta(item, exercicio, i, a, rotuloDoAquecimento(item, a, true), false, true),
+          )}
           ${item.series.map((_, s) =>
-            ehAtual && atual[1] === s
+            ehAtual && !atual[2] && atual[1] === s
               ? serieAtiva(item, exercicio, i, s, `Série ${s + 1} de ${item.series.length}`)
               : serieCompacta(item, exercicio, i, s, `Série ${s + 1}`, false),
           )}
@@ -145,8 +155,8 @@ function porVolta(sessao, atual, estado) {
             if (v >= item.series.length) return '';
             const exercicio = buscarExercicio(item.exercicioId);
             const nome = exercicio?.nome ?? 'Exercício removido do banco';
-            return atual?.[0] === i && atual?.[1] === v
-              ? serieAtiva(item, exercicio, i, v, nome, registroDe(estado, item.exercicioId))
+            return atual?.[0] === i && atual?.[1] === v && !atual?.[2]
+              ? serieAtiva(item, exercicio, i, v, nome, { registroDaVolta: registroDe(estado, item.exercicioId) })
               : serieCompacta(item, exercicio, i, v, nome, true);
           })}
         </ol>
@@ -154,32 +164,35 @@ function porVolta(sessao, atual, estado) {
   });
 }
 
-function serieCompacta(item, exercicio, i, s, rotulo, nomeada) {
-  const serie = item.series[s];
-  const classes = ['serie', serie.feita ? 'serie--feita' : 'serie--pendente', nomeada ? 'serie--nomeada' : ''].join(' ');
+function serieCompacta(item, exercicio, i, s, rotulo, nomeada, aquecimento = false) {
+  const serie = listaDeSeries(item, aquecimento)[s];
+  const classes = ['serie', serie.feita ? 'serie--feita' : 'serie--pendente', nomeada ? 'serie--nomeada' : '', aquecimento ? 'serie--aquecimento' : ''].join(' ');
+  const aq = aquecimento ? '1' : '';
   return html`
     <li class="${classes}">
       <span class="serie-rotulo">${rotulo}</span>
       <span class="serie-valores">${valores(serie, exercicio, item.alvo)}</span>
       ${serie.feita
-        ? html`<button class="serie-marca" type="button" data-acao="serie" data-item="${i}" data-serie="${s}" data-foco="marca-${i}-${s}" aria-pressed="true" aria-label="${rotulo} feita. Toque para desmarcar.">${ICONE_FEITO}</button>`
+        ? html`<button class="serie-marca" type="button" data-acao="serie" data-item="${i}" data-serie="${s}" data-aq="${aq}" data-foco="marca-${aq}${i}-${s}" aria-pressed="true" aria-label="${rotulo} feita. Toque para desmarcar.">${ICONE_FEITO}</button>`
         : html`<span class="serie-marca" aria-hidden="true"></span>`}
     </li>`;
 }
 
 // A série da vez: carga e repetições ajustáveis e o botão de concluir.
-function serieAtiva(item, exercicio, i, s, rotulo, registroDaVolta) {
-  const serie = item.series[s];
+function serieAtiva(item, exercicio, i, s, rotulo, { registroDaVolta, aquecimento = false } = {}) {
+  const serie = listaDeSeries(item, aquecimento)[s];
   const comCarga = usaCarga(exercicio);
   const segundos = item.alvo.medida === 'segundos';
   const naVolta = registroDaVolta !== undefined;
+  const aq = aquecimento ? '1' : '';
   return html`
-    <li class="serie serie--atual" id="serie-atual">
+    <li class="serie serie--atual ${aquecimento ? 'serie--aquecimento' : ''}" id="serie-atual">
       <span class="serie-rotulo">${rotulo}</span>
+      ${aquecimento ? html`<p class="serie-meta">${metaDoAquecimento(item, exercicio, s)}</p>` : ''}
       ${naVolta ? html`<p class="serie-meta">${meta(item, exercicio)}</p>${infoDeCarga(exercicio, registroDaVolta, true)}` : ''}
       <div class="serie-campos ${comCarga ? '' : 'serie-campos--um'}">
         ${comCarga
-          ? campo({ nome: 'carga', rotulo: 'Carga (kg)', valor: serie.carga, i, s, menos: 'Diminuir a carga', mais: 'Aumentar a carga' })
+          ? campo({ nome: 'carga', rotulo: 'Carga (kg)', valor: serie.carga, i, s, aq, menos: 'Diminuir a carga', mais: 'Aumentar a carga' })
           : ''}
         ${campo({
           nome: 'reps',
@@ -187,25 +200,56 @@ function serieAtiva(item, exercicio, i, s, rotulo, registroDaVolta) {
           valor: serie.reps,
           i,
           s,
+          aq,
           menos: segundos ? 'Menos segundos' : 'Menos repetições',
           mais: segundos ? 'Mais segundos' : 'Mais repetições',
         })}
       </div>
-      <button class="botao botao--anilha" type="button" data-acao="serie" data-item="${i}" data-serie="${s}" data-foco="concluir-serie">Concluir série</button>
+      <button class="botao botao--anilha" type="button" data-acao="serie" data-item="${i}" data-serie="${s}" data-aq="${aq}" data-foco="concluir-serie">${aquecimento ? 'Concluir aquecimento' : 'Concluir série'}</button>
     </li>`;
 }
 
-function campo({ nome, rotulo, valor, i, s, menos, mais }) {
-  const id = `${nome}-${i}-${s}`;
+function campo({ nome, rotulo, valor, i, s, aq = '', menos, mais }) {
+  const id = `${nome}-${aq}${i}-${s}`;
   return html`
     <div class="passo">
       <label class="passo-rotulo" for="${id}">${rotulo}</label>
       <div class="passo-controle">
-        <button class="passo-botao" type="button" data-acao="ajustar" data-campo="${nome}" data-item="${i}" data-serie="${s}" data-delta="-1" data-foco="${id}-menos" aria-label="${menos}">−</button>
-        <input class="passo-valor" id="${id}" name="${nome}" type="number" inputmode="decimal" min="0" step="any" data-item="${i}" data-serie="${s}" value="${Number.isFinite(valor) ? valor : ''}" placeholder="0">
-        <button class="passo-botao" type="button" data-acao="ajustar" data-campo="${nome}" data-item="${i}" data-serie="${s}" data-delta="1" data-foco="${id}-mais" aria-label="${mais}">+</button>
+        <button class="passo-botao" type="button" data-acao="ajustar" data-campo="${nome}" data-item="${i}" data-serie="${s}" data-aq="${aq}" data-delta="-1" data-foco="${id}-menos" aria-label="${menos}">−</button>
+        <input class="passo-valor" id="${id}" name="${nome}" type="number" inputmode="decimal" min="0" step="any" data-item="${i}" data-serie="${s}" data-aq="${aq}" value="${Number.isFinite(valor) ? valor : ''}" placeholder="0">
+        <button class="passo-botao" type="button" data-acao="ajustar" data-campo="${nome}" data-item="${i}" data-serie="${s}" data-aq="${aq}" data-delta="1" data-foco="${id}-mais" aria-label="${mais}">+</button>
       </div>
     </div>`;
+}
+
+// --- Aquecimento ---------------------------------------------------------------
+
+// "Aquecimento 1 de 2 · 50% da carga". Na linha compacta, só "Aquecimento 1".
+function rotuloDoAquecimento(item, a, curto = false) {
+  const series = listaDeSeries(item, true);
+  const ordem = series.length > 1 ? `Aquecimento ${a + 1}` : 'Aquecimento';
+  if (curto || !series[a].percentual) return ordem;
+  return `${ordem} de ${series.length} · ${series[a].percentual}% da carga`;
+}
+
+function metaDoAquecimento(item, exercicio, a) {
+  const { percentual, reps } = listaDeSeries(item, true)[a];
+  if (percentual) return `Série extra, antes das válidas: ${percentual}% da carga × ${numero(reps)} repetições.`;
+  if (!usaCarga(exercicio)) return `Série extra, fácil: ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com mais assistência que nas válidas.`;
+  return `Série extra, fácil: ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com uma carga leve.`;
+}
+
+// Explicação do aquecimento no cartão do exercício.
+function notaDoAquecimento(item, exercicio) {
+  const series = listaDeSeries(item, true);
+  if (series.length === 0) return '';
+  const percentuais = series.map((serie) => serie.percentual).filter(Boolean);
+  const texto = percentuais.length
+    ? `${plural(percentuais.length, 'série extra', 'séries extras')} antes das válidas, a ${percentuais.map((p) => `${p}%`).join(' e ')} da carga de trabalho. As válidas continuam com 100%, e o aquecimento não conta para volume nem muda a carga registrada.`
+    : usaCarga(exercicio)
+      ? `sem carga registrada ainda, então aqueça subindo a carga aos poucos, em 1 ou 2 séries leves, até achar a carga em que a série fica no esforço da fase.`
+      : `1 série fácil de ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com mais assistência que nas séries válidas (mais contrapeso ou elástico mais forte).`;
+  return html`<p class="aquecimento-nota"><strong>Aquecimento:</strong> ${texto}</p>`;
 }
 
 function valores(serie, exercicio, alvo) {
@@ -254,7 +298,7 @@ function orientacoes(sessao, treino, ciclo) {
   const fase = ciclo?.fase ? buscarFase(ciclo.fase) : null;
   const linhas = [];
   if (treino.aquecimento) {
-    linhas.push(html`<p><strong>Aquecimento (${treino.aquecimento} min):</strong> bike leve, mobilidade de quadril e tornozelo e uma série leve do primeiro exercício.</p>`);
+    linhas.push(html`<p><strong>Aquecimento (${treino.aquecimento} min):</strong> 5 min leves na esteira ou bike são opcionais. O aquecimento que conta já está nas séries marcadas como <em>aquecimento</em>, no 1º composto de cada região.</p>`);
   }
   if (fase && sessao.itens.length) {
     linhas.push(html`<p><strong>${fase.nome}:</strong> a última repetição sai com ${fase.sobrando} sobrando (esforço ${10 - fase.sobrando} de 10).${fase.id === 'leve' ? ' Mesmas cargas, metade das séries.' : ''}</p>`);
@@ -392,11 +436,11 @@ function campoDoCardio(nome, rotulo, valor, limites, menos, mais) {
 function blocoIntervalado(cardio) {
   const { forte, leve } = INTERVALADO;
   if (!cardio.timer) {
-    const duracao = Math.round((cardio.tiros * (forte + leve)) / 60);
+    const minutos = Math.round((cardio.tiros * (forte + leve)) / 60);
     return html`
       <div class="intervalado">
         <p class="intervalado-titulo">Hoje tem intervalado: ${cardio.tiros} tiros</p>
-        <p class="intervalado-texto">${forte} s forte, sem conseguir conversar, e ${leve} s leve, ${cardio.tiros} vezes (cerca de ${duracao} min). O resto do tempo é moderado. O app avisa com som e vibração a cada troca.</p>
+        <p class="intervalado-texto">${duracao(forte)} forte, sem conseguir conversar, e ${duracao(leve)} leve, ${cardio.tiros} vezes (cerca de ${minutos} min). O resto do tempo é moderado. O app avisa com som e vibração a cada troca.</p>
         <button class="botao botao--secundario" type="button" data-acao="intervalado-iniciar" data-foco="intervalado-iniciar">Começar intervalado</button>
       </div>`;
   }
@@ -545,35 +589,38 @@ function comecarPausa(ctx) {
 // --- Ações -------------------------------------------------------------------
 
 export const acoes = {
-  async serie({ item, serie }, ctx) {
+  async serie({ item, serie, aq }, ctx) {
     const i = Number(item);
     const s = Number(serie);
+    const aquecimento = aq === '1';
     const sessao = sessaoAtual(ctx.estado);
     const { feitas, total } = progresso(sessao);
-    const marcando = !sessao.itens[i].series[s].feita;
+    const marcando = !listaDeSeries(sessao.itens[i], aquecimento)[s].feita;
     const { pausaAutomatica, pausaSegundos, alertaFimDaPausa } = ctx.estado.configuracoes;
-    const comPausa = marcando && pausaAutomatica && feitas + 1 < total;
+    const segundos = pausaDepoisDaSerie(sessao, i, s, aquecimento, pausaSegundos);
+    const comPausa = marcando && pausaAutomatica && (aquecimento || feitas + 1 < total);
     if (comPausa && alertaFimDaPausa) prepararAudio(); // ainda dentro do toque
 
     await ctx.alterar((estado) => {
       const atual = sessaoAtual(estado);
-      alternarSerie(atual, i, s);
-      if (comPausa) iniciarPausa(atual, pausaSegundos);
+      alternarSerie(atual, i, s, aquecimento);
+      if (comPausa) iniciarPausa(atual, segundos);
     });
     if (comPausa) comecarPausa(ctx);
     ctx.render({ rolar: marcando });
   },
 
-  async ajustar({ item, serie, campo: nomeDoCampo, delta }, ctx) {
+  async ajustar({ item, serie, aq, campo: nomeDoCampo, delta }, ctx) {
     const i = Number(item);
     const s = Number(serie);
+    const aquecimento = aq === '1';
     await ctx.alterar((estado) => {
       const sessao = sessaoAtual(estado);
       const alvoItem = sessao.itens[i];
       const passo = passoDoCampo(nomeDoCampo, buscarExercicio(alvoItem.exercicioId), alvoItem.alvo);
-      const atual = alvoItem.series[s][nomeDoCampo];
+      const atual = listaDeSeries(alvoItem, aquecimento)[s][nomeDoCampo];
       const base = Number.isFinite(atual) ? atual : 0;
-      definirValor(sessao, i, s, nomeDoCampo, base + Number(delta) * passo);
+      definirValor(sessao, i, s, nomeDoCampo, base + Number(delta) * passo, aquecimento);
     });
     ctx.render();
   },
@@ -707,7 +754,14 @@ export async function aoMudar(evento, ctx) {
   const texto = String(campoAlterado.value).replace(',', '.');
   const valor = texto === '' ? null : Number(texto);
   await ctx.alterar((estado) =>
-    definirValor(sessaoAtual(estado), Number(campoAlterado.dataset.item), Number(campoAlterado.dataset.serie), campoAlterado.name, valor),
+    definirValor(
+      sessaoAtual(estado),
+      Number(campoAlterado.dataset.item),
+      Number(campoAlterado.dataset.serie),
+      campoAlterado.name,
+      valor,
+      campoAlterado.dataset.aq === '1',
+    ),
   );
   ctx.render();
 }

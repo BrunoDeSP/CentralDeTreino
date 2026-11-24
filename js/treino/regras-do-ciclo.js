@@ -158,9 +158,9 @@ function proximoAdicional(ciclo, semana, adicionados) {
   const item = (DIAS_A_MAIS[ciclo.diasPorSemana] ?? [])[posicao];
   if (!item) return null;
   const feitos = new Set(ciclo.sessoes.map((sessao) => sessao.treinoId));
-  const vezesDoGrupo = (ciclo.extras ?? []).filter((treino) => treino.extra?.grupo === item.id && feitos.has(treino.id)).length;
+  const vezesDoGrupo = (ciclo.extras ?? []).filter((treino) => treino.extra?.grupo === item.grupo && feitos.has(treino.id)).length;
   const intervaladoLivre = !OPCOES[ciclo.diasPorSemana]?.intervalado
-    && !adicionados.some((treino) => treino.cardio?.intervalado && treino.cardio.chave === 'fim');
+    && !adicionados.some((treino) => treino.cardio?.intervalado);
   return montarExtra({
     id: novoId('extra'),
     diasPorSemana: ciclo.diasPorSemana,
@@ -221,11 +221,11 @@ export function sugerirProximoCiclo(estado, data = hojeISO()) {
   const sugestao = (fase, semanas, motivo) => ({ fase, semanas, motivo, lembretes, dias: anterior?.diasPorSemana ?? null });
 
   if (!anterior?.fase) {
-    return sugestao('adaptacao', buscarFase('adaptacao').semanas, 'Primeiro ciclo do plano: começa pela Adaptação.');
+    return sugestao('adaptacao', buscarFase('adaptacao').semanas, `Primeiro ciclo do plano: começa pela ${buscarFase('adaptacao').nome}.`);
   }
   const ultimo = ultimoTreino(estado);
   if (ultimo && diferencaDias(ultimo, data) > 14) {
-    return sugestao('adaptacao', 2, 'Mais de 2 semanas sem treinar: 2 semanas de Adaptação para voltar aos poucos.');
+    return sugestao('adaptacao', 2, `Mais de 2 semanas sem treinar: 2 semanas de ${buscarFase('adaptacao').nome} para voltar aos poucos.`);
   }
   const ate = anterior.status === 'ativo' ? data : anterior.fim;
   const completo = semanaDoCiclo(anterior, ate).numero > anterior.semanas;
@@ -239,12 +239,15 @@ export function sugerirProximoCiclo(estado, data = hojeISO()) {
     return sugestao(anterior.fase, 2, `${placar}: o plano repete a ${buscarFase(anterior.fase).nome} por mais 2 semanas.`);
   }
   const fase = PROXIMA_FASE[anterior.fase];
-  if (fase === 'construcao' && anterior.fase === 'adaptacao') lembretes.push('Hora do check-up médico, se ainda não fez: ele libera o intervalado.');
-  if (fase === 'consolidacao') {
-    lembretes.push('Hora da bioimpedância da semana 8.');
-    if (anterior.diasPorSemana < 4) lembretes.push('O plano sugere passar para 4 dias por semana.');
+  if (fase === 'construcao' && anterior.fase === 'adaptacao') {
+    lembretes.push('Checagem da semana 4: medir a cintura (meta: abaixo de 82,5 cm) e fazer a bioimpedância, se ainda não fez.');
+    if (anterior.diasPorSemana < 4) lembretes.push('O plano sugere passar para 4 dias por semana, inferior e superior.');
   }
-  if (anterior.fase === 'leve') lembretes.push('Hora da bioimpedância antes da nova rodada.');
+  if (fase === 'consolidacao') {
+    lembretes.push('Hora da bioimpedância da semana 8: ela decide a dieta e se dá para passar para 5 dias.');
+    if (anterior.diasPorSemana < 4) lembretes.push('Nesta fase o plano pede 4 ou 5 dias por semana.');
+  }
+  if (anterior.fase === 'leve') lembretes.push('Hora das medidas e da bioimpedância antes da nova rodada.');
   return sugestao(fase, buscarFase(fase).semanas, `${placar}: pode avançar para a ${buscarFase(fase).nome}.`);
 }
 

@@ -1,7 +1,8 @@
 import { html } from './html.js';
 import { buscarExercicio } from '../dados/exercicios.js';
 import { usaCarga } from '../treino/progressao.js';
-import { kg, duracao } from '../util/texto.js';
+import { temCargaDeTrabalho } from '../treino/aquecimento.js';
+import { kg, duracao, plural } from '../util/texto.js';
 
 // Cada treino tem a cor de uma anilha olímpica: A vermelha, B azul,
 // C amarela, D verde, E branca, F preta. Inferior e Superior que entram como
@@ -40,7 +41,8 @@ export function cabecalhoDoTreino(treino, nivelTitulo = 'h2') {
 }
 
 // A ficha de treino: exercícios na ordem em que devem ser feitos, com a
-// carga sugerida de cada um quando ela já existe.
+// carga sugerida de cada um quando ela já existe e as séries de aquecimento
+// do 1º composto de cada região.
 export function ficha(treino, progressao = {}) {
   return html`
     <ol class="ficha">
@@ -52,12 +54,17 @@ function linhaDaFicha(item, indice, formato, registro) {
   const exercicio = buscarExercicio(item.exercicioId);
   const nome = exercicio?.nome ?? 'Sem exercício para este local';
   const grupo = exercicio?.grupo ?? 'Adicione um exercício deste tipo ao banco';
+  // Sem carga registrada, o aquecimento é sempre 1 série fácil.
+  const aquecimento = item.aquecer ? (temCargaDeTrabalho(exercicio, registro?.carga) ? item.aquecer : 1) : 0;
   return html`
     <li class="ficha-linha">
       <span class="ficha-numero">${indice + 1}</span>
       <span class="ficha-exercicio">
         <span class="ficha-nome">${nome}</span>
         <span class="ficha-grupo">${grupo}</span>
+        ${aquecimento
+          ? html`<span class="ficha-aquecimento">+ ${plural(aquecimento, 'série', 'séries')} de aquecimento</span>`
+          : ''}
       </span>
       <span class="ficha-dose">${dose(item, exercicio, formato, registro)}</span>
     </li>`;

@@ -1,5 +1,6 @@
 // Regiões do corpo usadas na aba Exercícios e os tipos de cardio, com o
-// passo a passo de cada aparelho (seção "Cardio aparelho por aparelho" do PDF).
+// passo a passo de cada aparelho (seções "Exercícios" e "Cardio na esteira"
+// de docs/treino-hipertrofia-bruno.md).
 
 export const REGIOES = [
   { id: 'inferiores', nome: 'Inferiores', descricao: 'Pernas e glúteos', padroes: ['agachar', 'quadril', 'unilateral'] },
@@ -17,69 +18,74 @@ export function regiaoDoExercicio(exercicio) {
 }
 
 const RITMO = 'Ritmo da conversa: dá para falar frases, mas não para cantar (esforço 5 a 6 de 10).';
-const JOELHO_BIKE = 'Banco baixo e carga alta são o que mais forçam a frente do joelho. Se incomodar, suba um pouco o banco e baixe a carga antes de parar.';
-const TIRO_BIKE = 'No tiro, aumente mais a rotação do que a carga; no leve, carga baixa.';
 
-// onde: 'fim' = cardio no fim da musculação, 'core' = dia de Cardio + core,
-// 'longo' = dia de Cardio longo. status 'testar' e 'fora' não aparecem para escolher.
+// onde: 'fim' = cardio no fim da musculação, 'longo' = dia de caminhada longa.
+// status 'testar' e 'fora' não aparecem para escolher. A caminhada inclinada
+// vem primeiro porque é o cardio principal do plano.
 export const TIPOS_DE_CARDIO = [
   {
-    id: 'bicicleta', nome: 'Bike', status: 'liberado', intervalado: true, onde: ['fim', 'core', 'longo'],
+    id: 'esteira', nome: 'Caminhada inclinada na esteira', status: 'liberado', intervalado: true, onde: ['fim', 'longo'],
     dicas: [
-      ['Ajuste', 'Banco na altura em que, com o pedal embaixo, o joelho fica só um pouco dobrado. Teste: com o calcanhar no pedal embaixo, a perna fica quase reta.'],
-      ['Como fazer', 'Pedale com a parte da frente do pé e o joelho alinhado com o pé. Na bike de spinning, fique sentada o tempo todo.'],
-      ['Ritmo', `Carga leve a moderada, girando solto. ${RITMO}`],
-      ['Intervalado', TIRO_BIKE],
-      ['Joelho', JOELHO_BIKE],
+      ['Ajuste', 'Inclinação de 4 a 6% no começo, subindo 1% por semana se estiver fácil, até 10 ou 12%. Velocidade de 5 a 5,5 km/h.'],
+      ['Como fazer', 'Sem segurar no painel: o apoio tira boa parte do esforço. Tronco reto e passada normal.'],
+      ['Ritmo', RITMO],
+      ['Tiros', 'Da semana 5: 5 min a 5 km/h para aquecer, tiros de 1 min a 8 ou 9 km/h com 1% de inclinação, 2 min caminhando a 5 km/h entre eles e 3 a 5 min para desaquecer.'],
+      ['Se pesar no joelho ou no fôlego', 'O tiro vira caminhada rápida em subida: 6 km/h a 10 ou 12% por 1 min.'],
     ],
   },
   {
-    id: 'bike-horizontal', nome: 'Bike horizontal', status: 'liberado', intervalado: true, onde: ['fim', 'core', 'longo'],
+    id: 'bicicleta', nome: 'Bike', status: 'liberado', intervalado: true, onde: ['fim', 'longo'],
     dicas: [
-      ['Ajuste', 'Banco na distância em que, com o pedal mais longe, o joelho fica só um pouco dobrado.'],
-      ['Como fazer', 'Costas apoiadas no encosto e joelho alinhado com o pé. Boa troca quando a lombar cansa ou a bike comum está ocupada.'],
+      ['Ajuste', 'Banco na altura do quadril: com o pedal embaixo, o joelho fica só um pouco dobrado.'],
+      ['Como fazer', 'Pedale com a parte da frente do pé e o joelho alinhado com o pé.'],
       ['Ritmo', `Carga leve a moderada, girando solto. ${RITMO}`],
-      ['Intervalado', TIRO_BIKE],
-      ['Joelho', JOELHO_BIKE],
+      ['Tiros', 'No tiro, aumente mais a rotação do que a carga; no trecho leve, carga baixa.'],
     ],
   },
   {
-    id: 'eliptico', nome: 'Elíptico ou transport', status: 'liberado', intervalado: true, onde: ['fim', 'core', 'longo'],
+    id: 'eliptico', nome: 'Elíptico ou transport', status: 'liberado', intervalado: true, onde: ['fim', 'longo'],
     dicas: [
       ['Ajuste', 'Se o aparelho tiver, comece com inclinação e passada no meio da escala.'],
-      ['Como fazer', 'Pé inteiro apoiado no pedal, sem ficar na ponta; tronco reto, sem jogar o peso nas alças. Empurrar e puxar as alças aumenta o gasto.'],
+      ['Como fazer', 'Pé inteiro apoiado no pedal, tronco reto, sem jogar o peso nas alças. Usar os braços junto aumenta o gasto.'],
       ['Ritmo', `Resistência leve a moderada. ${RITMO}`],
-      ['Intervalado', 'Se a bike estiver ocupada: no tiro, acelere as passadas, com a resistência só um pouco mais alta.'],
-      ['Joelho', 'Se incomodar, baixe a resistência e a inclinação e confira se o joelho acompanha a linha do pé.'],
+      ['Tiros', 'No tiro, acelere as passadas, com a resistência só um pouco mais alta.'],
     ],
   },
   {
-    id: 'hidro', nome: 'Hidroginástica ou natação', status: 'liberado', intervalado: false, onde: ['longo'],
+    id: 'corrida', nome: 'Corrida alternada com caminhada', status: 'liberado', intervalado: true, onde: ['fim', 'longo'],
     dicas: [
-      ['Quando', 'No cardio longo ou como cardio extra num dia livre. Não tem impacto.'],
+      ['Quando', 'Só da semana 5 em diante: 1 min correndo e 2 andando, aumentando o trecho corrido no máximo uma vez por semana.'],
+      ['Como fazer', 'Passada curta e cadência alta. Se o joelho ou a canela reclamar, volte para a caminhada inclinada.'],
+      ['Ritmo', 'Esforço 8 de 10 no trecho corrido; no resto, dá para conversar.'],
+    ],
+  },
+  {
+    id: 'remo', nome: 'Remo ergométrico', status: 'liberado', intervalado: false, onde: ['fim', 'longo'],
+    dicas: [
+      ['Quando', 'Da semana 5 em diante, como troca da esteira.'],
+      ['Como fazer', 'Na puxada: pernas, depois tronco, depois braços; na volta, a ordem inversa.'],
       ['Ritmo', RITMO],
-      ['Natação', 'Crawl e costas. Evite a pernada do nado peito, que força a parte de dentro do joelho.'],
     ],
   },
   {
-    id: 'remo', nome: 'Remo', status: 'testar', intervalado: false, onde: ['fim', 'core', 'longo'],
+    id: 'caminhada', nome: 'Caminhada japonesa', status: 'liberado', intervalado: false, onde: ['longo'],
     dicas: [
-      ['Teste', '5 min leves. Se o joelho incomodar durante ou no dia seguinte, ele fica fora.'],
-      ['Como fazer', 'Na puxada: pernas, tronco e braços; na volta, a ordem inversa. Não deixe o banco chegar até os calcanhares.'],
+      ['Quando', 'Cardio dos dias sem academia, na rua ou na esteira.'],
+      ['Como fazer', '3 min rápido e 3 min devagar, por uns 30 min. Começar com 3 ciclos.'],
+      ['Ritmo', 'No rápido, esforço 6 a 7 de 10; no devagar, dá para conversar à vontade.'],
     ],
   },
   // Fora do plano: ficam só para o histórico.
-  { id: 'esteira', nome: 'Esteira', status: 'fora', intervalado: false, onde: [], dicas: [] },
+  { id: 'bike-horizontal', nome: 'Bike horizontal', status: 'fora', intervalado: false, onde: [], dicas: [] },
+  { id: 'hidro', nome: 'Hidroginástica ou natação', status: 'fora', intervalado: false, onde: [], dicas: [] },
   { id: 'escada', nome: 'Escada', status: 'fora', intervalado: false, onde: [], dicas: [] },
-  { id: 'caminhada', nome: 'Caminhada', status: 'fora', intervalado: false, onde: [], dicas: [] },
-  { id: 'corrida', nome: 'Corrida', status: 'fora', intervalado: false, onde: [], dicas: [] },
 ];
 
 export function buscarCardio(id) {
   return TIPOS_DE_CARDIO.find((tipo) => tipo.id === id) ?? null;
 }
 
-// Tipos que ela pode escolher num treino.
+// Tipos que ele pode escolher num treino.
 export function tiposDeCardio(onde) {
   return TIPOS_DE_CARDIO.filter((tipo) => tipo.status === 'liberado' && tipo.onde.includes(onde));
 }
@@ -88,9 +94,9 @@ export function tiposDeCardio(onde) {
 export const MINUTOS_DE_CARDIO = { min: 5, max: 120, passo: 5 };
 export const NIVEL_DE_CARDIO = { min: 1, max: 40 };
 
-// Intervalado: tiros de 30 s forte e 90 s leve, começando com 6 e subindo 1 a
-// cada intervalado concluído, até 10.
-export const INTERVALADO = { forte: 30, leve: 90, tirosMin: 6, tirosMax: 10 };
+// Tiros de 1 minuto forte e 2 min caminhando, começando com 6 e subindo até 8.
+// Depois de 8, quem sobe é a velocidade do tiro (0,5 km/h por semana).
+export const INTERVALADO = { forte: 60, leve: 120, tirosMin: 6, tirosMax: 8 };
 
 export const SINAIS_PARA_PARAR =
-  'Pare na hora e procure atendimento se sentir dor ou aperto no peito, falta de ar fora do normal, tontura, desmaio ou palpitação.';
+  'Pare na hora e procure atendimento se sentir dor ou aperto no peito, no braço ou na mandíbula, falta de ar fora do normal, tontura, desmaio ou palpitação.';

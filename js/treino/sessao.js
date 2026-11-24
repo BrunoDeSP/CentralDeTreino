@@ -1,11 +1,23 @@
 import { buscarExercicio } from '../dados/exercicios.js';
 import { cicloAtivo, buscarTreino, concluirTreino, desfazerSessao, letraDoTreino, nomeDoTreino } from './regras-do-ciclo.js';
 import { usaCarga, avaliarExercicio, registroDe } from './progressao.js';
+import {
+  indicesComAquecimento,
+  seriesDeAquecimento,
+  cargaDeAquecimento,
+  temCargaDeTrabalho,
+  PAUSA_DO_AQUECIMENTO,
+} from './aquecimento.js';
 import { hojeISO, diferencaDias } from '../util/datas.js';
 import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO } from '../dados/regioes.js';
 
 // Treino em andamento: séries marcadas, cargas, repetições, pausa e cardio.
 // É salvo a cada toque, então fechar o app no meio do treino não perde nada.
+//
+// Cada item tem duas listas de séries: `aquecimento` (as extras, que vêm
+// antes) e `series` (as válidas). Só as válidas entram na progressão, no
+// volume e no histórico — a progressão lê `item.series` e nunca o
+// aquecimento. Regra completa em aquecimento.js.
 
 export function sessaoAtual(estado) {
   return estado.sessaoEmAndamento ?? null;
@@ -31,17 +43,55 @@ export function iniciarSessao(estado, treinoId) {
     data: hojeISO(),
     iniciadaEm: Date.now(),
     circuito,
-    itens: treino.exercicios
-      .filter((item) => item.exercicioId)
-      .map((item) => {
-        const novo = { exercicioId: item.exercicioId, base: item.exercicioId, alvo: item.alvo, alvoBase: item.alvo, joelho: false, series: [] };
-        novo.series = seriesIniciais(estado, item.exercicioId, item.alvo, circuito ? treino.voltas : item.series);
-        return novo;
-      }),
+    itens: montarItens(estado, treino, circuito, ciclo.fase ?? 'construcao'),
     pausa: null,
     cardio: cardioInicial(estado, treino),
   };
   return estado.sessaoEmAndamento;
+}
+
+// Exercícios da sessão, com as séries válidas e, no 1º composto de cada
+// região, as séries de aquecimento.
+function montarItens(estado, treino, circuito, fase) {
+  const itens = treino.exercicios
+    .filter((item) => item.exercicioId)
+    .map((item) => ({
+      exercicioId: item.exercicioId,
+      base: item.exercicioId,
+      alvo: item.alvo,
+      alvoBase: item.alvo,
+      joelho: false,
+      aquecimento: [],
+      series: seriesIniciais(estado, item.exercicioId, item.alvo, circuito ? treino.voltas : item.series),
+    }));
+  if (!circuito) {
+    for (const i of indicesComAquecimento(itens.map((item) => item.exercicioId))) {
+      itens[i].aquecimento = aquecimentoInicial(estado, itens[i].exercicioId, fase);
+    }
+  }
+  return itens;
+}
+
+// Séries de aquecimento pela carga de trabalho registrada do exercício.
+function aquecimentoInicial(estado, exercicioId, fase) {
+  const exercicio = buscarExercicio(exercicioId);
+  return seriesDeAquecimento({ exercicio, carga: registroDe(estado, exercicioId)?.carga ?? null, fase });
+}
+
+// A lista de séries de um item: as de aquecimento ou as válidas.
+export function listaDeSeries(item, aquecimento = false) {
+  return (aquecimento ? item?.aquecimento : item?.series) ?? [];
+}
+
+export function temAquecimento(item) {
+  return listaDeSeries(item, true).length > 0;
+}
+
+// Pausa depois de concluir uma série: cerca de 1 min entre as de aquecimento,
+// e a pausa normal das Configurações da última até a 1ª válida.
+export function pausaDepoisDaSerie(sessao, i, s, aquecimento, pausaSegundos) {
+  if (!aquecimento) return pausaSegundos;
+  return s + 1 < listaDeSeries(sessao.itens[i], true).length ? PAUSA_DO_AQUECIMENTO : pausaSegundos;
 }
 
 function seriesIniciais(estado, exercicioId, alvo, quantidade) {
@@ -64,6 +114,8 @@ export function trocarExercicio(estado, sessao, i) {
   item.exercicioId = destino.id;
   item.alvo = destino.id === item.base ? item.alvoBase : destino.alvo ?? item.alvoBase;
   item.series = seriesIniciais(estado, destino.id, item.alvo, item.series.length);
+  // O aquecimento passa para a alternativa, com a carga registrada dela.
+  if (temAquecimento(item)) item.aquecimento = aquecimentoInicial(estado, destino.id, sessao.fase ?? 'construcao');
   return true;
 }
 
@@ -91,7 +143,7 @@ function cardioInicial(estado, treino) {
     .filter((sessao) => sessao.cardio)
     .sort((a, b) => a.data.localeCompare(b.data));
   const ultimo = anteriores.filter((sessao) => opcoes.some((tipo) => tipo.id === sessao.cardio.tipo)).at(-1)?.cardio;
-  const tipo = ultimo?.tipo ?? opcoes[0]?.id ?? 'bicicleta';
+  const tipo = ultimo?.tipo ?? opcoes[0]?.id ?? 'esteira';
   const sugerido = sugestaoDeMinutos(estado, meta);
   const planejado = Boolean(meta.intervalado);
   return {
@@ -181,6 +233,7 @@ function repsIniciais(registro, carga, indice, alvo) {
 }
 
 // Ordem das séries: exercício por exercício, ou volta por volta no circuito.
+// Em cada exercício, as séries de aquecimento vêm antes das válidas.
 // Exercícios encerrados pelo joelho saem da fila.
 export function ordemDasSeries(sessao) {
   const ordem = [];
@@ -188,20 +241,23 @@ export function ordemDasSeries(sessao) {
     const voltas = Math.max(0, ...sessao.itens.map((item) => item.series.length));
     for (let volta = 0; volta < voltas; volta++) {
       sessao.itens.forEach((item, i) => {
-        if (!item.joelho && volta < item.series.length) ordem.push([i, volta]);
+        if (!item.joelho && volta < item.series.length) ordem.push([i, volta, false]);
       });
     }
   } else {
     sessao.itens.forEach((item, i) => {
-      if (!item.joelho) item.series.forEach((_, s) => ordem.push([i, s]));
+      if (item.joelho) return;
+      listaDeSeries(item, true).forEach((_, s) => ordem.push([i, s, true]));
+      item.series.forEach((_, s) => ordem.push([i, s, false]));
     });
   }
   return ordem;
 }
 
-// Próxima série a fazer: [índice do exercício, índice da série], ou null se acabou.
+// Próxima série a fazer: [índice do exercício, índice da série, aquecimento?],
+// ou null se acabou.
 export function serieAtual(sessao) {
-  return ordemDasSeries(sessao).find(([i, s]) => !sessao.itens[i].series[s].feita) ?? null;
+  return ordemDasSeries(sessao).find(([i, s, aq]) => !listaDeSeries(sessao.itens[i], aq)[s].feita) ?? null;
 }
 
 export function progresso(sessao) {
@@ -215,23 +271,47 @@ export function progresso(sessao) {
   return { feitas, total };
 }
 
-export function alternarSerie(sessao, i, s) {
-  const serie = sessao.itens[i].series[s];
+export function alternarSerie(sessao, i, s, aquecimento = false) {
+  const serie = listaDeSeries(sessao.itens[i], aquecimento)[s];
   serie.feita = !serie.feita;
   return serie.feita;
 }
 
-// Ajusta a carga ou as repetições de uma série. Uma carga nova vale também
-// para as séries seguintes do mesmo exercício que ainda não foram feitas.
-export function definirValor(sessao, i, s, campo, valor) {
-  const series = sessao.itens[i].series;
+// Ajusta a carga ou as repetições de uma série.
+//
+// Numa série válida, a carga nova vale também para as seguintes do mesmo
+// exercício que ainda não foram feitas, e o aquecimento acompanha, porque é um
+// percentual dela. Numa série de aquecimento, vale só para ela: cada uma tem o
+// seu percentual, e mexer nelas nunca muda as válidas.
+export function definirValor(sessao, i, s, campo, valor, aquecimento = false) {
+  const item = sessao.itens[i];
+  const series = listaDeSeries(item, aquecimento);
   const limpo = Number.isFinite(valor) ? Math.max(0, Math.round(valor * 100) / 100) : null;
-  if (campo === 'carga') {
-    for (let k = s; k < series.length; k++) {
-      if (k === s || !series[k].feita) series[k].carga = limpo;
-    }
-  } else {
+  if (campo !== 'carga') {
     series[s].reps = limpo ?? 0;
+    return;
+  }
+  if (aquecimento) {
+    series[s].carga = limpo;
+    return;
+  }
+  for (let k = s; k < series.length; k++) {
+    if (k === s || !series[k].feita) series[k].carga = limpo;
+  }
+  recalcularAquecimento(item, limpo);
+}
+
+// A carga de trabalho do dia mudou antes de aquecer: as séries de aquecimento
+// acompanham. Depois de aquecer, ficam como estão. As que não têm percentual
+// (sem carga registrada ou barra assistida) são encontradas no esforço, não
+// calculadas, por isso não mudam.
+function recalcularAquecimento(item, carga) {
+  const aquecimento = listaDeSeries(item, true);
+  if (aquecimento.length === 0 || aquecimento.some((serie) => serie.feita)) return;
+  const exercicio = buscarExercicio(item.exercicioId);
+  if (!temCargaDeTrabalho(exercicio, carga)) return;
+  for (const serie of aquecimento) {
+    if (serie.percentual) serie.carga = cargaDeAquecimento(carga, serie.percentual, exercicio.incremento);
   }
 }
 

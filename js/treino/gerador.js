@@ -1,98 +1,126 @@
 import { buscarExercicio } from '../dados/exercicios.js';
+import { indicesComAquecimento, quantasDeAquecimento } from './aquecimento.js';
 import {
   OPCOES,
   DIAS_DE_CARDIO,
   DESCANSO,
   DIAS_A_MAIS,
   GRUPOS_A_MAIS,
-  DIVIDIDO_A_MAIS,
+  buscarModelo,
   linhasDoTreino,
   focoDoTreino,
+  nomeDoModelo,
 } from '../dados/modelos.js';
 
 // Monta os treinos de um ciclo a partir dos dias por semana e da fase.
 //
-// As tabelas de modelos.js trazem as séries da Construção. Aqui elas viram as
-// da fase: Adaptação = 2 séries em tudo; Consolidação = +1 nos dois primeiros
-// compostos (até 4); semana leve = metade das séries da Consolidação.
+// As tabelas de modelos.js trazem as séries da Construção (semanas 5 a 8).
+// Aqui elas viram as da fase: Readaptação = 2 séries em tudo; Hipertrofia =
+// +1 nos 3 primeiros compostos (até 4); semana de alívio = metade das séries
+// da Hipertrofia. Os exercícios que entram na semana 5 (agachamento livre com
+// barra, supino reto com barra, afundo búlgaro e barra fixa) só aparecem a
+// partir da Construção; antes disso vale o exercício da linha.
+
+// Cada treino da semana leva a cor de uma anilha olímpica, na ordem em que
+// aparece: A vermelha, B azul, C amarela, D verde, E branca, F preta. Os dias
+// a mais continuam a sequência, por isso a semana nunca repete uma cor.
+const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const letraDaPosicao = (posicao) => LETRAS[Math.min(posicao, LETRAS.length - 1)];
+
+// Tiros de 1 minuto: só da semana 5 em diante, e nunca na semana de alívio.
+const aceitaTiros = (fase) => fase === 'construcao' || fase === 'consolidacao';
 
 export function montarTreinos({ diasPorSemana, fase = 'construcao' }) {
   const opcao = OPCOES[diasPorSemana];
   if (!opcao) throw new Error(`Não existe plano para ${diasPorSemana} dia(s) por semana.`);
-  return opcao.sequencia.map((id) => ({
-    id,
-    letra: id,
-    nome: `Treino ${id}`,
-    foco: focoDoTreino(opcao.divisao, id),
-    ...montarConteudo(id, {
-      divisao: opcao.divisao,
-      versao: diasPorSemana,
+  return opcao.sequencia.map((chave, posicao) => ({
+    id: letraDaPosicao(posicao),
+    letra: letraDaPosicao(posicao),
+    nome: nomeDoModelo(chave),
+    foco: focoDoTreino(chave),
+    modelo: chave,
+    ...montarConteudo(chave, {
       dias: diasPorSemana,
       fase,
-      intervalado: fase !== 'leve' && (id === opcao.intervalado || (id === 'E' && fase === 'consolidacao')),
+      intervalado: intervaladoDoTreino(chave, opcao, fase),
+      maisSeries: opcao.maisSeries ?? 0,
     }),
   }));
 }
 
 // Treino de um dia a mais na semana (botão "Adicionar treino").
 //
-// - posicao: quantos dias a mais ela já adicionou nesta semana (0 = o primeiro).
-// - vezesDoGrupo: quantos Inferiores (ou Superiores) a mais ela já fez no
+// - posicao: quantos dias a mais ele já adicionou nesta semana (0 = o primeiro).
+// - vezesDoGrupo: quantos Inferiores (ou Superiores) a mais ele já fez no
 //   ciclo; decide se agora é o A ou o B.
-// - intervaladoLivre: a semana ainda não tem intervalado (só acontece com
-//   1 dia por semana, que não tem).
+// - intervaladoLivre: a semana ainda não tem tiros (acontece de 1 a 3 dias,
+//   em que todo treino tem perna e os tiros ficam para a caminhada longa).
 //
-// Ele é montado como se ela tivesse escolhido o novo total de dias desde o
-// começo: aquecimento e cardio no fim seguem esse total. Inferior e Superior
-// usam a versão de 4 dias, com a última linha, já que a semana não tem o dia
-// de Cardio + core.
+// Ele é montado como se ele tivesse escolhido o novo total de dias desde o
+// começo: aquecimento e séries a mais seguem esse total.
 export function montarExtra({ diasPorSemana, fase = 'construcao', posicao, semana, vezesDoGrupo = 0, intervaladoLivre = false, id }) {
   const item = (DIAS_A_MAIS[diasPorSemana] ?? [])[posicao];
   if (!item) return null;
   const total = diasPorSemana + posicao + 1;
-  const grupo = GRUPOS_A_MAIS[item.id] ? item.id : null;
-  const origem = grupo ? GRUPOS_A_MAIS[grupo][vezesDoGrupo % 2] : item.id;
+  const grupo = item.grupo ?? null;
+  const chave = grupo ? GRUPOS_A_MAIS[grupo].chaves[vezesDoGrupo % 2] : item.chave;
   const opcaoDoTotal = OPCOES[total];
-  const intervaladoPrincipal = intervaladoLivre && opcaoDoTotal?.divisao === item.divisao && opcaoDoTotal.intervalado === origem;
-  const intervalado = fase !== 'leve' && (intervaladoPrincipal || (origem === 'E' && fase === 'consolidacao'));
-  const nomes = grupo
-    ? DIVIDIDO_A_MAIS[origem]
-    : { letra: origem, nome: `Treino ${origem}`, foco: focoDoTreino(item.divisao, origem) };
+  // A caminhada longa é o melhor dia para os tiros: não tem perna nenhuma.
+  const naCaminhada = intervaladoLivre && Boolean(DIAS_DE_CARDIO[chave]);
+  const intervalado = aceitaTiros(fase)
+    && (naCaminhada || (intervaladoLivre && opcaoDoTotal?.intervalado === chave) || intervaladoDoTreino(chave, opcaoDoTotal, fase));
 
   return {
     id,
-    ...nomes,
-    ...montarConteudo(origem, { divisao: item.divisao, versao: grupo ? 4 : total, dias: total, fase, intervalado }),
-    extra: { semana, posicao, grupo, origem, divisao: item.divisao },
+    letra: letraDaPosicao(diasPorSemana + posicao),
+    nome: nomeDoModelo(chave),
+    foco: focoDoTreino(chave),
+    modelo: chave,
+    ...montarConteudo(chave, { dias: total, fase, intervalado, maisSeries: opcaoDoTotal?.maisSeries ?? 0 }),
+    extra: { semana, posicao, grupo, origem: chave },
   };
 }
 
 // Nomes da ordem dos dias a mais, para mostrar na tela do ciclo.
 export function ordemDosDiasAMais(diasPorSemana) {
-  return (DIAS_A_MAIS[diasPorSemana] ?? []).map((item) => {
-    if (GRUPOS_A_MAIS[item.id]) return item.id === 'inferior' ? 'Inferior' : 'Superior';
-    if (item.divisao === 'dividido') return focoDoTreino('dividido', item.id);
-    return `Treino ${item.id}`;
-  });
+  return (DIAS_A_MAIS[diasPorSemana] ?? [])
+    .map((item) => (item.grupo ? GRUPOS_A_MAIS[item.grupo].nome : nomeDoModelo(item.chave)));
+}
+
+// Na fase de Hipertrofia o plano aceita um 2º dia de tiros na semana.
+function intervaladoDoTreino(chave, opcao, fase) {
+  if (!opcao || !aceitaTiros(fase)) return false;
+  return chave === opcao.intervalado || (fase === 'consolidacao' && chave === opcao.intervaladoExtra);
 }
 
 // Exercícios, séries, aquecimento e cardio de um treino.
-// - versao: dias por semana cujas linhas valem (com 5 ou 6, as linhas "so4" saem).
-// - dias: dias por semana que decidem o aquecimento e os minutos do cardio no fim.
-function montarConteudo(id, { divisao, versao, dias, fase, intervalado }) {
-  const diaDeCardio = divisao === 'dividido' ? DIAS_DE_CARDIO[id] : null;
-  const linhas = linhasDoTreino(divisao, id).filter((linha) => !(linha.so4 && versao >= 5));
+// - dias: dias por semana, que decidem o aquecimento geral (o dos minutos).
+// - maisSeries: quantos exercícios do começo levam 1 série a mais.
+function montarConteudo(chave, { dias, fase, intervalado, maisSeries = 0 }) {
+  const modelo = buscarModelo(chave);
+  const diaDeCardio = DIAS_DE_CARDIO[chave] ?? null;
+  const linhas = linhasDoTreino(chave);
   let compostos = 0;
-  const exercicios = linhas.map((linha) => {
-    const exercicio = buscarExercicio(linha.id);
+  const exercicios = linhas.map((linha, ordem) => {
+    const exercicioId = fase !== 'adaptacao' && linha.semana5 ? linha.semana5 : linha.id;
+    const exercicio = buscarExercicio(exercicioId);
     const ehComposto = exercicio?.tipo === 'composto';
-    const entreOsDois = ehComposto && compostos < 2;
+    const principal = ehComposto && compostos < 3;
     if (ehComposto) compostos += 1;
     return {
-      exercicioId: linha.id,
-      series: seriesDaFase(linha.series, fase, entreOsDois),
+      exercicioId,
+      series: seriesDaFase(linha.series, fase, { principal, reforco: ordem < maisSeries }),
       alvo: { min: linha.min, max: linha.max, medida: exercicio?.medida === 'segundos' ? 'segundos' : 'reps' },
     };
+  });
+
+  // Séries de aquecimento no 1º composto de cada região (regra em
+  // aquecimento.js). O número vale para quem já tem carga registrada; sem
+  // carga, é sempre 1 série fácil.
+  const aquece = new Set(indicesComAquecimento(exercicios.map((item) => item.exercicioId)));
+  exercicios.forEach((item, i) => {
+    if (aquece.has(i)) item.aquecer = quantasDeAquecimento(fase);
   });
 
   return {
@@ -103,8 +131,8 @@ function montarConteudo(id, { divisao, versao, dias, fase, intervalado }) {
     aquecimento: diaDeCardio ? null : dias <= 3 ? 10 : 5,
     cardio: {
       chave: diaDeCardio?.chave ?? 'fim',
-      minutos: diaDeCardio?.minutos ?? OPCOES[dias].cardio,
-      ritmo: 'moderado',
+      minutos: modelo?.cardio ?? OPCOES[dias]?.cardio ?? [10, 20],
+      ritmo: modelo?.ritmo ?? 'moderado',
       intervalado,
       primeiro: Boolean(diaDeCardio?.primeiro),
       como: diaDeCardio?.como ?? null,
@@ -113,12 +141,13 @@ function montarConteudo(id, { divisao, versao, dias, fase, intervalado }) {
   };
 }
 
-function seriesDaFase(base, fase, entreOsDoisCompostos) {
+function seriesDaFase(base, fase, { principal, reforco }) {
   if (fase === 'adaptacao') return 2;
-  const consolidacao = entreOsDoisCompostos ? Math.min(4, base + 1) : base;
-  if (fase === 'consolidacao') return consolidacao;
-  if (fase === 'leve') return Math.max(1, Math.ceil(consolidacao / 2));
-  return base;
+  const comReforco = reforco ? Math.min(4, base + 1) : base;
+  const hipertrofia = principal ? Math.min(4, comReforco + 1) : comReforco;
+  if (fase === 'consolidacao') return hipertrofia;
+  if (fase === 'leve') return Math.max(1, Math.ceil(hipertrofia / 2));
+  return comReforco;
 }
 
 // Prévia usada na tela de novo ciclo.
@@ -130,6 +159,10 @@ export function resumoDoModelo(diasPorSemana) {
     descricao: opcao.descricao,
     tempo: opcao.tempo,
     cardio: opcao.cardio,
-    treinos: opcao.sequencia.map((id) => ({ id, foco: focoDoTreino(opcao.divisao, id) })),
+    treinos: opcao.sequencia.map((chave, posicao) => ({
+      id: letraDaPosicao(posicao),
+      nome: nomeDoModelo(chave),
+      foco: focoDoTreino(chave),
+    })),
   };
 }
