@@ -24,8 +24,11 @@ js/planos/
   index.js          escolhe o plano pelo perfil ativo
   talita/  exercicios.js  modelos.js  regioes.js  regras.js
   bruno/   exercicios.js  modelos.js  regioes.js  regras.js
-js/dados/           fachadas: reexportam o plano ativo (ninguém mais importa js/planos/)
+js/dados/           fachadas: reexportam exercicios, modelos e regioes do plano ativo
 ```
+
+Telas e armazenamento importam de `js/dados/`, nunca do plano direto. Quem
+precisa das opções do plano importa `{ regras }` de `js/planos/index.js`.
 
 Regras da arquitetura, para não quebrar um plano ao mexer no outro:
 
