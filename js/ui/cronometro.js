@@ -65,18 +65,25 @@ export function vibrar() {
   }
 }
 
-// Atualiza todo elemento com data-cronometro até o fim da pausa.
-export function acompanharPausa(obterFimEm, aoAcabar) {
+// Atualiza todo elemento com data-cronometro (o relógio) e data-barra (a
+// barra que esvazia) até o fim da pausa.
+export function acompanharPausa(obterPausa, aoAcabar) {
   pararAcompanhamento();
   const atualizar = () => {
-    const fimEm = obterFimEm();
-    if (!fimEm) {
+    const pausa = obterPausa();
+    if (!pausa?.fimEm) {
       pararAcompanhamento();
       return;
     }
-    const restante = (fimEm - Date.now()) / 1000;
+    const restante = (pausa.fimEm - Date.now()) / 1000;
     document.querySelectorAll('[data-cronometro]').forEach((elemento) => {
       elemento.textContent = tempo(restante);
+    });
+    // Quanto falta, em largura: dá para ver de longe, sem ler o número.
+    const total = pausa.inicioEm ? (pausa.fimEm - pausa.inicioEm) / 1000 : 0;
+    const parte = total > 0 ? Math.min(100, Math.max(0, (restante / total) * 100)) : 0;
+    document.querySelectorAll('[data-barra]').forEach((elemento) => {
+      elemento.style.width = `${parte}%`;
     });
     if (restante <= 0) {
       pararAcompanhamento();

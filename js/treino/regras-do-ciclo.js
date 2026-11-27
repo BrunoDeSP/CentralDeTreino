@@ -84,6 +84,31 @@ export function proximoTreino(ciclo) {
   return ciclo.treinos[ciclo.proximo % ciclo.treinos.length];
 }
 
+// Ordem do rodízio, escolhida a dedo na tela Ciclo.
+//
+// A ordem da lista é a ordem em que os treinos se repetem. O "próximo" segue
+// o treino, não a posição: mudar de lugar um cartão nunca troca, sem avisar,
+// qual treino vem agora. Para isso existe definirProximo().
+export function reordenarTreinos(ciclo, ordemDeIds) {
+  const atual = proximoTreino(ciclo);
+  const novos = ordemDeIds
+    .map((id) => ciclo.treinos.find((treino) => treino.id === id))
+    .filter(Boolean);
+  if (novos.length !== ciclo.treinos.length) return false;
+  ciclo.treinos = novos;
+  ciclo.proximo = Math.max(0, ciclo.treinos.findIndex((treino) => treino.id === atual?.id));
+  return true;
+}
+
+// "Fazer a seguir": põe este treino na frente da fila, sem mexer na ordem do
+// rodízio. Depois dele, a fila segue a ordem da lista.
+export function definirProximo(ciclo, treinoId) {
+  const posicao = ciclo.treinos.findIndex((treino) => treino.id === treinoId);
+  if (posicao === -1) return false;
+  ciclo.proximo = posicao;
+  return true;
+}
+
 // Registra um treino feito. Se ela fizer um treino fora da ordem, a fila
 // continua a partir dele. Um dia a mais não mexe na fila.
 export function concluirTreino(ciclo, treinoId, data = hojeISO()) {

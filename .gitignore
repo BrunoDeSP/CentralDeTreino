@@ -3,3 +3,9 @@
 # computador. O que o site aplica do plano está no CLAUDE.md e no código, em
 # js/planos/hipertrofia/.
 docs/treino-hipertrofia-*.md
+
+# Backups baixados da planilha (ferramentas/baixar-planilha.mjs) e do próprio
+# app. Têm o histórico de treino inteiro: cargas, séries, datas e hábitos.
+# Este repositório é público, então os arquivos ficam só no computador.
+backup*.json
+central-de-treino-*.json

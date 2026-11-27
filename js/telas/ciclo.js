@@ -1,9 +1,10 @@
 import { buscarFase } from '../dados/modelos.js';
-import { html } from '../ui/html.js';
+import { html, cru } from '../ui/html.js';
 import { anilha, semanasDoCiclo } from '../ui/componentes.js';
 import { avisar, confirmar } from '../ui/avisos.js';
 import { buscarExercicio } from '../dados/exercicios.js';
-import { usaCarga } from '../treino/progressao.js';
+import { buscarCardio } from '../dados/regioes.js';
+import { usaCarga, descreverSeries } from '../treino/progressao.js';
 import {
   cicloAtivo,
   ciclosEncerrados,
@@ -14,8 +15,11 @@ import {
   buscarTreino,
   letraDoTreino,
   nomeDoTreino,
+  proximoTreino,
+  reordenarTreinos,
 } from '../treino/regras-do-ciclo.js';
 import { ordemDosDiasAMais } from '../treino/gerador.js';
+import { ligarReordenacao } from '../ui/reordenar.js';
 import { dataCurta, dataComDiaDaSemana } from '../util/datas.js';
 import { plural, kg } from '../util/texto.js';
 import { telaSemCiclo } from './comum.js';
@@ -23,6 +27,12 @@ import { telaSemCiclo } from './comum.js';
 // Visão do ciclo: treinos da divisão, semanas, histórico, cargas atuais e ações.
 
 export const titulo = 'Ciclo';
+
+const ICONE_SETA = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>');
+const ICONE_PEGADOR = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>');
+
+// Quais treinos do histórico estão abertos. Estado de tela: zera ao sair.
+const sessoesAbertas = new Set();
 
 export function render(_params, { estado }) {
   const ciclo = cicloAtivo(estado);
@@ -46,19 +56,8 @@ export function render(_params, { estado }) {
 
     <section class="secao">
       <h2>Treinos</h2>
-      <ul class="lista">
-        ${ciclo.treinos.map((treino) => html`
-          <li>
-            <a class="lista-item" href="#/treino/${treino.id}">
-              ${anilha(treino.id, { tamanho: 'p' })}
-              <span class="lista-texto">
-                <span class="lista-titulo">${treino.nome}</span>
-                <span class="lista-sub">${treino.foco}${treino.exercicios.length ? `, ${plural(treino.exercicios.length, 'exercício')}` : ''}</span>
-              </span>
-              <svg class="lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-            </a>
-          </li>`)}
-      </ul>
+      <p class="texto-apoio secao-ajuda">Esta é a ordem em que os treinos se repetem. Arraste pelo ${'\u2261'} para mudar: o rodízio passa a seguir a ordem nova, e o treino marcado como próximo continua sendo o mesmo, só muda de lugar.</p>
+      ${ordemDosTreinos(ciclo)}
       ${diasAMais(ciclo)}
     </section>
 
@@ -77,6 +76,27 @@ export function render(_params, { estado }) {
     ${listaDeAnteriores(anteriores)}`;
 }
 
+// Os treinos do ciclo, na ordem do rodízio, em cartões que arrastam.
+function ordemDosTreinos(ciclo) {
+  const proximo = proximoTreino(ciclo);
+  return html`
+    <ul class="lista lista--arrastavel" id="ordem-dos-treinos">
+      ${ciclo.treinos.map((treino) => html`
+        <li data-id="${treino.id}">
+          <div class="arrastavel-cartao">
+            <a class="lista-item" href="#/treino/${treino.id}">
+              ${anilha(treino.id, { tamanho: 'p' })}
+              <span class="lista-texto">
+                <span class="lista-titulo">${treino.nome}${treino.id === proximo?.id ? html`<span class="selo-proximo">Próximo</span>` : ''}</span>
+                <span class="lista-sub">${treino.foco}${treino.exercicios.length ? `, ${plural(treino.exercicios.length, 'exercício')}` : ''}</span>
+              </span>
+            </a>
+            <button class="arrastavel-pegador" type="button" data-arrastar aria-label="Mover ${treino.nome} na ordem. Use as setas para cima e para baixo.">${ICONE_PEGADOR}</button>
+          </div>
+        </li>`)}
+    </ul>`;
+}
+
 // A ordem que o botão "Adicionar treino" do Início segue nesta semana.
 function diasAMais(ciclo) {
   const ordem = ordemDosDiasAMais(ciclo.diasPorSemana);
@@ -87,6 +107,8 @@ function diasAMais(ciclo) {
   return html`<p class="texto-apoio secao-ajuda">Quando os treinos da semana estiverem feitos, o Início oferece dias a mais nesta ordem: ${lista}.</p>`;
 }
 
+// Histórico do ciclo: cada treino feito abre no toque e mostra os exercícios
+// daquele dia, com a carga e as repetições de cada série.
 function historico(ciclo) {
   if (ciclo.sessoes.length === 0) {
     return html`<p class="texto-apoio">Os treinos que você concluir aparecem aqui.</p>`;
@@ -97,18 +119,77 @@ function historico(ciclo) {
       ${recentesPrimeiro.map((sessao) => {
         const series = (sessao.series ?? []).reduce((total, item) => total + item.series.length, 0);
         const treino = buscarTreino(ciclo, sessao.treinoId);
+        const aberta = sessoesAbertas.has(sessao.id);
         return html`
-          <li class="lista-item lista-item--fixo">
-            ${anilha(letraDoTreino(treino, sessao.treinoId), { tamanho: 'p' })}
-            <span class="lista-texto">
-              <span class="lista-titulo">${nomeDoTreino(treino, sessao.treinoId)}</span>
-              <span class="lista-sub">
-                ${dataComDiaDaSemana(sessao.data)}${series ? `, ${plural(series, 'série registrada', 'séries registradas')}` : ''}${sessao.extra ? ', dia a mais' : ''}
+          <li class="${aberta ? 'feito--aberto' : ''}">
+            <button
+              class="lista-item lista-item--botao"
+              type="button"
+              data-acao="abrir-feito"
+              data-sessao="${sessao.id}"
+              data-foco="feito-${sessao.id}"
+              aria-expanded="${aberta ? 'true' : 'false'}"
+              aria-controls="feito-${sessao.id}">
+              ${anilha(letraDoTreino(treino, sessao.treinoId), { tamanho: 'p' })}
+              <span class="lista-texto">
+                <span class="lista-titulo">${nomeDoTreino(treino, sessao.treinoId)}</span>
+                <span class="lista-sub">
+                  ${dataComDiaDaSemana(sessao.data)}${series ? `, ${plural(series, 'série registrada', 'séries registradas')}` : ''}${sessao.extra ? ', dia a mais' : ''}
+                </span>
               </span>
-            </span>
+              <span class="lista-seta-abrir">${ICONE_SETA}</span>
+            </button>
+            <div class="feito-detalhe" id="feito-${sessao.id}" ${aberta ? '' : cru('hidden')}>
+              ${oQueFoiFeito(sessao)}
+            </div>
           </li>`;
       })}
     </ul>`;
+}
+
+// O que foi feito num treino concluído: exercício por exercício, com as
+// séries como elas foram registradas, e o cardio no fim.
+function oQueFoiFeito(sessao) {
+  const itens = (sessao.series ?? []).filter((item) => item.series?.length || item.joelho);
+  if (itens.length === 0 && !sessao.cardio) {
+    return html`<p class="texto-apoio feito-vazio">Este treino foi marcado como feito sem registrar séries.</p>`;
+  }
+  return html`
+    <ul class="feito-lista">
+      ${itens.map((item) => {
+        const exercicio = buscarExercicio(item.exercicioId);
+        return html`
+          <li class="feito-linha">
+            <span class="feito-nome">${exercicio?.nome ?? item.exercicioId}</span>
+            <span class="feito-valores">${item.series?.length ? descreverSeries(seriesDaSessao(item)) : '—'}</span>
+            ${item.joelho ? html`<span class="feito-aviso">Encerrado no dia: o joelho incomodou</span>` : ''}
+          </li>`;
+      })}
+      ${sessao.cardio
+        ? html`
+          <li class="feito-linha feito-linha--cardio">
+            <span class="feito-nome">${buscarCardio(sessao.cardio.tipo)?.nome ?? 'Cardio'}</span>
+            <span class="feito-valores">${resumoDoCardio(sessao.cardio)}</span>
+          </li>`
+        : ''}
+    </ul>`;
+}
+
+// O registro guarda uma lista de séries; descreverSeries espera cargas e
+// repetições em listas separadas.
+function seriesDaSessao(item) {
+  return {
+    cargas: item.series.map((serie) => serie.carga ?? null),
+    reps: item.series.map((serie) => serie.reps ?? 0),
+    alvo: item.alvo,
+  };
+}
+
+function resumoDoCardio(cardio) {
+  const partes = [`${cardio.minutos} min`];
+  if (Number.isFinite(cardio.nivel)) partes.push(`nível ${cardio.nivel}`);
+  if (Number.isFinite(cardio.tiros)) partes.push(plural(cardio.tiros, 'tiro'));
+  return partes.join(', ');
 }
 
 // Carga atual de cada exercício já feito. Vale para qualquer treino e ciclo.
@@ -166,7 +247,30 @@ function listaDeAnteriores(anteriores) {
     </section>`;
 }
 
+// Prende o arrasto depois de cada desenho: a tela se redesenha inteira a
+// cada toque, então os ouvintes vão embora junto com os cartões antigos.
+export function depoisDeRenderizar(_extras, ctx) {
+  ligarReordenacao(document.getElementById('ordem-dos-treinos'), async (ordem) => {
+    const mudou = await ctx.alterar((estado) => {
+      const ciclo = cicloAtivo(estado);
+      return ciclo ? reordenarTreinos(ciclo, ordem) : false;
+    });
+    ctx.render();
+    if (mudou) avisar('Ordem dos treinos salva');
+  });
+}
+
+export function aoSair() {
+  sessoesAbertas.clear();
+}
+
 export const acoes = {
+  'abrir-feito'({ sessao }, ctx) {
+    if (sessoesAbertas.has(sessao)) sessoesAbertas.delete(sessao);
+    else sessoesAbertas.add(sessao);
+    ctx.render();
+  },
+
   async encerrar(_dados, ctx) {
     const ok = await confirmar({
       titulo: 'Encerrar ciclo?',

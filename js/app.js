@@ -73,7 +73,7 @@ function renderizar(extras = null) {
     conteudo.querySelector(`[data-foco="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
   }
   if (trocouDeTela) tela.aoEntrar?.(contexto());
-  tela.depoisDeRenderizar?.(extrasDaVez);
+  tela.depoisDeRenderizar?.(extrasDaVez, contexto());
 }
 
 // Navega para uma rota levando dados extras (ex.: qual anilha animar).

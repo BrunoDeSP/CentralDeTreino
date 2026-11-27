@@ -131,6 +131,16 @@ mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
   carga própria.
 - **Carga registrada por exercício** vale para qualquer ciclo e treino, dentro
   do perfil.
+- **Ordem do rodízio** (`js/treino/regras-do-ciclo.js`): a ordem de
+  `ciclo.treinos` é a ordem em que os treinos se repetem, e a tela Ciclo deixa
+  arrastar os cartões para mudá-la. `ciclo.proximo` é a posição do próximo na
+  fila; ao reordenar, ele é remapeado pelo id, para a lista nunca trocar
+  sozinha qual treino vem agora. `definirProximo` é quem fura a fila.
+- **Ordem dos exercícios no treino** (`js/treino/sessao.js`): `ordemDosCartoes`
+  põe em cima o que já fechou (por `concluidoEm`) e embaixo o que falta (por
+  `item.ordem`, que o arrasto grava). O arrasto das duas telas é o mesmo
+  módulo, `js/ui/reordenar.js`: itens com `data-id`, pegador com
+  `data-arrastar`, e a tela decide o que salvar ao soltar.
 - **Dias a mais na semana**, constância, hábitos e cópia na planilha: iguais
   para os dois.
 - **Backup em arquivo** (Configurações → Dados): baixa e restaura o `.json` de

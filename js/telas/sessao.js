@@ -30,6 +30,10 @@ import {
   rotuloDaSessao,
   listaDeSeries,
   pausaDepoisDaSerie,
+  itemConcluido,
+  proximaSerie,
+  ordemDosCartoes,
+  reordenarItens,
 } from '../treino/sessao.js';
 import { REPS_SEM_CARGA } from '../treino/aquecimento.js';
 import { regras } from '../planos/index.js';
@@ -44,6 +48,7 @@ import {
 } from '../ui/cronometro.js';
 import { kg, numero, tempo, duracao, plural } from '../util/texto.js';
 import { finalizarComAviso } from './comum.js';
+import { ligarReordenacao } from '../ui/reordenar.js';
 import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO, SINAIS_PARA_PARAR } from '../dados/regioes.js';
 
 // Treino em andamento: uma série por vez, com a carga sugerida, o registro do
@@ -53,12 +58,23 @@ export const titulo = 'Treino em andamento';
 
 const ICONE_FEITO = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>');
 const ICONE_SETA = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>');
+const ICONE_META = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></svg>');
+const ICONE_RELOGIO = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>');
+const ICONE_PEGADOR = cru('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>');
 
 // Cartões e detalhes abertos. É estado de tela, não dos dados: o treino abre
 // com tudo minimizado, como uma lista do que vem pela frente, e cada exercício
 // se abre no toque. Zera quando começa outro treino.
 let cartoesAbertos = new Set();
 let detalhesAbertos = new Set();
+let metaAberta = false;
+let cardioAberto = false;
+let comoFazerAberto = false;
+// "Mudar a ordem": troca a lista de cartões por linhas compactas que arrastam.
+let modoOrdem = false;
+// Último cartão tocado: é nele que a série da vez leva o id da rolagem,
+// porque mais de um pode estar aberto ao mesmo tempo.
+let cartaoEmFoco = null;
 let sessaoDosCartoes = null;
 
 function sincronizarCartoes(sessao) {
@@ -67,6 +83,11 @@ function sincronizarCartoes(sessao) {
   sessaoDosCartoes = marca;
   cartoesAbertos = new Set();
   detalhesAbertos = new Set();
+  metaAberta = false;
+  cardioAberto = false;
+  comoFazerAberto = false;
+  modoOrdem = false;
+  cartaoEmFoco = null;
 }
 
 function alternarNoConjunto(conjunto, i) {
@@ -109,11 +130,13 @@ export function render(_params, { estado }) {
         <span style="width: ${porcentagem}%"></span>
       </div>
 
-      ${orientacoes(sessao, treino, ciclo)}
+      ${cartaoDeMeta(sessao, treino, ciclo)}
 
       ${sessao.cardio && cardioPrimeiro ? cartaoDeCardio(sessao, atual, true) : ''}
 
-      ${sessao.circuito ? porVolta(sessao, atual, estado) : porExercicio(sessao, atual, estado)}
+      ${sessao.circuito
+        ? porVolta(sessao, atual, estado)
+        : html`${barraDaOrdem(sessao)}${modoOrdem ? listaDaOrdem(sessao, estado) : porExercicio(sessao, estado)}`}
 
       ${sessao.cardio && !cardioPrimeiro ? cartaoDeCardio(sessao, atual, false) : ''}
 
@@ -128,19 +151,40 @@ export function render(_params, { estado }) {
 // Treino comum: um cartão por exercício, séries em sequência.
 //
 // O cartão começa fechado, mostrando só o essencial: número, nome, a região
-// que está sendo treinada e como está o exercício. Abre no toque. O que
-// explica o exercício (meta, carga sugerida, dica e aquecimento) fica atrás do
-// botão "Detalhes", para o cartão aberto mostrar o que é para fazer agora.
-function porExercicio(sessao, atual, estado) {
-  return sessao.itens.map((item, i) => {
+// que está sendo treinada e como está o exercício. Abre no toque, e abrir já
+// é começar: a próxima série daquele exercício fica pronta para marcar, sem
+// precisar seguir a ordem da lista. O que explica o exercício (meta, carga
+// sugerida, dica e aquecimento) fica atrás do botão "Detalhes", para o cartão
+// aberto mostrar o que é para fazer agora.
+//
+// A ordem dos cartões não é a do plano: quem fecha sobe para o alto da lista
+// (ordemDosCartoes). O número no cartão continua sendo o lugar do exercício
+// no plano, para ele não trocar de nome ao mudar de lugar.
+function porExercicio(sessao, estado) {
+  const ordem = ordemDosCartoes(sessao);
+  const sugerido = ordem.find((i) => !itemConcluido(sessao.itens[i])) ?? null;
+  const emAndamento = ordem.some((i) => cartoesAbertos.has(i) && !itemConcluido(sessao.itens[i]));
+  const foco = cartaoDoFoco(sessao, ordem);
+  return ordem.map((i) => {
+    const item = sessao.itens[i];
     const exercicio = buscarExercicio(item.exercicioId);
-    const ehAtual = atual?.[0] === i;
     const terminado = item.series.every((serie) => serie.feita);
+    const fechado = itemConcluido(item);
     const aberto = cartoesAbertos.has(i);
+    const proxima = aberto ? proximaSerie(item) : null;
+    // O cartão da vez é o que está aberto: abrir é começar. Com tudo fechado,
+    // a marca fica no próximo da fila, para mostrar por onde seguir.
+    const ehAtual = aberto ? !fechado : !emAndamento && i === sugerido;
     const aquecimento = listaDeSeries(item, true);
-    const classes = ['exercicio', ehAtual ? 'exercicio--atual' : '', terminado ? 'exercicio--feito' : '', aberto ? 'exercicio--aberto' : ''].join(' ');
+    const classes = [
+      'exercicio',
+      ehAtual ? 'exercicio--atual' : '',
+      terminado ? 'exercicio--feito' : '',
+      item.joelho ? 'exercicio--encerrado' : '',
+      aberto ? 'exercicio--aberto' : '',
+    ].join(' ');
     return html`
-      <section class="${classes}">
+      <section class="${classes}" ${i === sugerido ? cru('id="proximo-exercicio"') : ''}>
         <h2 class="exercicio-titulo">
           <button
             class="exercicio-cabeca"
@@ -152,9 +196,11 @@ function porExercicio(sessao, atual, estado) {
             aria-controls="exercicio-${i}">
             <span class="exercicio-numero">${terminado ? ICONE_FEITO : i + 1}</span>
             <span class="exercicio-identidade">
-              <span class="exercicio-nome">${exercicio?.nome ?? 'Exercício removido do banco'}</span>
+              <span class="exercicio-chamada">
+                <span class="exercicio-nome">${exercicio?.nome ?? 'Exercício removido do banco'}</span>
+                ${fechado ? seloDoExercicio(item, terminado) : etiquetaDaRegiao(exercicio)}
+              </span>
               <span class="exercicio-sub">
-                ${etiquetaDaRegiao(exercicio)}
                 <span class="exercicio-resumo">${resumoDoExercicio(item, exercicio, estado)}</span>
               </span>
             </span>
@@ -165,13 +211,13 @@ function porExercicio(sessao, atual, estado) {
           ${apoioDoExercicio(item, exercicio, i, terminado, estado)}
           <ol class="series">
             ${aquecimento.map((_, a) =>
-              ehAtual && atual[2] && atual[1] === a
-                ? serieAtiva(item, exercicio, i, a, rotuloDoAquecimento(item, a), { aquecimento: true })
+              proxima?.[1] && proxima[0] === a
+                ? serieAtiva(item, exercicio, i, a, rotuloDoAquecimento(item, a), { aquecimento: true, foco: i === foco })
                 : serieCompacta(item, exercicio, i, a, rotuloDoAquecimento(item, a, true), false, true),
             )}
             ${item.series.map((_, s) =>
-              ehAtual && !atual[2] && atual[1] === s
-                ? serieAtiva(item, exercicio, i, s, `Série ${s + 1} de ${item.series.length}`)
+              proxima && !proxima[1] && proxima[0] === s
+                ? serieAtiva(item, exercicio, i, s, `Série ${s + 1} de ${item.series.length}`, { foco: i === foco })
                 : serieCompacta(item, exercicio, i, s, `Série ${s + 1}`, false),
             )}
           </ol>
@@ -180,16 +226,95 @@ function porExercicio(sessao, atual, estado) {
   });
 }
 
-// A linha do cartão fechado: quanto já foi feito e com qual carga. A meta de
-// repetições e o resto ficam nos detalhes, para esta linha caber numa só.
+// --- Mudar a ordem dos exercícios ------------------------------------------
+
+// O botão que entra e sai do modo de ordenar. Só aparece quando há mais de um
+// exercício para fazer: com um só, não há ordem para mudar.
+function barraDaOrdem(sessao) {
+  const faltam = sessao.itens.filter((item) => !itemConcluido(item)).length;
+  if (!modoOrdem && faltam < 2) return '';
+  if (!modoOrdem) {
+    return html`
+      <div class="ordem-barra">
+        <button class="exercicio-acao" type="button" data-acao="ordem" data-foco="ordem">Mudar a ordem</button>
+      </div>`;
+  }
+  return html`
+    <div class="ordem-barra ordem-barra--ativa">
+      <p class="ordem-dica">Arraste pelo ${'\u2261'} para mudar a ordem do que ainda falta. O que já saiu fica em cima, na ordem em que você fez.</p>
+      <button class="botao botao--secundario" type="button" data-acao="ordem" data-foco="ordem">Pronto</button>
+    </div>`;
+}
+
+// No modo de ordenar, os cartões viram linhas compactas: sem séries, sem
+// detalhes e sem abrir no toque, só o essencial para enxergar a fila inteira
+// de uma vez. Quem já fechou vai numa lista à parte, sem pegador.
+function listaDaOrdem(sessao, estado) {
+  const ordem = ordemDosCartoes(sessao);
+  const fechados = ordem.filter((i) => itemConcluido(sessao.itens[i]));
+  const pendentes = ordem.filter((i) => !itemConcluido(sessao.itens[i]));
+  return html`
+    ${fechados.length
+      ? html`<ul class="ordem-exercicios">${fechados.map((i) => linhaDaOrdem(sessao, estado, i, false))}</ul>`
+      : ''}
+    ${pendentes.length
+      ? html`<ul class="ordem-exercicios lista--arrastavel" id="ordem-dos-exercicios">${pendentes.map((i) => linhaDaOrdem(sessao, estado, i, true))}</ul>`
+      : html`<p class="texto-apoio ordem-fim">Todos os exercícios já saíram.</p>`}`;
+}
+
+function linhaDaOrdem(sessao, estado, i, comPegador) {
+  const item = sessao.itens[i];
+  const exercicio = buscarExercicio(item.exercicioId);
+  const nome = exercicio?.nome ?? 'Exercício removido do banco';
+  const terminado = item.series.every((serie) => serie.feita);
+  return html`
+    <li data-id="${i}">
+      <div class="ordem-cartao ${itemConcluido(item) ? 'ordem-cartao--feito' : ''}">
+        <span class="exercicio-numero">${terminado ? ICONE_FEITO : i + 1}</span>
+        <span class="ordem-identidade">
+          <span class="ordem-nome">${nome}</span>
+          <span class="ordem-sub">${resumoDoExercicio(item, exercicio, estado)}</span>
+        </span>
+        ${comPegador
+          ? html`<button class="arrastavel-pegador" type="button" data-arrastar data-foco="arrastar-${i}" aria-label="Mover ${nome} na ordem. Use as setas para cima e para baixo.">${ICONE_PEGADOR}</button>`
+          : html`<span class="ordem-vazio" aria-hidden="true"></span>`}
+      </div>
+    </li>`;
+}
+
+// Qual cartão leva o id da série da vez, que é o alvo da rolagem: o último
+// que foi tocado, enquanto estiver aberto e com série pendente; senão, o
+// primeiro aberto que ainda tem o que fazer. Mais de um pode estar aberto, e
+// o id precisa ser de um só.
+function cartaoDoFoco(sessao, ordem) {
+  const vale = (i) => cartoesAbertos.has(i) && Boolean(proximaSerie(sessao.itens[i]));
+  if (cartaoEmFoco !== null && vale(cartaoEmFoco)) return cartaoEmFoco;
+  return ordem.find(vale) ?? null;
+}
+
+// No lugar da região, o cartão fechado mostra como ele saiu.
+function seloDoExercicio(item, terminado) {
+  if (item.joelho) return html`<span class="exercicio-selo exercicio-selo--parado">Encerrado hoje</span>`;
+  return terminado ? html`<span class="exercicio-selo">Feito</span>` : '';
+}
+
+// A linha de baixo do cartão: quantas séries já saíram, a meta de cada uma e
+// a carga. O resto (dica, última vez, avisos da progressão) fica nos
+// detalhes, para esta linha caber numa só.
 function resumoDoExercicio(item, exercicio, estado) {
-  if (item.joelho) return 'Encerrado hoje';
   const feitas = item.series.filter((serie) => serie.feita).length;
   const total = item.series.length;
-  const partes = [`${feitas}/${plural(total, 'série', 'séries')}`];
+  const partes = [`${feitas}/${plural(total, 'série', 'séries')}`, metaCurta(item)];
   const carga = registroDe(estado, item.exercicioId)?.carga;
   if (usaCarga(exercicio) && Number.isFinite(carga)) partes.push(kg(carga));
   return partes.join(' · ');
+}
+
+// A meta em versão curta ("8 a 12 reps"), para caber ao lado da contagem.
+function metaCurta(item) {
+  const { min, max, medida } = item.alvo;
+  const faixa = min === max ? `${min}` : `${min} a ${max}`;
+  return `${faixa} ${medida === 'segundos' ? 's' : 'reps'}`;
 }
 
 // A região que está sendo treinada, em linguagem simples ("Pernas e glúteo").
@@ -242,14 +367,14 @@ function serieCompacta(item, exercicio, i, s, rotulo, nomeada, aquecimento = fal
 }
 
 // A série da vez: carga e repetições ajustáveis e o botão de concluir.
-function serieAtiva(item, exercicio, i, s, rotulo, { registroDaVolta, aquecimento = false } = {}) {
+function serieAtiva(item, exercicio, i, s, rotulo, { registroDaVolta, aquecimento = false, foco = true } = {}) {
   const serie = listaDeSeries(item, aquecimento)[s];
   const comCarga = usaCarga(exercicio);
   const segundos = item.alvo.medida === 'segundos';
   const naVolta = registroDaVolta !== undefined;
   const aq = aquecimento ? '1' : '';
   return html`
-    <li class="serie serie--atual ${aquecimento ? 'serie--aquecimento' : ''}" id="serie-atual">
+    <li class="serie serie--atual ${aquecimento ? 'serie--aquecimento' : ''}" ${foco ? cru('id="serie-atual"') : ''}>
       <span class="serie-rotulo">${rotulo}</span>
       ${aquecimento ? html`<p class="serie-meta">${metaDoAquecimento(item, exercicio, s)}</p>` : ''}
       ${naVolta ? html`<p class="serie-meta">${meta(item, exercicio)}</p>${infoDeCarga(exercicio, registroDaVolta, true)}` : ''}
@@ -355,18 +480,51 @@ function infoDeCarga(exercicio, registro, naSerie = false) {
   return html`<div class="exercicio-info ${naSerie ? 'exercicio-info--na-serie' : ''}">${linhas}</div>`;
 }
 
-// Lembretes do plano no topo do treino: aquecimento e carga certa da fase.
-function orientacoes(sessao, treino, ciclo) {
+// Meta do dia: o aquecimento geral e o esforço da fase, os lembretes do plano
+// para o treino inteiro.
+//
+// É um cartão como os dos exercícios, e começa fechado como eles: a lista
+// abre pelo que é para fazer, e o resumo na própria cabeça já diz o essencial
+// (quantos minutos aquecer e qual o esforço da fase). O texto completo fica a
+// um toque.
+function cartaoDeMeta(sessao, treino, ciclo) {
   if (!treino) return '';
   const fase = ciclo?.fase ? buscarFase(ciclo.fase) : null;
   const linhas = [];
+  const resumo = [];
   if (treino.aquecimento) {
     linhas.push(html`<p><strong>Aquecimento (${treino.aquecimento} min):</strong> ${regras.textoDoAquecimento}</p>`);
+    resumo.push(`Aquecer ${treino.aquecimento} min`);
   }
   if (fase && sessao.itens.length) {
     linhas.push(html`<p><strong>${fase.nome}:</strong> a última repetição sai com ${fase.sobrando} sobrando (esforço ${10 - fase.sobrando} de 10).${fase.id === 'leve' ? ' Mesmas cargas, metade das séries.' : ''}</p>`);
+    resumo.push(`${fase.nome}, esforço ${10 - fase.sobrando} de 10`);
   }
-  return linhas.length ? html`<div class="orientacoes">${linhas}</div>` : '';
+  if (!linhas.length) return '';
+  return html`
+    <section class="exercicio exercicio--meta ${metaAberta ? 'exercicio--aberto' : ''}">
+      <h2 class="exercicio-titulo">
+        <button
+          class="exercicio-cabeca"
+          type="button"
+          data-acao="meta"
+          data-foco="meta"
+          aria-expanded="${metaAberta ? 'true' : 'false'}"
+          aria-controls="meta-do-dia">
+          <span class="exercicio-numero exercicio-numero--meta">${ICONE_META}</span>
+          <span class="exercicio-identidade">
+            <span class="exercicio-nome">Meta do dia</span>
+            <span class="exercicio-sub">
+              <span class="exercicio-resumo">${resumo.join(' · ')}</span>
+            </span>
+          </span>
+          <span class="exercicio-seta">${ICONE_SETA}</span>
+        </button>
+      </h2>
+      <div class="exercicio-corpo" id="meta-do-dia" ${metaAberta ? '' : cru('hidden')}>
+        <div class="orientacoes">${linhas}</div>
+      </div>
+    </section>`;
 }
 
 // Dica de execução, troca pela alternativa e o botão do joelho.
@@ -430,6 +588,9 @@ function avisoDaProgressao(registro) {
 
 // Cardio: aparelho, como fazer nele, minutos sugeridos, nível (opcional) e,
 // nos dias de intervalado, o cronômetro dos tiros.
+//
+// Abre e fecha como os cartões de exercício, e pela mesma razão: fechado ele
+// é uma linha na lista do que falta, com a meta do dia no resumo.
 function cartaoDeCardio(sessao, atual, primeiro) {
   const cardio = sessao.cardio;
   const { minutos, sugerido, meta, feito } = cardio;
@@ -438,15 +599,40 @@ function cartaoDeCardio(sessao, atual, primeiro) {
   const [minimo, maximo] = meta.minutos;
   const daVez = !feito && (primeiro || !atual);
   const titulo = cardio.chave === 'longo' ? 'Cardio longo' : primeiro ? 'Cardio' : 'Cardio no final';
+  const resumo = feito
+    ? [resumoDoCardio(cardio), tipoAtual?.nome].filter(Boolean).join(' · ')
+    : `${sugerido ?? minimo} min · ritmo ${meta.ritmo}`;
+  const classes = [
+    'exercicio',
+    'exercicio--cardio',
+    daVez ? 'exercicio--atual' : '',
+    feito ? 'exercicio--feito' : '',
+    cardioAberto ? 'exercicio--aberto' : '',
+  ].join(' ');
   return html`
-    <section class="exercicio exercicio--cardio ${daVez ? 'exercicio--atual' : ''} ${feito ? 'exercicio--feito' : ''}" ${feito ? '' : cru('id="cardio-atual"')}>
-      <header class="exercicio-cabeca">
-        <span class="exercicio-numero">${feito ? ICONE_FEITO : primeiro ? 1 : sessao.itens.length + 1}</span>
-        <div>
-          <h2 class="exercicio-nome">${titulo}</h2>
-          <p class="exercicio-alvo">Meta de hoje: ${sugerido ?? minimo} min em ritmo ${meta.ritmo} (faixa de ${minimo} a ${maximo})</p>
-        </div>
-      </header>
+    <section class="${classes}" ${feito ? '' : cru('id="cardio-atual"')}>
+      <h2 class="exercicio-titulo">
+        <button
+          class="exercicio-cabeca"
+          type="button"
+          data-acao="cardio-abrir"
+          data-foco="cardio-abrir"
+          aria-expanded="${cardioAberto ? 'true' : 'false'}"
+          aria-controls="cardio-corpo">
+          <span class="exercicio-numero">${feito ? ICONE_FEITO : primeiro ? 1 : sessao.itens.length + 1}</span>
+          <span class="exercicio-identidade">
+            <span class="exercicio-chamada">
+              <span class="exercicio-nome">${titulo}</span>
+              ${feito ? html`<span class="exercicio-selo">Feito</span>` : ''}
+            </span>
+            <span class="exercicio-sub">
+              <span class="exercicio-resumo">${resumo}</span>
+            </span>
+          </span>
+          <span class="exercicio-seta">${ICONE_SETA}</span>
+        </button>
+      </h2>
+      <div class="exercicio-corpo" id="cardio-corpo" ${cardioAberto ? '' : cru('hidden')}>
       ${feito
         ? html`
           <ol class="series">
@@ -458,14 +644,16 @@ function cartaoDeCardio(sessao, atual, primeiro) {
           </ol>`
         : html`
           <div class="cardio">
+            <p class="cardio-meta">Meta de hoje: <strong>${sugerido ?? minimo} min</strong> em ritmo ${meta.ritmo} (faixa de ${minimo} a ${maximo})</p>
             ${meta.como ? html`<p class="cardio-nota">${meta.como}</p>` : ''}
             <fieldset class="cardio-tipos">
               <legend class="passo-rotulo">Aparelho</legend>
-              <div class="chips">
+              <div class="opcoes">
                 ${opcoes.map((opcao) => html`
-                  <label class="chip">
+                  <label class="opcao">
                     <input type="radio" name="cardio-tipo" value="${opcao.id}" ${opcao.id === cardio.tipo ? cru('checked') : ''}>
-                    <span>${opcao.nome}</span>
+                    <span class="opcao-marca" aria-hidden="true"></span>
+                    <span class="opcao-nome">${opcao.nome}</span>
                   </label>`)}
               </div>
             </fieldset>
@@ -481,6 +669,7 @@ function cartaoDeCardio(sessao, atual, primeiro) {
             <p class="cardio-sinais">${SINAIS_PARA_PARAR}</p>
             <button class="botao botao--anilha" type="button" data-acao="cardio-concluir" data-foco="cardio-concluir">Concluir cardio</button>
           </div>`}
+      </div>
     </section>`;
 }
 
@@ -494,12 +683,21 @@ function resumoDoCardio(cardio) {
 function comoFazer(tipo) {
   if (!tipo?.dicas?.length) return '';
   return html`
-    <details class="cardio-como" open>
-      <summary>Como fazer: ${tipo.nome}</summary>
-      <dl>
+    <div class="cardio-como ${comoFazerAberto ? 'cardio-como--aberto' : ''}">
+      <button
+        class="cardio-como-cabeca"
+        type="button"
+        data-acao="cardio-como"
+        data-foco="cardio-como"
+        aria-expanded="${comoFazerAberto ? 'true' : 'false'}"
+        aria-controls="cardio-dicas">
+        <span>Como fazer: ${tipo.nome}</span>
+        <span class="exercicio-seta">${ICONE_SETA}</span>
+      </button>
+      <dl id="cardio-dicas" ${comoFazerAberto ? '' : cru('hidden')}>
         ${tipo.dicas.map(([titulo, texto]) => html`<div><dt>${titulo}</dt><dd>${texto}</dd></div>`)}
       </dl>
-    </details>`;
+    </div>`;
 }
 
 function campoDoCardio(nome, rotulo, valor, limites, menos, mais) {
@@ -585,15 +783,24 @@ function acompanharIntervalado() {
   relogioDoIntervalado = setInterval(atualizar, 250);
 }
 
-// Barra fixa no rodapé: botão de pausa ou o cronômetro rodando.
+// Barra fixa no rodapé: o botão que começa a pausa ou o cronômetro rodando.
+//
+// Rodando, uma barra atravessa o topo do rodapé e esvazia junto com o
+// relógio: de longe, no meio do treino, dá para ver quanto falta sem ler o
+// número. Quem atualiza as duas coisas é acompanharPausa().
 function barraDePausa(sessao, configuracoes) {
   if (pausaAtiva(sessao)) {
+    const { inicioEm, fimEm } = sessao.pausa;
+    const restante = (fimEm - Date.now()) / 1000;
+    const total = inicioEm ? (fimEm - inicioEm) / 1000 : 0;
+    const parte = total > 0 ? Math.min(100, Math.max(0, (restante / total) * 100)) : 100;
     return html`
       <div class="pausa pausa--rodando" role="region" aria-label="Pausa">
+        <div class="pausa-barra" aria-hidden="true"><span data-barra style="width: ${parte}%"></span></div>
         <div class="pausa-interno">
           <div class="pausa-tempo">
             <span class="pausa-rotulo">Pausa</span>
-            <span class="pausa-relogio" data-cronometro>${tempo((sessao.pausa.fimEm - Date.now()) / 1000)}</span>
+            <span class="pausa-relogio" data-cronometro>${tempo(restante)}</span>
           </div>
           <div class="pausa-botoes">
             <button type="button" data-acao="pausa-ajustar" data-delta="-15" data-foco="pausa-menos" aria-label="Tirar 15 segundos">−15</button>
@@ -607,7 +814,8 @@ function barraDePausa(sessao, configuracoes) {
     <div class="pausa" role="region" aria-label="Pausa">
       <div class="pausa-interno">
         <button class="pausa-iniciar" type="button" data-acao="pausa-iniciar" data-foco="pausa-iniciar">
-          <span>Iniciar pausa</span>
+          <span class="pausa-icone">${ICONE_RELOGIO}</span>
+          <span class="pausa-texto">Iniciar pausa</span>
           <span class="pausa-duracao">${tempo(configuracoes.pausaSegundos)}</span>
         </button>
       </div>
@@ -622,20 +830,29 @@ export function aoEntrar(ctx) {
 }
 
 export function aoSair() {
+  modoOrdem = false;
   manterTelaLigada(false);
   pararAcompanhamento();
   clearInterval(relogioDoIntervalado);
   relogioDoIntervalado = null;
 }
 
-export function depoisDeRenderizar(extras) {
+export function depoisDeRenderizar(extras, ctx) {
   acompanharIntervalado();
+  // A tela se redesenha a cada toque, então o arrasto é religado a cada vez.
+  ligarReordenacao(document.getElementById('ordem-dos-exercicios'), async (ordem) => {
+    await ctx.alterar((estado) => reordenarItens(sessaoAtual(estado), ordem));
+    ctx.render();
+  });
   if (!extras.rolar) return;
   // Com os cartões fechados, a série da vez pode estar escondida: aí vale o
-  // próximo alvo visível, para a tela não ficar parada sem explicação.
+  // próximo alvo visível, para a tela não ficar parada sem explicação. Ao
+  // fechar um exercício ele sobe para o alto da lista, então a tela precisa
+  // levar até o próximo da fila para ninguém se perder.
   const visivel = (elemento) => Boolean(elemento) && elemento.offsetParent !== null;
   const alvo = [
     document.getElementById('serie-atual'),
+    document.getElementById('proximo-exercicio'),
     document.getElementById('cardio-atual'),
     document.getElementById('fim-do-treino'),
   ].find(visivel);
@@ -649,7 +866,7 @@ function seguirPausa(ctx) {
     return;
   }
   acompanharPausa(
-    () => sessaoAtual(lerEstado())?.pausa?.fimEm ?? null,
+    () => sessaoAtual(lerEstado())?.pausa ?? null,
     async () => {
       if (lerEstado().configuracoes.alertaFimDaPausa) vibrar();
       await ctx.alterar((estado) => {
@@ -676,8 +893,32 @@ function comecarPausa(ctx) {
 // --- Ações -------------------------------------------------------------------
 
 export const acoes = {
+  meta(_dados, ctx) {
+    metaAberta = !metaAberta;
+    ctx.render();
+  },
+
+  ordem(_dados, ctx) {
+    modoOrdem = !modoOrdem;
+    ctx.render();
+  },
+
+  'cardio-abrir'(_dados, ctx) {
+    cardioAberto = !cardioAberto;
+    ctx.render();
+  },
+
+  'cardio-como'(_dados, ctx) {
+    comoFazerAberto = !comoFazerAberto;
+    ctx.render();
+  },
+
+  // Abrir é começar: o exercício aberto mostra a próxima série dele pronta
+  // para marcar, seja ele o primeiro da lista ou o último.
   abrir({ item }, ctx) {
-    alternarNoConjunto(cartoesAbertos, Number(item));
+    const i = Number(item);
+    alternarNoConjunto(cartoesAbertos, i);
+    cartaoEmFoco = cartoesAbertos.has(i) ? i : null;
     ctx.render();
   },
 
@@ -698,11 +939,19 @@ export const acoes = {
     const comPausa = marcando && pausaAutomatica && (aquecimento || feitas + 1 < total);
     if (comPausa && alertaFimDaPausa) prepararAudio(); // ainda dentro do toque
 
+    cartaoEmFoco = i;
     await ctx.alterar((estado) => {
       const atual = sessaoAtual(estado);
       alternarSerie(atual, i, s, aquecimento);
       if (comPausa) iniciarPausa(atual, segundos);
     });
+    // Fechou o exercício: o cartão se recolhe e sobe para o alto da lista,
+    // com cara de feito, e a tela segue para o próximo da fila.
+    if (itemConcluido(sessaoAtual(lerEstado())?.itens[i])) {
+      cartoesAbertos.delete(i);
+      detalhesAbertos.delete(i);
+      cartaoEmFoco = null;
+    }
     if (comPausa) comecarPausa(ctx);
     ctx.render({ rolar: marcando });
   },
@@ -771,12 +1020,19 @@ export const acoes = {
       botao: 'Encerrar exercício',
     });
     if (!ok) return;
-    await ctx.alterar((estado) => encerrarPorJoelho(sessaoAtual(estado), Number(item)));
+    const i = Number(item);
+    await ctx.alterar((estado) => encerrarPorJoelho(sessaoAtual(estado), i));
+    // O cartão sobe para o alto da lista, mas fica aberto: é nele que estão a
+    // explicação e o "Desfazer".
+    if (cartaoEmFoco === i) cartaoEmFoco = null;
     ctx.render({ rolar: true });
   },
 
   async retomar({ item }, ctx) {
-    await ctx.alterar((estado) => retomarExercicio(sessaoAtual(estado), Number(item)));
+    const i = Number(item);
+    await ctx.alterar((estado) => retomarExercicio(sessaoAtual(estado), i));
+    cartoesAbertos.add(i);
+    cartaoEmFoco = i;
     ctx.render();
   },
 

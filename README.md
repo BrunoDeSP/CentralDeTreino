@@ -43,16 +43,50 @@ No código, essa escolha se chama perfil.
 - **Ciclo e divisão:** você escolhe a fase do plano, de 1 a 6 dias por semana
   e de 1 a 5 semanas. Os exercícios ficam fixos durante o ciclo e os treinos
   andam em fila. A tela Ciclo mostra também a ordem dos dias a mais.
+- **Ordem do rodízio, na mão:** na tela Ciclo, os treinos são cartões que
+  arrastam pelo pegador (≡), de cima para baixo. A ordem da lista é a ordem
+  em que eles se repetem. Mudar um de lugar nunca troca sozinho qual é o
+  próximo: o selo "Próximo" segue o treino. Para furar a fila, a ficha do
+  treino tem "Pôr o <treino> na frente da fila" — depois dele, a fila segue a
+  ordem da lista. Sem dedo, as setas ↑ e ↓ movem o cartão com o pegador em
+  foco.
+- **Histórico que abre:** na tela Ciclo, cada treino concluído abre no toque
+  e mostra o que foi feito naquele dia: exercício por exercício, com a carga
+  e as repetições de cada série, o aviso de quem foi encerrado pelo joelho e
+  o cardio no fim.
 - **Treino em andamento:** o treino abre como uma lista do que vem pela
-  frente, com um cartão fechado por exercício — número, nome, a região
-  treinada e quantas séries já foram feitas. O cartão abre no toque e mostra
+  frente, com um cartão fechado por exercício: número, o nome em corpo de
+  título com a região treinada ao lado e, embaixo, quantas séries já saíram,
+  a meta de cada uma e a carga. O cartão abre no toque e mostra
   uma série por vez, com carga e repetições já preenchidas (ajustáveis no + e
   − ou digitando) e o botão "Concluir série". O que explica o exercício (meta,
   carga sugerida, dica e aquecimento) fica atrás do botão "Detalhes". Tudo é
   salvo a cada toque: fechar o app no meio não perde nada.
-- **Pausa:** botão que dispara um cronômetro, com +15, −15 e pular. Pode
-  começar sozinho ao concluir a série, tocar um bipe, vibrar e manter a tela
-  ligada (cada item liga e desliga em Configurações).
+- **Não precisa seguir a ordem:** abrir um exercício é começar ele, seja o
+  primeiro da lista ou o último — o aparelho que estiver livre. Quando um
+  exercício fecha, o cartão se recolhe, ganha o selo "Feito" e sobe para o
+  alto da lista, logo depois do último que já tinha fechado: em cima fica o
+  que já saiu, na ordem em que saiu, e embaixo o que falta, na ordem do
+  plano. Desmarcar uma série devolve o exercício ao lugar dele no plano.
+- **Mudar a ordem no meio do treino:** o botão "Mudar a ordem", no topo da
+  lista, troca os cartões por linhas compactas que arrastam pelo pegador (≡),
+  como na tela Ciclo. Só o que ainda falta se arrasta; o que já saiu fica em
+  cima, na ordem em que você fez. A ordem nova vale para o resto do treino e
+  é salva junto com ele, então fechar o app não a perde.
+- **Meta do dia:** os lembretes do plano para o treino inteiro (quantos
+  minutos aquecer e o esforço da fase) entram como o primeiro cartão da
+  lista, fechado como os outros. A cabeça já traz o resumo
+  ("Aquecer 5 min · Readaptação, esforço 7 de 10") e o texto completo abre no
+  toque.
+- **Cardio na mesma lista:** o cartão do cardio abre e fecha como os de
+  exercício, com a meta do dia no resumo ("15 min · ritmo moderado"). Dentro
+  dele, o aparelho é escolhido numa lista em pé, um por linha, e o "Como
+  fazer" daquele aparelho abre no toque.
+- **Pausa:** botão que dispara um cronômetro, com +15, −15 e pular. Rodando,
+  uma barra atravessa o alto do rodapé e esvazia junto com o relógio, para
+  dar para ver de longe quanto falta. Pode começar sozinho ao concluir a
+  série, tocar um bipe, vibrar e manter a tela ligada (cada item liga e
+  desliga em Configurações).
 - **Progressão de carga:** guardada por exercício, vale para qualquer treino
   e ciclo. A tela Ciclo mostra a carga atual e a melhor marca de cada um.
 - **Hábitos (aba):** criar, editar e excluir hábitos, com nome, meta e cor.
@@ -196,8 +230,8 @@ aplica está no `CLAUDE.md`.
     contagem "X de Y séries feitas", não entram no histórico nem na planilha e
     não mexem na carga registrada. A ficha do treino marca o exercício com
     "+ N séries de aquecimento".
-  - **Aquecimento geral** (os minutos no topo do treino): 5 min leves de
-    esteira ou bike, opcionais.
+  - **Aquecimento geral** (os minutos no cartão "Meta do dia"): 5 min leves
+    de esteira ou bike, opcionais.
 - **Cardio por treino:** 10 a 20 min moderado no corpo inteiro, 15 a 20 min
   moderado nos treinos de tronco e 10 a 15 min leve nos de perna. A caminhada
   longa (dia a mais) tem 30 a 40 min.
@@ -307,7 +341,7 @@ central-de-treino/
     │   ├── gerador.js          monta os treinos do ciclo
     │   ├── aquecimento.js      quem aquece, quantas séries e com qual carga
     │   ├── regras-do-ciclo.js  ciclo, fila, semanas e histórico
-    │   ├── sessao.js           treino em andamento (séries, cardio, pausa, finalizar)
+    │   ├── sessao.js           treino em andamento (séries, ordem dos cartões, cardio, pausa, finalizar)
     │   ├── historico.js        histórico de cada exercício, para a aba Exercícios
     │   └── progressao.js       regras da progressão de carga
     ├── telas/
@@ -325,6 +359,7 @@ central-de-treino/
     │   └── comum.js            partes usadas por mais de uma tela
     ├── ui/
     │   ├── componentes.js      anilha, barra, ficha
+    │   ├── reordenar.js        lista que se reordena arrastando os cartões
     │   ├── calendario.js       semana do treino, calendário do mês e quadradinhos
     │   ├── grafico.js          gráfico de linha em SVG
     │   ├── cronometro.js       relógio da pausa, bipe, vibração e tela ligada
@@ -396,6 +431,9 @@ qualquer outra.
 | Aparelhos de cardio, passo a passo e intervalado     | `js/planos/<perfil>/regioes.js` |
 | O que muda de um plano para o outro                  | `js/planos/<perfil>/regras.js` |
 | Regra das séries de aquecimento                      | `js/treino/aquecimento.js` |
+| Ordem dos cartões do treino em andamento             | `js/treino/sessao.js`      |
+| Arrasto das listas que se reordenam                  | `js/ui/reordenar.js`       |
+| Ordem do rodízio dos treinos e quem é o próximo      | `js/treino/regras-do-ciclo.js` |
 | Perfis, chaves de cada um e migração                 | `js/perfil.js`             |
 | Regras da progressão                                 | `js/treino/progressao.js`  |
 | Cores e sugestões de hábitos                         | `js/habitos/regras-dos-habitos.js` |

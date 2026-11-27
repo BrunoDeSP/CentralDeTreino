@@ -1,6 +1,7 @@
 import { html } from '../ui/html.js';
+import { avisar } from '../ui/avisos.js';
 import { cabecalhoDoTreino, ficha, detalhesDoTreino } from '../ui/componentes.js';
-import { cicloAtivo, buscarTreino, proximoTreino } from '../treino/regras-do-ciclo.js';
+import { cicloAtivo, buscarTreino, proximoTreino, definirProximo } from '../treino/regras-do-ciclo.js';
 import { concluirComAviso, iniciarOuContinuar, botoesDoTreino, faixaDeSessao } from './comum.js';
 
 // Ficha de qualquer treino do ciclo (aberta pela lista na tela Ciclo).
@@ -31,7 +32,11 @@ export function render([treinoId], { estado }) {
       ${detalhesDoTreino(treino, estado.configuracoes)}
       ${proximo.id === treino.id || treino.extra
         ? ''
-        : html`<p class="nota">O próximo da fila é o ${proximo.nome}. Se você fizer este agora, a fila continua a partir dele.</p>`}
+        : html`
+          <div class="nota nota--fila">
+            <p>O próximo da fila é o ${proximo.nome}. Se você fizer este agora, a fila continua a partir dele.</p>
+            <button class="botao botao--texto" type="button" data-acao="a-seguir" data-treino="${treino.id}">Pôr o ${treino.nome} na frente da fila</button>
+          </div>`}
       ${botoesDoTreino(treino, estado)}
     </section>`;
 }
@@ -39,4 +44,12 @@ export function render([treinoId], { estado }) {
 export const acoes = {
   iniciar: ({ treino }, ctx) => iniciarOuContinuar(treino, ctx),
   concluir: ({ treino }, ctx) => concluirComAviso(treino, ctx),
+
+  // Pula a fila sem mexer na ordem do rodízio: depois deste, a fila segue a
+  // ordem da lista da tela Ciclo.
+  async 'a-seguir'({ treino }, ctx) {
+    await ctx.alterar((estado) => definirProximo(cicloAtivo(estado), treino));
+    ctx.render();
+    avisar('Este é o próximo da fila');
+  },
 };

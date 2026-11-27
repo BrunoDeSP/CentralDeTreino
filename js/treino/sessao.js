@@ -88,6 +88,78 @@ export function temAquecimento(item) {
   return listaDeSeries(item, true).length > 0;
 }
 
+// Exercício fechado: todas as séries válidas marcadas, ou encerrado pelo
+// joelho. O aquecimento não entra na conta, como no volume e na progressão.
+export function itemConcluido(item) {
+  if (!item) return false;
+  return Boolean(item.joelho) || (item.series.length > 0 && item.series.every((serie) => serie.feita));
+}
+
+// A próxima série pendente de um exercício: [índice, aquecimento?], ou null
+// quando não sobrou nada nele. O aquecimento vem antes das válidas; com as
+// válidas todas marcadas não sobra nada, mesmo que alguma de aquecimento
+// tenha ficado para trás.
+export function proximaSerie(item) {
+  if (!item || itemConcluido(item)) return null;
+  const a = listaDeSeries(item, true).findIndex((serie) => !serie.feita);
+  if (a >= 0) return [a, true];
+  const s = item.series.findIndex((serie) => !serie.feita);
+  return s >= 0 ? [s, false] : null;
+}
+
+// --- Ordem dos exercícios na tela ----------------------------------------------
+
+// Os exercícios podem ser feitos fora da ordem: o que você abrir começa. Ao
+// fechar um, ele sobe para o alto da lista, logo depois do último que já
+// tinha fechado. Em cima fica o que já saiu, na ordem em que saiu; embaixo o
+// que falta, na ordem do plano.
+//
+// `concluidoEm` é só um contador de quem fechou primeiro, guardado com a
+// sessão para a ordem sobreviver a fechar o app. Desmarcar uma série apaga a
+// marca, e o exercício volta para o lugar dele no plano.
+export function anotarConclusao(sessao, i) {
+  const item = sessao?.itens?.[i];
+  if (!item) return;
+  if (!itemConcluido(item)) {
+    delete item.concluidoEm;
+    return;
+  }
+  if (item.concluidoEm) return;
+  item.concluidoEm = Math.max(0, ...sessao.itens.map((outro) => outro.concluidoEm ?? 0)) + 1;
+}
+
+// Índices dos exercícios na ordem em que a tela mostra os cartões: em cima o
+// que já fechou, na ordem em que fechou; embaixo o que falta, na ordem do
+// plano ou na que você montou arrastando (`ordem`).
+export function ordemDosCartoes(sessao) {
+  return sessao.itens
+    .map((item, i) => ({ i, fechadoEm: item.concluidoEm ?? null, lugar: item.ordem ?? i }))
+    .sort((a, b) => {
+      if (a.fechadoEm && b.fechadoEm) return a.fechadoEm - b.fechadoEm;
+      if (a.fechadoEm) return -1;
+      if (b.fechadoEm) return 1;
+      return a.lugar - b.lugar;
+    })
+    .map(({ i }) => i);
+}
+
+// Ordem escolhida a dedo no treino, arrastando os cartões. Vale para os que
+// ainda faltam: o que já fechou continua no alto, na ordem em que saiu.
+//
+// Guarda um lugar em cada item, e não uma lista à parte, para a ordem andar
+// junto com a sessão salva e sobreviver a fechar o app no meio do treino.
+export function reordenarItens(sessao, ordemDosPendentes) {
+  const pendentes = ordemDosPendentes
+    .map(Number)
+    .filter((i) => sessao.itens[i] && !itemConcluido(sessao.itens[i]));
+  if (pendentes.length === 0) return false;
+  const fechados = ordemDosCartoes(sessao).filter((i) => itemConcluido(sessao.itens[i]));
+  [...fechados, ...pendentes].forEach((indice, lugar) => {
+    sessao.itens[indice].ordem = lugar;
+  });
+  return true;
+}
+
 // Pausa depois de concluir uma série: cerca de 1 min entre as de aquecimento,
 // e a pausa normal das Configurações da última até a 1ª válida.
 export function pausaDepoisDaSerie(sessao, i, s, aquecimento, pausaSegundos) {
@@ -124,11 +196,15 @@ export function trocarExercicio(estado, sessao, i) {
 
 // Joelho incomodou (dor acima de 3 de 10 ou falha): encerra o exercício no dia.
 export function encerrarPorJoelho(sessao, i) {
-  if (sessao.itens[i]) sessao.itens[i].joelho = true;
+  if (!sessao.itens[i]) return;
+  sessao.itens[i].joelho = true;
+  anotarConclusao(sessao, i);
 }
 
 export function retomarExercicio(sessao, i) {
-  if (sessao.itens[i]) sessao.itens[i].joelho = false;
+  if (!sessao.itens[i]) return;
+  sessao.itens[i].joelho = false;
+  anotarConclusao(sessao, i);
 }
 
 // --- Cardio ----------------------------------------------------------------------
@@ -275,6 +351,7 @@ export function progresso(sessao) {
 export function alternarSerie(sessao, i, s, aquecimento = false) {
   const serie = listaDeSeries(sessao.itens[i], aquecimento)[s];
   serie.feita = !serie.feita;
+  anotarConclusao(sessao, i);
   return serie.feita;
 }
 
@@ -322,8 +399,12 @@ export function passoDoCampo(campo, exercicio, alvo) {
   return alvo.medida === 'segundos' ? 5 : 1;
 }
 
+// `inicioEm` guarda o tamanho da pausa: a barra do rodapé esvazia por
+// (fimEm - agora) / (fimEm - inicioEm). O +15 e o −15 mexem só no fim, e a
+// barra acompanha sozinha.
 export function iniciarPausa(sessao, segundos) {
-  sessao.pausa = { fimEm: Date.now() + segundos * 1000 };
+  const agora = Date.now();
+  sessao.pausa = { inicioEm: agora, fimEm: agora + segundos * 1000 };
   return sessao.pausa;
 }
 

@@ -30,6 +30,11 @@
   --perigo: #B42318;
   --sobre-perigo: #FFFFFF;
 
+  /* Exercício fechado: o verde discreto que marca o que já saiu. */
+  --feito: #1F7A47;
+  --sobre-feito: #FFFFFF;
+  --feito-fundo: #E7F1EA;
+
   /* Anilhas (padrão olímpico de cores) */
   --anilha-a: #D62839;  --sobre-a: #FFFFFF;
   --anilha-b: #1E5BC6;  --sobre-b: #FFFFFF;
@@ -71,6 +76,9 @@
     --aco-claro: #8A93A0;
     --perigo: #F97066;
     --sobre-perigo: #1C2129;
+    --feito: #4FB37B;
+    --sobre-feito: #11291C;
+    --feito-fundo: #212C27;
     --anilha-e: #D9DDE3;
     --anilha-f: #4B5563;
     --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -644,6 +652,16 @@ a {
   border-left-color: var(--anilha-c);
 }
 
+.nota--fila p {
+  margin: 0;
+}
+
+.nota--fila .botao--texto {
+  justify-self: start;
+  margin: 0.4rem 0 0;
+  padding-left: 0;
+}
+
 .faixa {
   display: grid;
   gap: 1rem;
@@ -832,6 +850,188 @@ a {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Linha da lista que é botão (abre o treino feito do histórico). */
+.lista-item--botao {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lista-seta-abrir {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--aco);
+  transition: transform 0.15s ease;
+}
+
+.lista-seta-abrir svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feito--aberto .lista-seta-abrir {
+  transform: rotate(180deg);
+}
+
+/* O que foi feito num treino do histórico. */
+.feito-detalhe[hidden] {
+  display: none;
+}
+
+.feito-lista {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 1px var(--linha);
+}
+
+.feito-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.feito-linha + .feito-linha {
+  border-top: 1px solid var(--linha);
+}
+
+.feito-nome {
+  flex: 1;
+  min-width: 9rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.feito-valores {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.feito-linha--cardio .feito-nome {
+  color: var(--tinta-suave);
+}
+
+.feito-aviso {
+  flex-basis: 100%;
+  color: var(--perigo);
+  font-size: 0.8125rem;
+}
+
+.feito-vazio {
+  margin: 0 0 0.9rem;
+}
+
+/* --- Ordem do rodízio: cartões que arrastam ------------------------------ */
+
+.lista--arrastavel {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 0;
+}
+
+.lista--arrastavel > li {
+  border-bottom: 0;
+  touch-action: pan-y;
+  transition: transform 0.16s ease;
+}
+
+/* Enquanto o dedo está arrastando, os cartões seguem o dedo na hora: a
+   transição só vale para os que abrem espaço. */
+.lista--arrastavel.arrastavel--ativa > li.arrastavel--pegado {
+  z-index: 2;
+  position: relative;
+  transition: none;
+}
+
+.arrastavel-cartao {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding-right: 0.25rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow 0.16s ease;
+}
+
+.arrastavel--pegado .arrastavel-cartao {
+  box-shadow: var(--sombra-2);
+}
+
+.arrastavel-cartao .lista-item {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0 0.7rem 0.9rem;
+}
+
+/* Pegador: o arrasto começa aqui, e não no cartão inteiro, para o toque no
+   cartão continuar abrindo o treino e a página continuar rolando. */
+.arrastavel-pegador {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--aco);
+  cursor: grab;
+  touch-action: none;
+}
+
+.arrastavel-pegador:active {
+  background: var(--realce);
+  cursor: grabbing;
+}
+
+.arrastavel-pegador svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.selo-proximo {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--fundo);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lista--arrastavel > li {
+    transition: none;
+  }
 }
 
 .acoes {
@@ -1054,9 +1254,70 @@ body.em-treino .aviso {
   box-shadow: var(--sombra-2);
 }
 
-/* O que já foi feito encosta no fundo e sai da frente. */
-.exercicio--feito {
+/* O que já saiu encosta no fundo e sai da frente, mas com cara de resolvido:
+   fundo fosco, check preenchido e o selo no lugar da etiqueta da região.
+   Estes cartões sobem para o alto da lista e formam a pilha do que já foi. */
+.exercicio--feito,
+.exercicio--encerrado {
+  border-color: transparent;
   box-shadow: none;
+}
+
+.exercicio--feito {
+  background: var(--feito-fundo);
+}
+
+.exercicio--encerrado {
+  background: var(--fundo);
+}
+
+.exercicio--feito .exercicio-nome,
+.exercicio--encerrado .exercicio-nome {
+  color: var(--tinta-suave);
+}
+
+.exercicio--feito .exercicio-seta,
+.exercicio--encerrado .exercicio-seta {
+  color: var(--aco-claro);
+}
+
+/* Selo do cartão fechado, no lugar da etiqueta da região. */
+.exercicio-selo {
+  flex: none;
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--feito);
+  color: var(--sobre-feito);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.exercicio-selo--parado {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--perigo);
+  color: var(--perigo);
+}
+
+/* Meta do dia: entra na lista como um cartão igual aos outros, mas sem
+   anilha nem número — é lembrete, não exercício. */
+.exercicio--meta {
+  box-shadow: none;
+}
+
+.exercicio-numero.exercicio-numero--meta {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--aco);
+  color: var(--aco);
+}
+
+/* Alvo mais fino e mais largo que o check, que é o traço cheio do feito. */
+.exercicio-numero.exercicio-numero--meta svg {
+  width: 74%;
+  height: 74%;
+  stroke-width: 1.8;
 }
 
 .sessao[data-anilha="e"] .exercicio--atual {
@@ -1075,9 +1336,9 @@ body.em-treino .aviso {
   padding: 1rem 1rem 0;
 }
 
-/* No exercício, o cabeçalho é o botão que abre e fecha o cartão: ocupa a
-   largura toda para dar um alvo de toque generoso. O cartão de cardio não
-   abre nem fecha, e continua com o cabeçalho comum. */
+/* O cabeçalho é o botão que abre e fecha o cartão: ocupa a largura toda
+   para dar um alvo de toque generoso. Vale para exercício, cardio e meta do
+   dia — todos os cartões da lista abrem e fecham igual. */
 button.exercicio-cabeca {
   align-items: center;
   width: 100%;
@@ -1101,12 +1362,30 @@ button.exercicio-cabeca:active {
   min-width: 0;
 }
 
-/* Segunda linha do cabeçalho: a região treinada e como está o exercício. */
+/* Primeira linha do cabeçalho: o nome e, do lado, o que ele treina. Fluxo
+   em linha e não flex, para a etiqueta acompanhar o fim do nome e descer
+   junto quando o nome é comprido. */
+.exercicio-chamada {
+  display: block;
+}
+
+/* Ao lado de um nome em corpo de título, a etiqueta encolhe: assim ela cabe
+   na mesma linha na maioria dos exercícios e, nos de nome comprido, desce
+   logo abaixo dele em vez de espremer o nome. */
+.exercicio-chamada .regiao,
+.exercicio-chamada .exercicio-selo {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.6875rem;
+  vertical-align: 0.12em;
+}
+
+/* Segunda linha: séries feitas, a meta de cada uma e a carga. */
 .exercicio-sub {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
 }
 
 .exercicio-resumo {
@@ -1144,8 +1423,10 @@ button.exercicio-cabeca:active {
 }
 
 button.exercicio-cabeca .exercicio-nome {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -0.005em;
 }
 
 .exercicio-corpo {
@@ -1160,6 +1441,7 @@ button.exercicio-cabeca .exercicio-nome {
 /* Região que está sendo treinada, ao lado do nome. */
 .regiao {
   flex: none;
+  display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px currentColor;
@@ -1204,8 +1486,14 @@ button.exercicio-cabeca .exercicio-nome {
 }
 
 .exercicio--feito .exercicio-numero {
-  background: var(--tinta);
-  color: var(--fundo);
+  background: var(--feito);
+  color: var(--sobre-feito);
+}
+
+.exercicio--encerrado .exercicio-numero {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--perigo);
+  color: var(--perigo);
 }
 
 .exercicio-numero svg,
@@ -1494,6 +1782,113 @@ button.serie-marca {
   margin-top: 2rem;
 }
 
+/* --- Mudar a ordem dos exercícios, dentro do treino ---------------------- */
+
+.ordem-barra {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.9rem;
+}
+
+.ordem-barra--ativa {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.75rem;
+}
+
+.ordem-dica {
+  flex: 1;
+  min-width: 11rem;
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.ordem-barra--ativa .botao {
+  width: auto;
+  margin: 0;
+}
+
+.ordem-exercicios {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha compacta do modo de ordenar: número, nome e como está o exercício. */
+.ordem-cartao {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.25rem 0.6rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow 0.16s ease;
+}
+
+.arrastavel--pegado .ordem-cartao {
+  box-shadow: var(--sombra-2);
+}
+
+.ordem-cartao--feito {
+  border-color: transparent;
+  background: var(--feito-fundo);
+  box-shadow: none;
+}
+
+.ordem-cartao--feito .exercicio-numero {
+  background: var(--feito);
+  color: var(--sobre-feito);
+}
+
+.ordem-cartao--feito .ordem-nome {
+  color: var(--tinta-suave);
+}
+
+.ordem-cartao .arrastavel-pegador {
+  align-self: stretch;
+}
+
+.ordem-identidade {
+  flex: 1;
+  min-width: 0;
+}
+
+.ordem-nome {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  font-stretch: 87.5%;
+  line-height: 1.25;
+}
+
+.ordem-sub {
+  display: block;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sem pegador, o lugar dele fica vazio: as linhas continuam alinhadas. */
+.ordem-vazio {
+  flex: none;
+  width: 2.75rem;
+}
+
+.ordem-fim {
+  margin-top: 0.75rem;
+}
+
 /* Barra da pausa, fixa no rodapé durante o treino */
 .pausa {
   position: fixed;
@@ -1514,13 +1909,17 @@ button.serie-marca {
   margin-inline: auto;
 }
 
+/* Parada: um botão só, com o relógio, o que ele faz e quanto tempo vai
+   durar, tudo junto no meio. Antes o texto ia para uma ponta e o tempo para
+   a outra, e o botão ficava com cara de barra vazia. */
 .pausa-iniciar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 0.6rem;
   width: 100%;
   min-height: 3.25rem;
-  padding: 0 1.4rem;
+  padding: 0 1.1rem;
   border: 0;
   border-radius: 999px;
   background: var(--fundo);
@@ -1531,11 +1930,72 @@ button.serie-marca {
   cursor: pointer;
 }
 
+.pausa-iniciar:active {
+  background: var(--aco-claro);
+}
+
+.pausa-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.pausa-icone svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O tempo da pausa fica numa etiqueta, não solto na outra ponta do botão. */
 .pausa-duracao {
-  font-size: 1.25rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--realce);
+  font-size: 1rem;
   font-weight: 800;
   font-stretch: 87.5%;
   font-variant-numeric: tabular-nums;
+}
+
+/* Rodando: a barra do topo esvazia junto com o relógio. Trilho e preenchido
+   saem os dois de currentColor (a cor do texto do rodapé), então funcionam
+   no claro e no escuro, onde a barra inteira se inverte. */
+.pausa-barra {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  overflow: hidden;
+}
+
+.pausa-barra::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.2;
+}
+
+.pausa-barra span {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+  background: currentColor;
+  transition: width 0.25s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pausa-barra span {
+    transition: none;
+  }
 }
 
 .pausa-tempo {
@@ -2468,17 +2928,38 @@ button.dia--feito:active {
   border: 0;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+/* Escolha do aparelho: uma lista em pé, um por linha. Os nomes são longos
+   ("Caminhada inclinada na esteira") e em pílulas eles quebravam de linha
+   num bloco irregular; em lista, cada opção vira um alvo de toque largo. */
+.opcoes {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 1.5px var(--linha);
 }
 
-.chip {
+.opcao {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
 }
 
-.chip input {
+.opcao + .opcao {
+  border-top: 1px solid var(--linha);
+}
+
+.opcao:active {
+  background: var(--realce);
+}
+
+/* O rádio de verdade cobre a linha inteira, invisível: o toque pega em
+   qualquer lugar dela. */
+.opcao input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2488,25 +2969,47 @@ button.dia--feito:active {
   cursor: pointer;
 }
 
-.chip span {
+.opcao-marca {
+  flex: none;
   display: grid;
   place-items: center;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  background: var(--superficie);
-  box-shadow: inset 0 0 0 1.5px var(--linha-forte);
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--linha-forte);
+}
+
+.opcao-marca::after {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--tinta);
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+.opcao-nome {
   font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.chip input:checked + span {
-  background: var(--tinta);
-  color: var(--fundo);
-  box-shadow: none;
+.opcao input:checked ~ .opcao-marca {
+  box-shadow: inset 0 0 0 2px var(--tinta);
 }
 
-.chip input:focus-visible + span {
+.opcao input:checked ~ .opcao-marca::after {
+  transform: scale(1);
+}
+
+/* Pouca diferença de peso de propósito: quem marca a escolha é a bolinha, e
+   um salto grande de peso faria o nome mudar de linha ao ser escolhido. */
+.opcao input:checked ~ .opcao-nome {
+  font-weight: 700;
+}
+
+.opcao input:focus-visible ~ .opcao-marca {
   outline: 3px solid var(--tinta);
   outline-offset: 2px;
 }
@@ -2664,14 +3167,12 @@ button.dia--feito:active {
 
 /* --- Plano oficial: lembretes, dica, troca, joelho e intervalado ---------- */
 
+/* Texto dos lembretes dentro do cartão de meta: a borda e o fundo são do
+   cartão, aqui fica só o espaçamento. */
 .orientacoes {
   display: grid;
-  gap: 0.4rem;
-  margin: 1rem 0 0.25rem;
-  padding: 0.8rem 1rem;
-  border-radius: var(--raio);
-  background: var(--superficie);
-  box-shadow: inset 0 0 0 1px var(--linha);
+  gap: 0.5rem;
+  padding: 0.9rem 1rem 1rem;
   font-size: 0.9375rem;
   line-height: 1.45;
 }
@@ -2746,11 +3247,16 @@ button.dia--feito:active {
   margin: 0;
 }
 
+.cardio-meta,
 .cardio-nota,
 .cardio-sinais {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.45;
+}
+
+.cardio-meta strong {
+  font-weight: 800;
 }
 
 .cardio-sinais {
@@ -2759,22 +3265,47 @@ button.dia--feito:active {
 }
 
 .cardio-como {
+  overflow: hidden;
   border-radius: var(--raio);
   background: var(--superficie);
   box-shadow: inset 0 0 0 1px var(--linha);
 }
 
-.cardio-como summary {
-  padding: 0.7rem 1rem;
+.cardio-como-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
+}
+
+.cardio-como-cabeca span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardio-como--aberto .exercicio-seta {
+  transform: rotate(180deg);
 }
 
 .cardio-como dl {
   display: grid;
   gap: 0.55rem;
   margin: 0;
-  padding: 0 1rem 0.9rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.cardio-como dl[hidden] {
+  display: none;
 }
 
 .cardio-como dt {
