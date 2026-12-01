@@ -1,74 +1,81 @@
 // O plano de hipertrofia dentro do app: fases, treinos por dias da semana e cardio.
-// Fonte: seções "Regras do plano", "Opções por dias na semana" e "Primeiras
-// 12 semanas" do plano, que fica fora deste repositório (tem dados pessoais).
-// O resumo das regras que o site aplica está no CLAUDE.md.
+// Fonte: seções "Regras do plano", "Opções por dias na semana" e "Fases" do
+// plano, que fica fora deste repositório (tem dados pessoais). O resumo das
+// regras que o site aplica está no CLAUDE.md.
 //
-// As tabelas abaixo trazem as séries da fase 2 (Construção, semanas 5 a 8).
-// O gerador ajusta para a fase: Readaptação = 2 séries em tudo; Hipertrofia =
-// +1 série nos 3 primeiros compostos (até 4); semana de alívio = metade.
+// As tabelas abaixo trazem as séries da 2ª fase (Construção). O gerador
+// ajusta para a fase: Readaptação = 2 séries em tudo; Hipertrofia = +1 série
+// nos 3 primeiros compostos (até 4); semana de alívio = metade.
+//
+// A fase não tem duração fixa: ela acaba por prontidão (js/treino/prontidao.js),
+// com os tempos mínimos e os critérios em regras.js.
 
 export const FASES = [
-  { id: 'adaptacao', nome: 'Readaptação', semanas: 4, sobrando: 3, foco: 'Técnica e hábito', resumo: '2 séries por exercício, 3 repetições sobrando' },
-  { id: 'construcao', nome: 'Construção', semanas: 4, sobrando: 2, foco: 'Volume e cargas', resumo: 'Séries do plano, 2 repetições sobrando' },
-  { id: 'consolidacao', nome: 'Hipertrofia', semanas: 4, sobrando: 1, foco: 'Volume alto e esforço', resumo: 'Uma série a mais nos 3 primeiros compostos, 1 a 2 sobrando' },
-  { id: 'leve', nome: 'Semana de alívio', semanas: 1, sobrando: 2, foco: 'Respiro antes da próxima rodada', resumo: 'Mesmas cargas, metade das séries, sem tiros' },
+  { id: 'adaptacao', nome: 'Readaptação', sobrando: 3, foco: 'Técnica e hábito', resumo: '2 séries por exercício, 3 repetições sobrando' },
+  { id: 'construcao', nome: 'Construção', sobrando: 2, foco: 'Volume e cargas', resumo: 'Séries do plano, 2 repetições sobrando' },
+  { id: 'consolidacao', nome: 'Hipertrofia', sobrando: 1, foco: 'Volume alto e esforço', resumo: 'Uma série a mais nos 3 primeiros compostos, 1 a 2 sobrando' },
+  { id: 'leve', nome: 'Semana de alívio', sobrando: 2, foco: 'Respiro antes da próxima rodada', resumo: 'Mesmas cargas, metade das séries, sem tiros' },
 ];
 
 export function buscarFase(id) {
   return FASES.find((fase) => fase.id === id) ?? FASES[1];
 }
 
-// Semana 13 de alívio e, depois dela, uma nova rodada começa pela Construção.
+// Depois da semana de alívio, uma nova rodada começa pela Construção.
 export const PROXIMA_FASE = { adaptacao: 'construcao', construcao: 'consolidacao', consolidacao: 'leve', leve: 'construcao' };
 
-// Atalho: x('supino-halteres', 3, 8, 12). Exercícios em segundos usam min e
+// Atalho: x('supino-maquina', 3, 8, 12). Exercícios em segundos usam min e
 // max em segundos. O extra "semana5" é o exercício que entra no lugar deste a
-// partir da semana 5 (fases Construção, Hipertrofia e alívio): agachamento
-// livre com barra, supino reto com barra, afundo búlgaro e barra fixa só
-// liberam depois da readaptação.
+// partir da Construção (também na Hipertrofia e no alívio): búlgaro no smith,
+// supino no smith e barra fixa só liberam depois da readaptação. O nome do
+// campo ficou da época em que a fase vinha da semana do ciclo.
 const x = (id, series, min, max, extras = {}) => ({ id, series, min, max, ...extras });
 
 // Treinos do plano, cada um com o nome, o foco, o cardio do dia e os
 // exercícios na ordem. A letra da anilha não vem daqui: ela sai da posição do
 // treino na semana (ver LETRAS em gerador.js).
+//
+// Só máquinas, smith e polia. Os compostos ficam nas mesmas posições de
+// antes, para as séries a mais da Hipertrofia (3 primeiros compostos) e o
+// aquecimento (1º composto de cada região) caírem nos mesmos lugares.
 const TREINOS = {
   // Corpo inteiro (1 a 3 dias).
   'inteiro-a': {
     nome: 'Treino A', foco: 'Corpo inteiro: agachamento, supino e puxada', cardio: [10, 20], ritmo: 'moderado',
     linhas: [
-      x('agachamento-goblet', 3, 8, 12, { semana5: 'agachamento-livre' }),
-      x('supino-halteres', 3, 8, 12),
+      x('agachamento-smith', 3, 8, 12),
+      x('supino-maquina', 3, 8, 12),
       x('puxada-frente', 3, 8, 12),
       x('mesa-flexora', 3, 10, 15),
-      x('elevacao-lateral', 3, 12, 15),
+      x('elevacao-lateral-polia', 3, 12, 15),
       x('triceps-polia', 2, 10, 15),
-      x('rosca-direta', 2, 10, 15),
+      x('rosca-polia', 2, 10, 15),
       x('prancha', 3, 30, 45),
     ],
   },
   'inteiro-b': {
     nome: 'Treino B', foco: 'Corpo inteiro: stiff, desenvolvimento e remada', cardio: [10, 20], ritmo: 'moderado',
     linhas: [
-      x('stiff', 3, 8, 12),
-      x('desenvolvimento-halteres', 3, 8, 12),
+      x('stiff-smith', 3, 8, 12),
+      x('desenvolvimento-maquina', 3, 8, 12),
       x('remada-baixa', 3, 8, 12),
       x('leg-press', 3, 8, 12),
       x('crucifixo-maquina', 2, 10, 15),
-      x('rosca-martelo', 2, 10, 15),
+      x('rosca-corda', 2, 10, 15),
       x('panturrilha-pe', 3, 10, 15),
-      x('pallof', 2, 10, 12),
+      x('prancha', 2, 30, 45),
     ],
   },
   'inteiro-c': {
     nome: 'Treino C', foco: 'Corpo inteiro: pernas, inclinado e remada unilateral', cardio: [10, 20], ritmo: 'moderado',
     linhas: [
-      x('agachamento-smith', 3, 8, 12, { semana5: 'agachamento-bulgaro' }),
-      x('supino-inclinado-halteres', 3, 8, 12),
-      x('remada-unilateral', 3, 8, 12),
+      x('agachamento-smith', 3, 8, 12, { semana5: 'bulgaro-smith' }),
+      x('supino-inclinado-smith', 3, 8, 12),
+      x('remada-unilateral-polia', 3, 8, 12),
       x('elevacao-pelvica', 3, 8, 12),
       x('cadeira-extensora', 2, 10, 15),
       x('face-pull', 2, 12, 15),
-      x('triceps-frances', 2, 10, 15),
+      x('triceps-corda', 2, 10, 15),
       x('abdominal-polia', 2, 10, 15),
     ],
   },
@@ -76,15 +83,15 @@ const TREINOS = {
   'inteiro-unico': {
     nome: 'Treino único', foco: 'Corpo inteiro em um dia', cardio: [10, 20], ritmo: 'moderado',
     linhas: [
-      x('agachamento-goblet', 3, 8, 12, { semana5: 'agachamento-livre' }),
-      x('supino-halteres', 3, 8, 12),
+      x('agachamento-smith', 3, 8, 12),
+      x('supino-maquina', 3, 8, 12),
       x('remada-baixa', 3, 8, 12),
-      x('stiff', 3, 8, 12),
-      x('desenvolvimento-halteres', 3, 8, 12),
+      x('stiff-smith', 3, 8, 12),
+      x('desenvolvimento-maquina', 3, 8, 12),
       x('puxada-frente', 3, 8, 12),
       x('leg-press', 3, 8, 12),
-      x('elevacao-lateral', 3, 12, 15),
-      x('rosca-direta', 2, 10, 15),
+      x('elevacao-lateral-polia', 3, 12, 15),
+      x('rosca-polia', 2, 10, 15),
       x('triceps-polia', 2, 10, 15),
     ],
   },
@@ -93,8 +100,8 @@ const TREINOS = {
   'inferior-a': {
     nome: 'Inferior A', foco: 'Pernas: agachamento, stiff e quadríceps', cardio: [10, 15], ritmo: 'leve',
     linhas: [
-      x('agachamento-goblet', 3, 8, 12, { semana5: 'agachamento-livre' }),
-      x('stiff', 3, 8, 12),
+      x('agachamento-smith', 3, 8, 12),
+      x('stiff-smith', 3, 8, 12),
       x('hack-machine', 3, 8, 12),
       x('mesa-flexora', 3, 10, 15),
       x('cadeira-extensora', 2, 10, 15),
@@ -105,38 +112,38 @@ const TREINOS = {
   'superior-a': {
     nome: 'Superior A', foco: 'Peito, costas, ombro e braço', cardio: [15, 20], ritmo: 'moderado',
     linhas: [
-      x('supino-halteres', 3, 8, 12, { semana5: 'supino-barra' }),
+      x('supino-maquina', 3, 8, 12, { semana5: 'supino-smith' }),
       x('puxada-frente', 3, 8, 12),
-      x('desenvolvimento-halteres', 3, 8, 12),
+      x('desenvolvimento-maquina', 3, 8, 12),
       x('remada-baixa', 3, 8, 12),
-      x('elevacao-lateral', 3, 12, 15),
+      x('elevacao-lateral-polia', 3, 12, 15),
       x('triceps-polia', 3, 10, 15),
-      x('rosca-direta', 3, 10, 15),
+      x('rosca-polia', 3, 10, 15),
     ],
   },
   'inferior-b': {
     nome: 'Inferior B', foco: 'Pernas: leg press, glúteo e posterior', cardio: [10, 15], ritmo: 'leve',
     linhas: [
       x('leg-press', 3, 8, 12),
-      x('agachamento-smith', 3, 8, 12, { semana5: 'agachamento-bulgaro' }),
+      x('agachamento-smith', 3, 8, 12, { semana5: 'bulgaro-smith' }),
       x('elevacao-pelvica', 3, 8, 12),
       x('cadeira-flexora', 3, 10, 15),
       x('cadeira-extensora', 3, 10, 15),
       x('panturrilha-sentada', 3, 12, 15),
-      x('pallof', 2, 10, 12),
+      x('prancha', 2, 30, 45),
     ],
   },
   'superior-b': {
     nome: 'Superior B', foco: 'Peito inclinado, costas e braço', cardio: [15, 20], ritmo: 'moderado',
     linhas: [
-      x('supino-inclinado-halteres', 3, 8, 12),
+      x('supino-inclinado-smith', 3, 8, 12),
       x('puxada-frente', 3, 8, 12, { semana5: 'barra-fixa' }),
-      x('remada-unilateral', 3, 8, 12),
+      x('remada-unilateral-polia', 3, 8, 12),
       x('crucifixo-maquina', 3, 10, 15),
-      x('elevacao-lateral', 3, 12, 15),
+      x('elevacao-lateral-polia', 3, 12, 15),
       x('face-pull', 2, 12, 15),
-      x('rosca-martelo', 2, 10, 15),
-      x('triceps-frances', 2, 10, 15),
+      x('rosca-corda', 2, 10, 15),
+      x('triceps-corda', 2, 10, 15),
     ],
   },
 
@@ -144,10 +151,10 @@ const TREINOS = {
   'empurrar-a': {
     nome: 'Empurrar A', foco: 'Peito, ombro e tríceps', cardio: [15, 20], ritmo: 'moderado',
     linhas: [
-      x('supino-halteres', 3, 8, 12, { semana5: 'supino-barra' }),
-      x('desenvolvimento-halteres', 3, 8, 12),
-      x('supino-inclinado-halteres', 3, 8, 12),
-      x('elevacao-lateral', 3, 12, 15),
+      x('supino-maquina', 3, 8, 12, { semana5: 'supino-smith' }),
+      x('desenvolvimento-maquina', 3, 8, 12),
+      x('supino-inclinado-smith', 3, 8, 12),
+      x('elevacao-lateral-polia', 3, 12, 15),
       x('triceps-polia', 3, 10, 15),
       x('prancha', 2, 30, 45),
     ],
@@ -157,17 +164,17 @@ const TREINOS = {
     linhas: [
       x('puxada-frente', 3, 8, 12),
       x('remada-baixa', 3, 8, 12),
-      x('remada-unilateral', 3, 8, 12),
+      x('remada-unilateral-polia', 3, 8, 12),
       x('face-pull', 3, 12, 15),
-      x('rosca-direta', 3, 10, 15),
-      x('rosca-martelo', 2, 10, 15),
+      x('rosca-polia', 3, 10, 15),
+      x('rosca-corda', 2, 10, 15),
     ],
   },
   'pernas-a': {
     nome: 'Pernas A', foco: 'Pernas e glúteo', cardio: [10, 15], ritmo: 'leve',
     linhas: [
-      x('agachamento-goblet', 3, 8, 12, { semana5: 'agachamento-livre' }),
-      x('stiff', 3, 8, 12),
+      x('agachamento-smith', 3, 8, 12),
+      x('stiff-smith', 3, 8, 12),
       x('leg-press', 3, 8, 12),
       x('mesa-flexora', 3, 10, 15),
       x('panturrilha-pe', 3, 10, 15),
@@ -177,12 +184,12 @@ const TREINOS = {
   'empurrar-b': {
     nome: 'Empurrar B', foco: 'Peito, ombro e tríceps', cardio: [15, 20], ritmo: 'moderado',
     linhas: [
-      x('supino-halteres', 3, 8, 12),
-      x('supino-inclinado-maquina', 3, 8, 12),
+      x('supino-maquina', 3, 8, 12),
+      x('supino-inclinado-smith', 3, 8, 12),
       x('crucifixo-maquina', 3, 10, 15),
       x('elevacao-lateral-polia', 3, 12, 15),
-      x('triceps-frances', 3, 10, 15),
-      x('pallof', 2, 10, 12),
+      x('triceps-corda', 3, 10, 15),
+      x('prancha', 2, 30, 45),
     ],
   },
   'puxar-b': {
@@ -192,13 +199,13 @@ const TREINOS = {
       x('remada-maquina', 3, 8, 12),
       x('crucifixo-inverso', 3, 12, 15),
       x('rosca-polia', 3, 10, 15),
-      x('rosca-martelo', 2, 10, 15),
+      x('rosca-corda', 2, 10, 15),
     ],
   },
   'pernas-b': {
     nome: 'Pernas B', foco: 'Pernas e glúteo', cardio: [10, 15], ritmo: 'leve',
     linhas: [
-      x('agachamento-smith', 3, 8, 12, { semana5: 'agachamento-bulgaro' }),
+      x('agachamento-smith', 3, 8, 12, { semana5: 'bulgaro-smith' }),
       x('elevacao-pelvica', 3, 8, 12),
       x('hack-machine', 3, 8, 12),
       x('cadeira-extensora', 3, 10, 15),
@@ -216,7 +223,7 @@ const TREINOS = {
 // Opções por dias na semana (tabela "Opções por dias na semana" do plano).
 //
 // - intervalado: treino que leva os tiros de 1 minuto, 1 vez por semana, da
-//   semana 5 em diante. Nunca num dia de pernas. Com 1 a 3 dias todo treino
+//   Construção em diante. Nunca num dia de pernas. Com 1 a 3 dias todo treino
 //   tem perna, então os tiros ficam para um dia sem academia.
 // - intervaladoExtra: o 2º intervalado da semana, só na fase de Hipertrofia.
 // - maisSeries: quantos exercícios do começo levam 1 série a mais (a opção de
@@ -236,11 +243,11 @@ export const OPCOES = {
   },
   4: {
     sequencia: ['inferior-a', 'superior-a', 'inferior-b', 'superior-b'], tempo: '1h15', cardio: [10, 20], intervalado: 'superior-b', intervaladoExtra: 'superior-a', maisSeries: 0,
-    nome: 'Inferior e superior', descricao: 'A partir da semana 5: dois treinos de perna e dois de tronco, alternados. Cada músculo 2x na semana.',
+    nome: 'Inferior e superior', descricao: 'A partir da Construção: dois treinos de perna e dois de tronco, alternados. Cada músculo 2x na semana.',
   },
   5: {
     sequencia: ['superior-a', 'inferior-a', 'empurrar-b', 'puxar-b', 'pernas-b'], tempo: '1h05', cardio: [10, 20], intervalado: 'puxar-b', intervaladoExtra: 'empurrar-b', maisSeries: 0,
-    nome: 'Superior, inferior e empurrar, puxar e pernas', descricao: 'Da semana 9 em diante, se a recuperação estiver boa. Cada músculo 2x na semana.',
+    nome: 'Superior, inferior e empurrar, puxar e pernas', descricao: 'Da Hipertrofia em diante, se a recuperação estiver boa. Cada músculo 2x na semana.',
   },
   6: {
     sequencia: ['empurrar-a', 'puxar-a', 'pernas-a', 'empurrar-b', 'puxar-b', 'pernas-b'], tempo: '1h', cardio: [10, 20], intervalado: 'puxar-b', intervaladoExtra: 'empurrar-a', maisSeries: 0,

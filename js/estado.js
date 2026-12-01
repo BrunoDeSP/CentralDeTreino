@@ -1,14 +1,18 @@
 import { armazenamento } from './armazenamento/index.js';
 import { CONFIGURACOES_PADRAO } from './config.js';
+import { montarTreinos, montarExtra } from './treino/gerador.js';
+import { GRUPOS_A_MAIS } from './dados/modelos.js';
 import { hojeISO } from './util/datas.js';
 
-// Estado completo do app. Formato salvo (versão 5):
+// Estado completo do app. Formato salvo (versão 6):
 // {
-//   versao: 5,
+//   versao: 6,
 //   revisao: 0,   // sobe a cada alteração; a cópia na planilha compara por ele
 //   cicloAtivoId: 'ciclo_...' | null,
-//   ciclos: [ { id, status, inicio, fim, diasPorSemana, semanas, fase, local, treinos, proximo, sessoes, extras } ],
+//   ciclos: [ { id, status, inicio, fim, diasPorSemana, fase, inicioDaFase, retorno?, local, treinos, proximo, sessoes, extras } ],
 //            (extras = dias a mais adicionados na semana; sessões deles têm extra: true)
+//            (inicioDaFase: a fase pode atravessar ciclos, por isso tem o
+//             próprio início; retorno marca a volta depois de uma pausa longa)
 //   progressao: { [exercicioId]: { carga, decisao, abaixoSeguidas, ultima, recorde } },
 //   progressaoCardio: { fim|core|longo: { sugerido, subiuEm }, intervalado: { tiros } },
 //   habitos: [ { id, nome, cor, meta: { vezes, periodo }, dias, criadoEm } ],
@@ -17,7 +21,7 @@ import { hojeISO } from './util/datas.js';
 //   sessaoEmAndamento: null | { cicloId, treinoId, data, iniciadaEm, circuito, itens, pausa }
 // }
 
-const VERSAO = 5;
+const VERSAO = 6;
 const META_PADRAO_DOS_TREINOS = { vezes: 3, periodo: 'semana' };
 let estado = null;
 const ouvintes = []; // avisados depois de cada alteração salva (ex.: cópia na planilha)
@@ -89,6 +93,9 @@ export async function apagarTudo() {
 }
 
 // Converte dados salvos por versões antigas do app, sem perder nada.
+// Exportado com nome próprio para os testes da migração (ver testes/).
+export { migrar as migrarEstado };
+
 function migrar(salvo) {
   if (!salvo || typeof salvo !== 'object' || !Array.isArray(salvo.ciclos)) return null;
   const migrado = { ...salvo };
@@ -108,6 +115,16 @@ function migrar(salvo) {
     if (!migrado.ciclos.some((ciclo) => ciclo.id === migrado.cicloAtivoId && ciclo.status === 'ativo')) migrado.cicloAtivoId = null;
     migrado.versao = 5;
   }
+  // 5 → 6: a fase acaba por prontidão, e não por um número de semanas
+  // escolhido; e os treinos passam a ser só de máquina, smith e polia.
+  // O campo "semanas" fica onde está, mas não decide mais nada.
+  if (migrado.versao === 5) {
+    migrado.ciclos = comInicioDaFase(migrado.ciclos);
+    migrado.ciclos = migrado.ciclos.map((ciclo) =>
+      ciclo.id === migrado.cicloAtivoId ? comExerciciosDeHoje(ciclo) : ciclo,
+    );
+    migrado.versao = 6;
+  }
   if (migrado.versao !== VERSAO) return null;
 
   // Dias a mais na semana: ciclos salvos antes disso começam sem nenhum.
@@ -120,4 +137,53 @@ function migrar(salvo) {
   migrado.configuracoes = { ...CONFIGURACOES_PADRAO, ...migrado.configuracoes };
   migrado.sessaoEmAndamento ??= null;
   return migrado;
+}
+
+// Início da fase dos ciclos salvos antes do campo: o começo do primeiro ciclo
+// da sequência de ciclos seguidos com a mesma fase, em ordem de início. Uma
+// fase que atravessou uma troca de dias por semana continua contando do começo.
+function comInicioDaFase(ciclos) {
+  const emOrdem = [...ciclos].sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const inicios = new Map();
+  let faseAnterior = null;
+  let inicioDaSequencia = null;
+  for (const ciclo of emOrdem) {
+    if (ciclo.fase !== faseAnterior) {
+      faseAnterior = ciclo.fase;
+      inicioDaSequencia = ciclo.inicio;
+    }
+    inicios.set(ciclo.id, inicioDaSequencia);
+  }
+  return ciclos.map((ciclo) =>
+    ciclo.inicioDaFase ? ciclo : { ...ciclo, inicioDaFase: inicios.get(ciclo.id) ?? ciclo.inicio });
+}
+
+// Os treinos do ciclo são montados quando o ciclo é criado. Sem isto, a troca
+// para máquinas, smith e polia só apareceria no próximo ciclo. Os ids e as
+// letras não mudam, porque a sequência é a mesma; "proximo", "sessoes" e
+// "extras" ficam como estão. Um dia a mais já feito não é remontado: o que
+// ele registrou está na sessão. Um treino em andamento termina como começou.
+function comExerciciosDeHoje(ciclo) {
+  if (!ciclo.fase || !ciclo.diasPorSemana) return ciclo;
+  const feitos = new Set((ciclo.sessoes ?? []).map((sessao) => sessao.treinoId));
+  return {
+    ...ciclo,
+    treinos: montarTreinos({ diasPorSemana: ciclo.diasPorSemana, fase: ciclo.fase }),
+    extras: (ciclo.extras ?? []).map((treino) => (feitos.has(treino.id) ? treino : remontarExtra(ciclo, treino) ?? treino)),
+  };
+}
+
+function remontarExtra(ciclo, treino) {
+  const { semana, posicao, grupo, origem } = treino.extra ?? {};
+  if (!Number.isFinite(posicao)) return null;
+  const chaves = grupo ? GRUPOS_A_MAIS[grupo]?.chaves ?? [] : [];
+  return montarExtra({
+    id: treino.id,
+    diasPorSemana: ciclo.diasPorSemana,
+    fase: ciclo.fase,
+    posicao,
+    semana,
+    vezesDoGrupo: Math.max(0, chaves.indexOf(origem)),
+    intervaladoLivre: Boolean(treino.cardio?.intervalado),
+  });
 }

@@ -29,7 +29,7 @@ export const TIPOS_DE_CARDIO = [
       ['Ajuste', 'Inclinação de 4 a 6% no começo, subindo 1% por semana se estiver fácil, até 10 ou 12%. Velocidade de 5 a 5,5 km/h.'],
       ['Como fazer', 'Sem segurar no painel: o apoio tira boa parte do esforço. Tronco reto e passada normal.'],
       ['Ritmo', RITMO],
-      ['Tiros', 'Da semana 5: 5 min a 5 km/h para aquecer, tiros de 1 min a 8 ou 9 km/h com 1% de inclinação, 2 min caminhando a 5 km/h entre eles e 3 a 5 min para desaquecer.'],
+      ['Tiros', 'Da Construção em diante: 5 min a 5 km/h para aquecer, tiros de 1 min a 8 ou 9 km/h com 1% de inclinação, 2 min caminhando a 5 km/h entre eles e 3 a 5 min para desaquecer.'],
       ['Se pesar no joelho ou no fôlego', 'O tiro vira caminhada rápida em subida: 6 km/h a 10 ou 12% por 1 min.'],
     ],
   },
@@ -54,7 +54,7 @@ export const TIPOS_DE_CARDIO = [
   {
     id: 'corrida', nome: 'Corrida alternada com caminhada', status: 'liberado', intervalado: true, onde: ['fim', 'longo'],
     dicas: [
-      ['Quando', 'Só da semana 5 em diante: 1 min correndo e 2 andando, aumentando o trecho corrido no máximo uma vez por semana.'],
+      ['Quando', 'Só da Construção em diante: 1 min correndo e 2 andando, aumentando o trecho corrido no máximo uma vez por semana.'],
       ['Como fazer', 'Passada curta e cadência alta. Se o joelho ou a canela reclamar, volte para a caminhada inclinada.'],
       ['Ritmo', 'Esforço 8 de 10 no trecho corrido; no resto, dá para conversar.'],
     ],
@@ -62,7 +62,7 @@ export const TIPOS_DE_CARDIO = [
   {
     id: 'remo', nome: 'Remo ergométrico', status: 'liberado', intervalado: false, onde: ['fim', 'longo'],
     dicas: [
-      ['Quando', 'Da semana 5 em diante, como troca da esteira.'],
+      ['Quando', 'Da Construção em diante, como troca da esteira.'],
       ['Como fazer', 'Na puxada: pernas, depois tronco, depois braços; na volta, a ordem inversa.'],
       ['Ritmo', RITMO],
     ],

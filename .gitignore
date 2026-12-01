@@ -1,8 +1,10 @@
-# O documento completo do plano de hipertrofia tem dados pessoais: peso,
-# medidas e metas. Este repositório é público, por isso o arquivo fica só no
-# computador. O que o site aplica do plano está no CLAUDE.md e no código, em
-# js/planos/hipertrofia/.
+# Os documentos completos dos dois planos têm dados pessoais: peso, medidas,
+# bioimpedância e metas. Este repositório é público, por isso eles ficam só no
+# computador, em qualquer formato. O que o site aplica dos planos está no
+# CLAUDE.md e no código, em js/planos/.
 docs/treino-hipertrofia-*.md
+docs/Treino-hipertrofia.*
+docs/Treino-emagrecimento.*
 
 # Backups baixados da planilha (ferramentas/baixar-planilha.mjs) e do próprio
 # app. Têm o histórico de treino inteiro: cargas, séries, datas e hábitos.

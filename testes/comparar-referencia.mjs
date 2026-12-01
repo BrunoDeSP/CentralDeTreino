@@ -2,16 +2,17 @@
 //
 //   node testes/comparar-referencia.mjs <antes.json> <depois.json> <plano>
 //
-// O plano (emagrecimento ou hipertrofia) diz quais diferenças são esperadas.
-// Na conversão do plano de emagrecimento para o formato por chave, estas são
-// aceitas:
+// As referências de testes/ foram geradas depois da troca para máquinas,
+// smith e polia (docs/fases-e-maquinas.md), então nenhuma diferença é
+// esperada: qualquer uma é mudança no motor ou nos treinos de um plano.
+// Sai com código 1 nesse caso.
 //
-//   - campo novo "modelo" nos treinos (a chave do modelo);
-//   - campo novo "nome" nos treinos do resumoDoModelo;
-//   - "extra.origem" passa a ser a chave (ex.: inferior-a no lugar de A);
-//   - "extra.divisao" sai, porque a chave já diz a divisão.
+// Mudou os treinos de propósito? Gere a referência de novo:
 //
-// Qualquer outra diferença é erro de conversão. Sai com código 1 nesse caso.
+//   node testes/gerar-referencia.mjs . testes/referencia-<plano>.json <plano>
+//
+// O plano (emagrecimento ou hipertrofia) continua sendo pedido porque cada um
+// tem a sua referência, e pode voltar a ter diferenças aceitas numa conversão.
 
 import { readFileSync } from 'node:fs';
 
@@ -22,13 +23,7 @@ if (!antes || !depois || !plano) {
 }
 
 const ESPERADAS = {
-  emagrecimento: [
-    /^treinos\.[^.]+\.\d+\.modelo$/,
-    /^extras\.[^.]+\.modelo$/,
-    /^extras\.[^.]+\.extra\.origem$/,
-    /^extras\.[^.]+\.extra\.divisao$/,
-    /^resumos\.\d+\.treinos\.\d+\.nome$/,
-  ],
+  emagrecimento: [],
   hipertrofia: [],
 };
 

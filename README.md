@@ -40,9 +40,14 @@ No código, essa escolha se chama perfil.
   escolhe em cada um). O check no canto marca o dia de hoje, e tocar num dia
   do calendário marca um dia anterior. Os treinos entram sozinhos como um
   hábito, com meta própria, separada da programação do ciclo.
-- **Ciclo e divisão:** você escolhe a fase do plano, de 1 a 6 dias por semana
-  e de 1 a 5 semanas. Os exercícios ficam fixos durante o ciclo e os treinos
-  andam em fila. A tela Ciclo mostra também a ordem dos dias a mais.
+- **Ciclo e divisão:** você escolhe a fase do plano e de 1 a 6 dias por
+  semana. A fase não tem duração escolhida: ela acaba quando os critérios de
+  prontidão fecham (ver "Fases por prontidão"). Os exercícios ficam fixos
+  durante o ciclo e os treinos andam em fila. A tela Ciclo mostra também a
+  ordem dos dias a mais.
+- **Cartão da fase (Início):** o caminho para a próxima fase, com os 5
+  critérios marcados como cumpridos ou não, o que falta em cada um e o botão
+  de montar o ciclo novo quando tudo fecha.
 - **Ordem do rodízio, na mão:** na tela Ciclo, os treinos são cartões que
   arrastam pelo pegador (≡), de cima para baixo. A ordem da lista é a ordem
   em que eles se repetem. Mudar um de lugar nunca troca sozinho qual é o
@@ -132,6 +137,7 @@ um plano para o outro. O motor em si (`js/treino/`) é o mesmo para os dois, e
 | `cardioPadrao`             | bike                            | esteira                     |
 | `textoDoAquecimento`       | o texto do plano                | o texto do plano            |
 | `lembretesDoProximoCiclo`  | os lembretes do plano           | os do plano                 |
+| `prontidao`                | mínimo de 4 semanas na 1ª fase  | mínimo de 3 na 1ª fase      |
 
 O check-up médico e o botão "Joelho incomodou" funcionam igual nos dois.
 
@@ -139,11 +145,13 @@ O check-up médico e o botão "Joelho incomodou" funcionam igual nos dois.
 
 O plano do PDF "Treino para emagrecimento" está em `js/planos/emagrecimento/`:
 
-- **Exercícios** (`exercicios.js`): os 23 do plano, cada um com a dica de
-  execução e uma alternativa para quando o aparelho estiver ocupado. O
-  `status` decide o que entra: `liberado` vai para os treinos, `alternativa`
-  só aparece pela troca, `testar` e `fora` não entram. Os exercícios do banco
-  de exemplo ficaram como `fora`, para o histórico não sumir.
+- **Exercícios** (`exercicios.js`): os do plano, cada um com a dica de
+  execução e uma alternativa para quando o aparelho estiver ocupado. Só
+  máquinas, smith e polia: nada de halter nem barra livre (caneleira, elástico
+  e peso do corpo continuam nas alternativas). O `status` decide o que entra:
+  `liberado` vai para os treinos, `alternativa` só aparece pela troca,
+  `testar` e `fora` não entram. Os que saíram ficaram como `fora`, com
+  `contaComo` apontando para quem ocupou o lugar, para o histórico não sumir.
 - **Treinos por dias** (`modelos.js`): 1 a 3 dias = corpo inteiro (A, B, C);
   4 dias = Inferior A, Superior A, Inferior B e Superior B (anilhas A a D);
   5 dias = os 4 + Cardio + core (E) no meio; 6 dias = os 5 + Cardio longo (F).
@@ -167,10 +175,12 @@ O plano do PDF "Treino para emagrecimento" está em `js/planos/emagrecimento/`:
   a cada vez que você faz um e têm anilhas próprias (I roxa e S azul-petróleo).
 - **Tempo por treino:** cerca de 1h30 com 1 ou 2 dias, 1h20 com 3, 1h10 com 4
   e 1h com 5 ou 6. O aquecimento é de 10 min até 3 dias e de 5 min depois.
-- **Fases** (escolhidas ao montar o ciclo): Adaptação (2 séries, 3 repetições
-  sobrando), Construção (séries do plano), Consolidação (+1 série nos dois
-  primeiros compostos de cada treino, até 4) e Semana leve (metade das séries,
-  mesmas cargas). Depois da semana leve, a sugestão volta para a Construção.
+- **Fases:** Adaptação (2 séries, 3 repetições sobrando), Construção (séries
+  do plano), Consolidação (+1 série nos dois primeiros compostos de cada
+  treino, até 4) e Semana leve (metade das séries, mesmas cargas). Quanto cada
+  uma dura vem da prontidão, não da sua escolha; o mínimo da Adaptação é de 4
+  semanas neste plano, por causa do joelho. Depois da semana leve, a sugestão
+  volta para a Construção.
 - **Cardio** (`regioes.js`): bike, bike horizontal e elíptico no fim do treino;
   hidroginástica ou natação também no Cardio longo; remo em `testar`. Cada
   aparelho tem o passo a passo (ajuste, como fazer, ritmo, intervalado e
@@ -190,30 +200,32 @@ Está em `js/planos/hipertrofia/`. O documento completo do plano fica fora
 deste repositório, porque tem dados pessoais; o resumo das regras que o site
 aplica está no `CLAUDE.md`.
 
-- **Exercícios** (`exercicios.js`): os 36 do plano, cada um com a dica de
-  execução e uma alternativa para quando o aparelho estiver ocupado. O
-  `status` decide o que entra: `liberado` vai para os treinos, `alternativa`
-  só aparece pela troca, `testar` e `fora` não entram. Os exercícios do plano
-  anterior ficaram como `fora`, para o histórico não sumir. Os degraus de
-  carga seguem a regra do plano: 1 a 2 kg em braço e ombro, 2,5 a 5 kg nos
-  compostos de perna.
+- **Exercícios** (`exercicios.js`): os do plano, cada um com a dica de
+  execução e uma alternativa para quando o aparelho estiver ocupado. Só
+  máquinas, smith e polia: nada de halter nem barra livre, e o smith conta
+  como máquina, porque a barra corre guiada. O `status` decide o que entra:
+  `liberado` vai para os treinos, `alternativa` só aparece pela troca,
+  `testar` e `fora` não entram. Os que saíram ficaram como `fora`, com
+  `contaComo` apontando para quem ocupou o lugar, para o histórico não sumir.
+  Os degraus de carga seguem a regra do plano: 1 a 2 kg em braço e ombro,
+  2,5 a 5 kg nos compostos de perna.
 - **Treinos por dias** (`modelos.js`): 1 dia = Treino único; 2 e 3 dias =
   corpo inteiro (A, B e C); 4 dias = Inferior A, Superior A, Inferior B e
   Superior B; 5 dias = Superior A, Inferior A, Empurrar B, Puxar B e Pernas B;
   6 dias = Empurrar, Puxar e Pernas, A e B. Cada treino da semana leva a cor
   de uma anilha pela ordem em que aparece (A vermelha a F preta), e os dias a
   mais continuam a sequência, então a semana nunca repete uma cor.
-- **Exercícios que entram na semana 5**: agachamento livre com barra, supino
-  reto com barra, afundo búlgaro e barra fixa. Na Readaptação, a linha do
-  treino usa a versão de entrada (goblet, supino com halteres, agachamento no
-  smith e puxada frente) e a troca acontece sozinha da Construção em diante
-  (campo `semana5` nas tabelas).
+- **Exercícios que só entram na Construção**: búlgaro no smith, supino no
+  smith e barra fixa assistida. Na Readaptação, a linha do treino usa a versão
+  de entrada (agachamento no smith, supino na máquina e puxada frente) e a
+  troca acontece sozinha da Construção em diante (campo `semana5` nas tabelas,
+  nome que ficou da época em que a fase vinha da semana do ciclo).
 - **Séries de aquecimento** (`js/treino/aquecimento.js`, só neste plano):
   séries **extras**,
   antes das válidas do mesmo exercício. As válidas continuam com 100% da carga.
   - **Quem aquece:** o 1º composto de cada região (inferior e superior) do
     treino do dia. Não é exercício fixo: como os treinos giram e a fase troca
-    alguns na semana 5, o exercício aquecido muda junto. Isolados e core não
+    alguns na Construção, o exercício aquecido muda junto. Isolados e core não
     aquecem — o composto anterior já aqueceu a região.
   - **Quantas:** 1 série a ~50% × 8 na Readaptação e na semana de alívio;
     2 séries, a ~50% × 8 e ~80% × 5, na Construção e na Hipertrofia.
@@ -257,28 +269,64 @@ aplica está no `CLAUDE.md`.
 - **Tempo por treino:** cerca de 1h45 com 1 dia, 1h30 com 2, 1h20 com 3,
   1h15 com 4, 1h05 com 5 e 1h com 6. O aquecimento é de 10 min até 3 dias e
   de 5 min depois.
-- **Fases** (escolhidas ao montar o ciclo): Readaptação (semanas 1 a 4: 2
-  séries em tudo, 3 repetições sobrando), Construção (5 a 8: séries do plano,
-  2 sobrando), Hipertrofia (9 a 12: 1 série a mais nos 3 primeiros compostos,
-  até 4, com 1 a 2 sobrando) e Semana de alívio (13: metade das séries,
-  mesmas cargas). O app sugere a fase pela regra do plano: com 80% ou mais
-  dos treinos feitos no ciclo anterior (cada dia a mais feito conta como
-  planejado e feito), a próxima; abaixo disso, repetir por 2 semanas; mais de
-  2 semanas parado, 2 semanas de Readaptação. Depois da semana de alívio, a
-  sugestão volta para a Construção.
+- **Fases:** Readaptação (2 séries em tudo, 3 repetições sobrando),
+  Construção (séries do plano, 2 sobrando), Hipertrofia (1 série a mais nos 3
+  primeiros compostos, até 4, com 1 a 2 sobrando) e Semana de alívio (metade
+  das séries, mesmas cargas). Quanto cada uma dura vem da prontidão, não da
+  sua escolha; o mínimo da Readaptação é de 3 semanas neste plano. Depois da
+  semana de alívio, a sugestão volta para a Construção.
 - **Cardio** (`regioes.js`): caminhada inclinada na esteira (o principal),
   bike, elíptico, corrida alternada com caminhada e remo no fim do treino;
   a caminhada japonesa entra no dia de caminhada longa. Cada aparelho tem o
   passo a passo (ajuste, como fazer, ritmo e tiros). Os minutos começam no
   mínimo da faixa do treino e sobem 5 min por semana quando você completa. O
   nível do aparelho é opcional.
-- **Tiros de 1 minuto:** da semana 5 em diante, 1 vez por semana no treino de
+- **Tiros de 1 minuto:** da Construção em diante, 1 vez por semana no treino de
   tronco do fim da sequência (Superior B com 4 dias, Puxar B com 5 e 6) e, na
   Hipertrofia, também num segundo dia de tronco. Nunca em dia de perna: com 1
   a 3 dias, em que todo treino tem perna, eles vão para a caminhada longa.
   Ainda dependem do check-up médico marcado em Configurações. Tiros de 1 min
   forte e 2 min caminhando, começando com 6 e subindo até 8, com cronômetro
   que bipa e vibra a cada troca.
+
+## Fases por prontidão
+
+A fase **não tem duração escolhida**: ela continua até você cumprir os
+critérios da passagem, que o app calcula com o que já registra
+(`js/treino/prontidao.js`). Os números de cada plano ficam no objeto
+`prontidao` de `js/planos/<perfil>/regras.js`.
+
+Os 5 critérios da 1ª para a 2ª fase, e da 2ª para a 3ª:
+
+| Critério            | 1ª → 2ª                                              | 2ª → 3ª                                                             |
+| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| Tempo mínimo        | 3 semanas (hipertrofia) ou 4 (emagrecimento)         | 4 semanas                                                            |
+| Prática             | cada exercício da fase feito 3 vezes ou mais         | igual, incluindo os que entram na 2ª fase                            |
+| Cargas              | em 80% dos exercícios, nada abaixo da faixa nas 2 últimas vezes | força estimada maior que no começo em 2 de cada 3, e nenhuma carga baixada |
+| Dor articular       | nenhuma marcada nas últimas 2 semanas                | igual                                                                |
+| Constância          | 80% ou mais nas 2 últimas semanas                    | igual                                                                |
+
+- **3ª fase → semana leve:** não é prontidão, é cansaço. Depois de 3 semanas,
+  entra quando aparecerem 2 exercícios com a carga baixada ou dor articular
+  nas últimas 2 semanas. Sem cansaço, entra ao completar 6 semanas.
+- **Semana leve → 2ª fase:** depois de 7 dias.
+- **Mais de 2 semanas sem treinar:** volta pela 1ª fase, marcada como
+  **retorno**, com mínimo de 2 semanas e 2 vezes cada exercício.
+- **Fase travada** (2 semanas além do mínimo): o Início destaca o que falta,
+  com a dica — cargas paradas pedem rever sono, proteína e comida; constância
+  baixa pede planejar menos dias; dor que volta pede avaliação.
+- A fase pode atravessar ciclos: mudar os dias por semana não a reinicia,
+  porque ela tem o próprio início (`ciclo.inicioDaFase`).
+- Dá para avançar antes da hora. A tela de Novo ciclo só mostra um aviso.
+- A prática conta também os treinos feitos com a alternativa e com o exercício
+  que saiu no lugar daquele (campo `contaComo`). As cargas, não: são de outro
+  aparelho.
+
+Por quê: tendões se adaptam mais devagar que o músculo, então o tempo mínimo
+não encurta com mais dias na semana (Mersmann 2021). Em quem não treinava, a
+carga do agachamento parou de variar entre a 3ª e a 4ª sessão (Silva-Batista
+2011). A semana leve costuma vir a cada 4 a 6 semanas (Bell 2023, Rogerson
+2024).
 
 ## Progressão de carga
 
@@ -318,7 +366,7 @@ central-de-treino/
 ├── icones/                     ícones do app
 └── js/
     ├── app.js                  inicia o app, rotas (#/hoje, #/sessao...) e eventos
-    ├── config.js               dias, semanas, limites e valores iniciais das configurações
+    ├── config.js               dias, limites e valores iniciais das configurações
     ├── estado.js               carrega, altera, salva e migra os dados
     ├── perfil.js               perfil do celular, chaves de cada um e migração
     ├── armazenamento/
@@ -340,7 +388,8 @@ central-de-treino/
     ├── treino/
     │   ├── gerador.js          monta os treinos do ciclo
     │   ├── aquecimento.js      quem aquece, quantas séries e com qual carga
-    │   ├── regras-do-ciclo.js  ciclo, fila, semanas e histórico
+    │   ├── regras-do-ciclo.js  ciclo, fila, constância e sugestão da próxima fase
+    │   ├── prontidao.js        os critérios que fecham a fase
     │   ├── sessao.js           treino em andamento (séries, ordem dos cartões, cardio, pausa, finalizar)
     │   ├── historico.js        histórico de cada exercício, para a aba Exercícios
     │   └── progressao.js       regras da progressão de carga
@@ -350,7 +399,7 @@ central-de-treino/
     │   ├── habitos.js          lista de hábitos
     │   ├── habito.js           criar e editar um hábito
     │   ├── sessao.js           treino em andamento
-    │   ├── novo-ciclo.js       escolher dias e semanas
+    │   ├── novo-ciclo.js       escolher a fase e os dias por semana
     │   ├── ciclo.js            treinos, histórico, cargas atuais
     │   ├── treino.js           ficha de qualquer treino do ciclo
     │   ├── configuracoes.js    pausa, opções do treino e dados
@@ -397,10 +446,36 @@ node testes/gerar-referencia.mjs . /tmp/depois.json emagrecimento
 node testes/comparar-referencia.mjs testes/referencia-emagrecimento.json /tmp/depois.json emagrecimento
 ```
 
-O mesmo com `hipertrofia`. Os arquivos `testes/referencia-*.json` foram
-gerados dos dois sites antes da unificação; o comparador só aceita as
-diferenças previstas na conversão do plano de emagrecimento e falha em
-qualquer outra.
+O mesmo com `hipertrofia`. Os arquivos `testes/referencia-*.json` são a foto
+atual dos treinos: qualquer diferença falha. Mudou os treinos de propósito?
+Gere a referência de novo por cima do arquivo do plano:
+
+```
+node testes/gerar-referencia.mjs . testes/referencia-emagrecimento.json emagrecimento
+```
+
+### Só máquinas, smith e polia
+
+Confere o banco de exercícios e os treinos dos dois planos: nada de halter nem
+barra livre, toda linha aponta para um exercício liberado, toda alternativa
+existe e todo `contaComo` aponta para quem ocupou o lugar.
+
+```
+node testes/conferir-maquinas.mjs .
+```
+
+### Fases por prontidão
+
+Monta estados à mão, com a data de hoje fixa, e confere o que o motor decide
+em cada cenário: tempo mínimo, prática, cargas, dor, constância, semana leve,
+retorno depois de uma pausa e a migração dos dados antigos. O perfil é
+obrigatório, porque os números são de cada plano:
+
+```
+node testes/conferir-prontidao.mjs hipertrofia .
+```
+
+O mesmo com `emagrecimento`.
 
 ## Publicar e atualizar no GitHub Pages
 
@@ -430,6 +505,8 @@ qualquer outra.
 | Ordem dos dias a mais na semana                      | `js/planos/<perfil>/modelos.js` |
 | Aparelhos de cardio, passo a passo e intervalado     | `js/planos/<perfil>/regioes.js` |
 | O que muda de um plano para o outro                  | `js/planos/<perfil>/regras.js` |
+| Tempo mínimo e critérios que fecham a fase           | `js/planos/<perfil>/regras.js` |
+| A conta dos critérios de prontidão                   | `js/treino/prontidao.js`   |
 | Regra das séries de aquecimento                      | `js/treino/aquecimento.js` |
 | Ordem dos cartões do treino em andamento             | `js/treino/sessao.js`      |
 | Arrasto das listas que se reordenam                  | `js/ui/reordenar.js`       |
@@ -558,7 +635,8 @@ arquivo" aceita.
 
 1. Pergunta de local de treino (academia ou casa) na tela de novo ciclo.
 2. Avaliações (bioimpedância, cintura) e dieta.
-3. Faixa de 6 a 10 repetições nos quatro principais a partir da semana 9
+3. Faixa de 6 a 10 repetições nos quatro principais (agachamento no smith,
+   supino no smith, stiff no smith e remada baixa) a partir da Hipertrofia
    (o plano deixa opcional).
 
 ---

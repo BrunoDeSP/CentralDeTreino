@@ -49,6 +49,7 @@ Regras da arquitetura, para não quebrar um plano ao mexer no outro:
   | `textoDoAquecimento`       | o texto de cada plano      | o texto de cada plano    |
   | `cardioPadrao`             | bike                       | esteira                  |
   | `lembretesDoProximoCiclo`  | os lembretes de cada plano | os de cada plano         |
+  | `prontidao`                | mínimo de 4 semanas na 1ª  | mínimo de 3 na 1ª        |
 
 - **Os treinos são identificados por chave** (`inteiro-a`, `inferior-a`,
   `cardio-core`…). A letra da anilha sai de `modelo.letra` quando o plano tem
@@ -74,7 +75,10 @@ Fonte: o PDF "Treino para emagrecimento".
   sai (o core vai para o dia E e a elevação lateral sai).
 - **Fases:** Adaptação (2 séries, 3 sobrando), Construção (séries do plano, 2
   sobrando), Consolidação (+1 série nos 2 primeiros compostos, até 4) e Semana
-  leve (metade das séries, sem intervalado).
+  leve (metade das séries, sem intervalado). Quanto cada uma dura, ver "Fases
+  por prontidão".
+- **Só máquinas, smith e polia:** nada de halter nem barra livre. Caneleira,
+  elástico e peso do corpo continuam nas alternativas.
 - **Intervalado:** 1 vez por semana no treino marcado da opção (B com 2 dias,
   C com 3, D de 4 a 6) e, na Consolidação, também no Cardio + core. Tiros de
   30 s forte e 90 s leve, de 6 a 10, subindo 1 a cada intervalado concluído.
@@ -86,23 +90,28 @@ Fonte: o PDF "Treino para emagrecimento".
 ### Plano de hipertrofia
 
 O documento completo do plano **não fica neste repositório**: ele tem dados
-pessoais (peso, medidas e metas) e o repositório é público. Fica só no
-computador, e o `.gitignore` cobre `docs/treino-hipertrofia-*.md`. Se o plano
-mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
+pessoais (peso, medidas, bioimpedância e metas) e o repositório é público.
+Fica só no computador, e o `.gitignore` cobre `docs/treino-hipertrofia-*` e
+`docs/Treino-*.pdf` (o do plano de emagrecimento também). Se um plano mudar,
+atualizar o documento lá e refletir aqui só o que o site aplica.
 
 - **Dias por semana escolhem a divisão:** 1 dia treino único; 2 e 3 dias corpo
   inteiro; 4 dias inferior/superior; 5 dias superior/inferior mais
   empurrar/puxar/pernas; 6 dias empurrar/puxar/pernas 2x. A sequência roda;
   treino perdido é o próximo (não pula).
-- **Fases:** Readaptação (semanas 1 a 4: 2 séries, esforço 7), Construção (5 a
-  8: 3 séries, esforço 8), Hipertrofia (9 a 12: 3 a 4 séries nos 3 primeiros
-  compostos, esforço 8 a 9) e semana 13 de alívio (metade das séries).
-- **Exercícios por semana de entrada:** alguns só liberam a partir da semana 5
-  (agachamento livre, supino com barra, búlgaro e barra fixa). Quem decide
-  quando eles entram é a fase, pelo campo `semana5` em `modelos.js`.
+- **Fases:** Readaptação (2 séries, esforço 7), Construção (3 séries, esforço
+  8), Hipertrofia (3 a 4 séries nos 3 primeiros compostos, esforço 8 a 9) e
+  semana de alívio (metade das séries). Quanto cada uma dura, ver "Fases por
+  prontidão".
+- **Só máquinas, smith e polia:** nada de halter nem barra livre. O smith
+  conta como máquina, porque a barra corre guiada.
+- **Exercícios que só entram na Construção:** búlgaro no smith, supino no
+  smith e barra fixa assistida. Quem decide quando eles entram é a fase, pelo
+  campo `semana5` em `modelos.js` (o nome ficou da época em que a fase vinha
+  da semana do ciclo).
 - **Faixas:** compostos 8 a 12, isolados 10 a 15.
-- **Tiros:** 1 min forte e 2 min caminhando, de 6 a 8, da semana 5 em diante,
-  1 vez por semana e nunca em dia de perna; com 1 a 3 dias vão para a
+- **Tiros:** 1 min forte e 2 min caminhando, de 6 a 8, da Construção em
+  diante, 1 vez por semana e nunca em dia de perna; com 1 a 3 dias vão para a
   caminhada longa. Na Hipertrofia, um 2º dia de tiros.
 - **Aquecimento** (`js/treino/aquecimento.js`): séries extras antes das
   válidas, que continuam com 100% da carga.
@@ -121,6 +130,28 @@ mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
 
 ## Regras compartilhadas pelos dois planos
 
+- **Fases por prontidão** (`js/treino/prontidao.js`): a fase **não tem duração
+  escolhida**. Ela acaba quando os 5 critérios fecham: tempo mínimo na fase,
+  prática (cada exercício feito N vezes), cargas (firmes na Adaptação, subindo
+  na Construção), nenhuma dor articular nas últimas 2 semanas e 80% de
+  constância nas 2 últimas semanas. Os números são de cada plano, no objeto
+  `prontidao` de `js/planos/<perfil>/regras.js`; o motor só faz a conta.
+  - A **3ª fase** não passa por prontidão: a semana leve entra por cansaço
+    depois de 3 semanas (2 exercícios com a carga baixada ou dor), ou ao
+    completar 6. A **semana leve** fecha com 7 dias.
+  - Mais de 14 dias sem treinar volta à 1ª fase, marcada como **retorno**, com
+    tempo mínimo e prática menores (`ciclo.retorno`).
+  - A fase pode atravessar ciclos (mudar os dias por semana não a reinicia):
+    por isso ela tem o próprio início, em `ciclo.inicioDaFase`.
+  - **Fase travada** (2 semanas além do mínimo): o Início destaca o que falta,
+    com a dica do plano.
+  - A pessoa pode avançar antes da hora; o app só mostra um aviso.
+  - Detalhes e os critérios em tabela: `docs/fases-e-maquinas.md`.
+- **Exercício que sai do plano** fica com `status: 'fora'` e `contaComo`
+  apontando para quem ocupou o lugar dele. O histórico e as cargas continuam
+  salvos, e os treinos antigos contam como prática do novo (mas não como carga
+  dele, que é de outro aparelho). **Nenhum id é reaproveitado por outro
+  exercício.**
 - **Progressão** (`js/treino/progressao.js`): bateu o topo da faixa em todas
   as séries → sobe a carga no treino seguinte, no `incremento` do exercício.
   Não atingiu o mínimo em 2 sessões seguidas → mantém; na 3ª → baixa ~10%.
@@ -155,9 +186,9 @@ mudar, atualizar o `.md` lá e refletir aqui só o que o site aplica.
 - Não quebrar um plano ao mexer no outro: a lógica é compartilhada, os dados
   de cada plano são separados.
 - Nada de dado pessoal (peso, medidas, metas) em arquivo versionado. Falta
-  resolver um resto: o lembrete da semana 4, em
-  `js/planos/hipertrofia/regras.js`,
-  cita a meta de cintura. É texto que aparece na tela, então tirá-lo muda o
-  app — decidir à parte se vale trocar por uma frase sem número.
+  resolver um resto: o lembrete da passagem da 1ª fase, em
+  `js/planos/hipertrofia/regras.js`, cita a meta de cintura. É texto que
+  aparece na tela, então tirá-lo muda o app — decidir à parte se vale trocar
+  por uma frase sem número.
 - Ao terminar uma alteração, entregar o projeto completo organizado nas pastas
   (zip), não só os arquivos alterados.

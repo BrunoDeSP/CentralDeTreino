@@ -5,7 +5,7 @@
 // atualização. Sem internet, usa a cópia guardada. Ao criar arquivos novos,
 // adicione-os em ARQUIVOS para já ficarem disponíveis offline.
 
-const CACHE = 'central-de-treino-v16';
+const CACHE = 'central-de-treino-v17';
 
 const ARQUIVOS = [
   './',
@@ -41,6 +41,7 @@ const ARQUIVOS = [
   './js/treino/gerador.js',
   './js/treino/historico.js',
   './js/treino/progressao.js',
+  './js/treino/prontidao.js',
   './js/treino/regras-do-ciclo.js',
   './js/treino/sessao.js',
   './js/telas/ciclo.js',

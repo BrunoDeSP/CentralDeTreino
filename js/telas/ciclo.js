@@ -9,9 +9,6 @@ import {
   cicloAtivo,
   ciclosEncerrados,
   encerrarCiclo,
-  semanaDoCiclo,
-  fimPrevisto,
-  cicloConcluido,
   buscarTreino,
   letraDoTreino,
   nomeDoTreino,
@@ -19,12 +16,15 @@ import {
   reordenarTreinos,
 } from '../treino/regras-do-ciclo.js';
 import { ordemDosDiasAMais } from '../treino/gerador.js';
+import { prontidao } from '../treino/prontidao.js';
 import { ligarReordenacao } from '../ui/reordenar.js';
 import { dataCurta, dataComDiaDaSemana } from '../util/datas.js';
 import { plural, kg } from '../util/texto.js';
 import { telaSemCiclo } from './comum.js';
 
-// Visão do ciclo: treinos da divisão, semanas, histórico, cargas atuais e ações.
+// Visão do ciclo: treinos da divisão, semana da fase, histórico, cargas
+// atuais e ações. O ciclo não tem mais um fim previsto: quem decide quando a
+// fase acaba é a prontidão (js/treino/prontidao.js), mostrada no Início.
 
 export const titulo = 'Ciclo';
 
@@ -42,17 +42,18 @@ export function render(_params, { estado }) {
     return html`${telaSemCiclo(estado)} ${cargasAtuais(estado)} ${listaDeAnteriores(anteriores)}`;
   }
 
-  const semana = semanaDoCiclo(ciclo);
-  const terminou = cicloConcluido(ciclo);
+  const fase = prontidao(estado);
+  const semanaDaFase = fase.semanasNaFase + 1;
 
   return html`
     <h1>Seu ciclo</h1>
-    <p class="ciclo-resumo">${ciclo.fase ? `${buscarFase(ciclo.fase).nome}: ` : ''}${plural(ciclo.diasPorSemana, 'dia')} por semana, durante ${plural(ciclo.semanas, 'semana')}</p>
+    <p class="ciclo-resumo">${ciclo.fase ? `${buscarFase(ciclo.fase).nome} · ` : ''}${plural(ciclo.diasPorSemana, 'dia')} por semana</p>
     <p class="contexto">
-      De ${dataCurta(ciclo.inicio)} a ${dataCurta(fimPrevisto(ciclo))},
-      ${terminou ? 'já concluído' : `semana ${semana.numero} de ${ciclo.semanas}`}
+      ${ciclo.fase
+        ? `Semana ${semanaDaFase} da fase, desde ${dataCurta(fase.inicioDaFase)} (mínimo de ${fase.semanasMinimas})`
+        : `Começou em ${dataCurta(ciclo.inicio)}`}
     </p>
-    ${semanasDoCiclo(ciclo.semanas, semana.numero)}
+    ${ciclo.fase ? semanasDoCiclo(Math.max(fase.semanasMinimas, semanaDaFase), semanaDaFase) : ''}
 
     <section class="secao">
       <h2>Treinos</h2>

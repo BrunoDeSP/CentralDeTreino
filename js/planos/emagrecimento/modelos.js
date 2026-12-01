@@ -4,12 +4,18 @@
 // As tabelas abaixo trazem as séries da Construção. O gerador ajusta para a
 // fase (Adaptação: 2 séries; Consolidação: +1 nos dois primeiros compostos;
 // semana leve: metade) e tira o que não entra com 5 ou 6 dias.
+//
+// A fase não tem duração fixa: ela acaba por prontidão (js/treino/prontidao.js),
+// com os tempos mínimos e os critérios em regras.js.
+//
+// Só máquinas, smith e polia. No Cardio + core, o dead bug entra no lugar do
+// Pallof press, porque esse dia já tem prancha.
 
 export const FASES = [
-  { id: 'adaptacao', nome: 'Adaptação', semanas: 4, sobrando: 3, foco: 'Técnica e hábito', resumo: '2 séries por exercício, 3 repetições sobrando' },
-  { id: 'construcao', nome: 'Construção', semanas: 4, sobrando: 2, foco: 'Subir as cargas', resumo: 'Séries do plano, 2 repetições sobrando' },
-  { id: 'consolidacao', nome: 'Consolidação', semanas: 4, sobrando: 2, foco: 'Volume e intensidade', resumo: 'Uma série a mais nos dois primeiros compostos' },
-  { id: 'leve', nome: 'Semana leve', semanas: 1, sobrando: 2, foco: 'Respiro antes da próxima rodada', resumo: 'Mesmas cargas, metade das séries, sem intervalado' },
+  { id: 'adaptacao', nome: 'Adaptação', sobrando: 3, foco: 'Técnica e hábito', resumo: '2 séries por exercício, 3 repetições sobrando' },
+  { id: 'construcao', nome: 'Construção', sobrando: 2, foco: 'Subir as cargas', resumo: 'Séries do plano, 2 repetições sobrando' },
+  { id: 'consolidacao', nome: 'Consolidação', sobrando: 2, foco: 'Volume e intensidade', resumo: 'Uma série a mais nos dois primeiros compostos' },
+  { id: 'leve', nome: 'Semana leve', sobrando: 2, foco: 'Respiro antes da próxima rodada', resumo: 'Mesmas cargas, metade das séries, sem intervalado' },
 ];
 
 export function buscarFase(id) {
@@ -33,7 +39,7 @@ const TREINOS = {
   'inteiro-a': {
     letra: 'A', nome: 'Treino A', foco: 'Corpo inteiro',
     linhas: [
-      x('agachamento-banco', 3, 10, 12),
+      x('agachamento-smith', 3, 10, 12),
       x('elevacao-pelvica', 3, 10, 12),
       x('supino-maquina', 3, 10, 12),
       x('puxada-frente', 3, 10, 12),
@@ -45,13 +51,13 @@ const TREINOS = {
   'inteiro-b': {
     letra: 'B', nome: 'Treino B', foco: 'Corpo inteiro',
     linhas: [
-      x('stiff-halteres', 3, 10, 12),
+      x('stiff-smith', 3, 10, 12),
       x('mesa-flexora', 3, 12, 15),
       x('remada-baixa', 3, 10, 12),
-      x('desenvolvimento-sentada', 3, 10, 12),
+      x('desenvolvimento-maquina', 3, 10, 12),
       x('cadeira-extensora', 2, 12, 15),
-      x('rosca', 2, 12, 15),
-      x('pallof', 2, 10, 12),
+      x('rosca-polia', 2, 12, 15),
+      x('prancha', 2, 20, 30),
     ],
   },
   'inteiro-c': {
@@ -59,10 +65,10 @@ const TREINOS = {
     linhas: [
       x('agachamento-smith', 3, 10, 12),
       x('gluteo-polia', 3, 12, 15),
-      x('supino-halteres', 3, 10, 12),
+      x('supino-smith', 3, 10, 12),
       x('remada-maquina', 3, 10, 12),
       x('cadeira-adutora', 2, 12, 15),
-      x('elevacao-lateral', 2, 12, 15),
+      x('elevacao-lateral-polia', 2, 12, 15),
       x('abdominal-maquina', 2, 12, 15),
     ],
   },
@@ -71,7 +77,7 @@ const TREINOS = {
   'inferior-a': {
     letra: 'A', nome: 'Treino A', foco: 'Inferior A: pernas e glúteo',
     linhas: [
-      x('agachamento-banco', 3, 10, 12),
+      x('agachamento-smith', 3, 10, 12),
       x('cadeira-extensora', 2, 12, 15),
       x('elevacao-pelvica', 3, 10, 12),
       x('cadeira-abdutora', 2, 12, 15),
@@ -85,27 +91,27 @@ const TREINOS = {
       x('puxada-frente', 3, 10, 12),
       x('supino-maquina', 3, 10, 12),
       x('remada-baixa', 3, 10, 12),
-      x('desenvolvimento-sentada', 3, 10, 12),
-      x('rosca', 2, 12, 15),
-      x('elevacao-lateral', 2, 12, 15, { so4: true }),
+      x('desenvolvimento-maquina', 3, 10, 12),
+      x('rosca-polia', 2, 12, 15),
+      x('elevacao-lateral-polia', 2, 12, 15, { so4: true }),
     ],
   },
   'inferior-b': {
     letra: 'C', nome: 'Treino C', foco: 'Inferior B: posterior e glúteo',
     linhas: [
-      x('stiff-halteres', 3, 10, 12),
+      x('stiff-smith', 3, 10, 12),
       x('agachamento-smith', 3, 10, 12),
       x('mesa-flexora', 2, 12, 15),
       x('gluteo-polia', 2, 12, 15),
       x('cadeira-adutora', 2, 12, 15),
-      x('pallof', 2, 10, 12, { so4: true }),
+      x('prancha', 2, 20, 30, { so4: true }),
     ],
   },
   'superior-b': {
     letra: 'D', nome: 'Treino D', foco: 'Superior B: costas, peito e ombro',
     linhas: [
       x('remada-maquina', 3, 10, 12),
-      x('supino-halteres', 3, 10, 12),
+      x('supino-smith', 3, 10, 12),
       x('puxada-frente', 3, 10, 12),
       x('face-pull', 2, 12, 15),
       x('triceps-polia', 2, 12, 15),
@@ -119,7 +125,7 @@ const TREINOS = {
     letra: 'E', nome: 'Treino E', foco: 'Cardio + core', rotuloNaOrdem: 'Cardio + core',
     linhas: [
       x('prancha-inclinada', 2, 20, 30),
-      x('pallof', 2, 10, 12),
+      x('dead-bug', 2, 8, 12),
       x('abdominal-maquina', 2, 12, 15),
     ],
   },

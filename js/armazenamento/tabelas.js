@@ -1,7 +1,8 @@
 import { buscarExercicio } from '../dados/exercicios.js';
 import { REGIOES, regiaoDoExercicio, buscarCardio } from '../dados/regioes.js';
 import { buscarFase } from '../dados/modelos.js';
-import { buscarTreino, nomeDoTreino, constancia, fimPrevisto } from '../treino/regras-do-ciclo.js';
+import { buscarTreino, nomeDoTreino, constancia } from '../treino/regras-do-ciclo.js';
+import { inicioDaFase } from '../treino/prontidao.js';
 import { textoDaMeta } from '../habitos/regras-dos-habitos.js';
 import { numero } from '../util/texto.js';
 
@@ -36,7 +37,7 @@ export function montarTabelas(estado) {
     ],
     'Hábitos': [['Hábito', 'Meta', 'Dia feito'], ...linhasDeHabitos(estado)],
     Ciclos: [
-      ['Início', 'Fim', 'Fase', 'Dias por semana', 'Semanas', 'Situação', 'Treinos feitos', 'Dias a mais', 'Constância'],
+      ['Início', 'Fim', 'Fase', 'Início da fase', 'Dias por semana', 'Situação', 'Treinos feitos', 'Dias a mais', 'Constância'],
       ...linhasDeCiclos(estado),
     ],
   };
@@ -124,10 +125,10 @@ function linhasDeHabitos(estado) {
 function linhasDeCiclos(estado) {
   return [...estado.ciclos].reverse().map((ciclo) => [
     ciclo.inicio,
-    ciclo.fim ?? fimPrevisto(ciclo),
+    ciclo.fim ?? '',
     nomeDaFase(ciclo),
+    inicioDaFase(ciclo) ?? '',
     ciclo.diasPorSemana,
-    ciclo.semanas,
     ciclo.status === 'ativo' ? 'Atual' : 'Encerrado',
     ciclo.sessoes.length,
     ciclo.sessoes.filter((sessao) => sessao.extra).length,

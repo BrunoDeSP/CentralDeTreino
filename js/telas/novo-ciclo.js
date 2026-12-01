@@ -8,14 +8,20 @@ import { iniciarSessao } from '../treino/sessao.js';
 import { resumoDoModelo } from '../treino/gerador.js';
 import { dataCurta } from '../util/datas.js';
 
-// Ela escolhe a fase, quantos dias por semana quer treinar e por quantas
-// semanas. O app já deixa marcada a fase que o plano sugere (regra dos 80%).
-// Vindo do botão "Criar ciclo" do Início (rota #/novo-ciclo/treinar), o
-// primeiro treino já começa.
+// Ela escolhe a fase e quantos dias por semana quer treinar. A fase não tem
+// duração: ela acaba quando os critérios de prontidão fecham, e o app já deixa
+// marcada a fase sugerida. Dá para escolher outra; avançar sem estar pronta só
+// mostra um aviso. Vindo do botão "Criar ciclo" do Início (rota
+// #/novo-ciclo/treinar), o primeiro treino já começa.
+
+// Ordem das fases que avançam. A semana leve fica fora: ela é um respiro, não
+// um degrau.
+const AVANCO = ['adaptacao', 'construcao', 'consolidacao'];
 
 export const titulo = 'Novo ciclo';
 
 let rascunho = null; // escolhas feitas na tela, antes de montar
+let sugerida = null; // a sugestão da prontidão, para o aviso de avanço
 let comecarDepois = false;
 
 export function render([destino], { estado }) {
@@ -25,8 +31,8 @@ export function render([destino], { estado }) {
   rascunho ??= {
     fase: sugestao.fase,
     dias: sugestao.dias ?? ativo?.diasPorSemana ?? CONFIG.diasPorSemana.padrao,
-    semanas: sugestao.semanas,
   };
+  sugerida = sugestao;
   const { min, max } = CONFIG.diasPorSemana;
   const opcoesDias = Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
@@ -53,6 +59,7 @@ export function render([destino], { estado }) {
             ? html`<p>O intervalado só entra depois do check-up médico. Marque em Configurações quando fizer.</p>`
             : ''}
         </div>
+        <p class="nota nota--atencao nota--compacta" id="aviso-da-fase" aria-live="polite" ${avisoDeAvanco(rascunho.fase) ? '' : cru('hidden')}>${avisoDeAvanco(rascunho.fase)}</p>
       </fieldset>
 
       <fieldset class="escolha">
@@ -63,13 +70,6 @@ export function render([destino], { estado }) {
       </fieldset>
       <div class="previa" id="previa" aria-live="polite">${previa(rascunho.dias)}</div>
 
-      <fieldset class="escolha">
-        <legend>Por quantas semanas?</legend>
-        <div class="escolha-opcoes" style="--colunas: ${CONFIG.semanasPorCiclo.opcoes.length}">
-          ${CONFIG.semanasPorCiclo.opcoes.map((n) => opcao('semanas', n, n === rascunho.semanas))}
-        </div>
-        <p class="ajuda">Cada fase dura 4 semanas, e a semana leve, 1. Os exercícios ficam os mesmos até o fim do ciclo, para a carga subir aos poucos.</p>
-      </fieldset>
       ${ativo
         ? html`<p class="nota nota--atencao">Montar um novo ciclo encerra o atual, que começou em ${dataCurta(ativo.inicio)}. O histórico e as cargas continuam salvos.</p>`
         : ''}
@@ -98,28 +98,36 @@ function previa(dias) {
     <p class="previa-texto">Cerca de ${modelo.tempo} por treino, com ${minimo} a ${maximo} min de cardio no fim.</p>`;
 }
 
+// A fase escolhida está à frente da sugerida, e a prontidão não fechou.
+function avisoDeAvanco(fase) {
+  if (!sugerida || sugerida.prontidao?.pronto) return '';
+  if (AVANCO.indexOf(fase) <= AVANCO.indexOf(sugerida.fase)) return '';
+  const { cumpridos, total } = sugerida.prontidao;
+  if (!total) return 'Dá para avançar, mas o plano sugere esperar.';
+  return `Faltam ${total - cumpridos} de ${total} critérios. Dá para avançar, mas o plano sugere esperar.`;
+}
+
 export function aoMudar(evento) {
   const campo = evento.target;
   if (campo.name === 'dias') {
     rascunho.dias = Number(campo.value);
     document.getElementById('previa').innerHTML = String(previa(rascunho.dias));
   }
-  if (campo.name === 'semanas') {
-    rascunho.semanas = Number(campo.value);
-  }
   if (campo.name === 'fase') {
     rascunho.fase = campo.value;
-    rascunho.semanas = buscarFase(campo.value).semanas;
-    const semanas = document.querySelector(`input[name="semanas"][value="${rascunho.semanas}"]`);
-    if (semanas) semanas.checked = true;
+    const aviso = document.getElementById('aviso-da-fase');
+    if (aviso) {
+      aviso.textContent = avisoDeAvanco(rascunho.fase);
+      aviso.hidden = !aviso.textContent;
+    }
   }
 }
 
 export async function aoEnviar(dados, ctx) {
   const diasPorSemana = Number(dados.get('dias'));
-  const semanas = Number(dados.get('semanas'));
   const fase = String(dados.get('fase') || 'construcao');
-  const ciclo = await ctx.alterar((estado) => criarCiclo(estado, { diasPorSemana, semanas, fase }));
+  const retorno = Boolean(sugerida?.retorno) && fase === 'adaptacao';
+  const ciclo = await ctx.alterar((estado) => criarCiclo(estado, { diasPorSemana, fase, retorno }));
   rascunho = null;
   const nomeDaFase = buscarFase(fase).nome;
   if (comecarDepois) {
@@ -134,4 +142,5 @@ export async function aoEnviar(dados, ctx) {
 
 export function aoSair() {
   rascunho = null;
+  sugerida = null;
 }

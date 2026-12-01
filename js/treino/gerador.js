@@ -22,9 +22,9 @@ import {
 // As tabelas de modelos.js trazem as séries da 2ª fase (Construção). Aqui elas
 // viram as da fase: 1ª fase = 2 séries em tudo; 3ª fase = +1 série nos
 // primeiros compostos (quantos, cada plano diz em compostosQueGanhamSerie, até
-// 4); semana leve = metade das séries da 3ª fase. Os exercícios que entram na
-// semana 5 só aparecem a partir da Construção; antes disso vale o exercício da
-// linha (só o plano de hipertrofia usa isso).
+// 4); semana leve = metade das séries da 3ª fase. Os exercícios do campo
+// "semana5" só aparecem a partir da Construção; antes disso vale o exercício
+// da linha (só o plano de hipertrofia usa isso).
 
 // Cada treino da semana leva a cor de uma anilha olímpica, na ordem em que
 // aparece: A vermelha, B azul, C amarela, D verde, E branca, F preta. Os dias

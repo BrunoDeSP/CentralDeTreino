@@ -11,9 +11,10 @@ import { buscarExercicio } from '../dados/exercicios.js';
 //
 // Quem aquece: o primeiro composto de cada região (inferior e superior) do
 // treino do dia. Não é um exercício fixo: como os treinos giram e a fase troca
-// alguns exercícios na semana 5, o exercício aquecido muda junto.
+// alguns exercícios na Construção, o exercício aquecido muda junto.
 
-// Séries por fase: 1 a ~50% nas semanas 1–4 e na 13; 2 (~50% e ~80%) nas 5–12.
+// Séries por fase: 1 a ~50% na Readaptação e na semana de alívio; 2 (~50% e
+// ~80%) na Construção e na Hipertrofia.
 const POR_FASE = {
   adaptacao: [{ percentual: 50, reps: 8 }],
   construcao: [{ percentual: 50, reps: 8 }, { percentual: 80, reps: 5 }],

@@ -1,7 +1,9 @@
 import { html } from '../ui/html.js';
 import { cartaoDeHabito, semanaDeTreino, navegacaoDeMes, moverMes } from '../ui/calendario.js';
 import { avisar } from '../ui/avisos.js';
-import { cicloAtivo, proximoTreino, cicloConcluido, resumoDaSemana, adicionarTreino, removerTreinoAdicionado } from '../treino/regras-do-ciclo.js';
+import { cicloAtivo, proximoTreino, resumoDaSemana, adicionarTreino, removerTreinoAdicionado } from '../treino/regras-do-ciclo.js';
+import { prontidao } from '../treino/prontidao.js';
+import { buscarFase } from '../dados/modelos.js';
 import { progresso, rotuloDaSessao } from '../treino/sessao.js';
 import { habitoDosTreinos, buscarHabito, alternarDia, progressoAtual } from '../habitos/regras-dos-habitos.js';
 import { hojeISO, dataPorExtenso, dataComDiaDaSemana, mesDe, somarDias } from '../util/datas.js';
@@ -12,6 +14,9 @@ import { concluirComAviso, iniciarOuContinuar } from './comum.js';
 // hábitos com o calendário do mês. O dourado das metas batidas fica aqui.
 // Quando os treinos da semana do ciclo estão feitos, o botão vira
 // "Adicionar treino", com o próximo da ordem dos dias a mais.
+//
+// No alto, o cartão da fase mostra o caminho para a próxima: os critérios de
+// prontidão, o que falta em cada um e o botão quando tudo fecha.
 
 export const titulo = 'Início';
 
@@ -31,7 +36,7 @@ export function render(_params, { estado, extras }) {
     </div>
 
     <section class="painel-treino" aria-label="Treino">
-      ${avisoDeFimDoCiclo(estado)}
+      ${cartaoDaFase(estado)}
       ${semanaDeTreino(treinos, hoje, { recemFeito: Boolean(extras.destaque) })}
       ${acoesDoTreino(estado)}
     </section>
@@ -54,14 +59,88 @@ export function aoSair() {
   mesVisivel = null; // ao voltar, o calendário abre no mês atual
 }
 
-function avisoDeFimDoCiclo(estado) {
-  const ciclo = cicloAtivo(estado);
-  if (!ciclo || !cicloConcluido(ciclo)) return '';
+// O cartão da fase: onde ela está, o que falta para a próxima e o botão para
+// montar o ciclo novo quando a prontidão fecha. O botão abre o Novo ciclo, que
+// já vem com a fase sugerida marcada.
+function cartaoDaFase(estado) {
+  if (!cicloAtivo(estado)) return '';
+  const fase = prontidao(estado);
+  if (!fase.fase) return '';
+
+  if (fase.pausa) {
+    return faixaDaFase({
+      titulo: `Você ficou ${plural(fase.pausa.dias, 'dia')} sem treinar`,
+      texto: `O plano sugere voltar pela ${buscarFase('adaptacao').nome}, com menos tempo e menos repetições de cada exercício.`,
+      botao: `Voltar pela ${buscarFase('adaptacao').nome}`,
+    });
+  }
+
+  if (fase.fase === 'leve') {
+    const [criterio] = fase.criterios;
+    if (!fase.pronto) {
+      return faixaDaFase({ titulo: buscarFase('leve').nome, texto: `${criterio.texto}. Mesmas cargas, metade das séries.` });
+    }
+    return faixaDaFase({
+      titulo: 'Hora da nova rodada',
+      texto: `A ${buscarFase('leve').nome.toLowerCase()} terminou.`,
+      botao: `Começar a ${buscarFase('construcao').nome}`,
+    });
+  }
+
+  if (fase.fase === 'consolidacao') {
+    const { hora, motivo, espera } = fase.semanaLeve;
+    if (!hora) {
+      return faixaDaFase({ titulo: `${buscarFase('consolidacao').nome} · semana ${fase.semanasNaFase + 1}`, texto: `${espera}.` });
+    }
+    return faixaDaFase({
+      titulo: `Hora da ${buscarFase('leve').nome.toLowerCase()}`,
+      texto: `Motivo: ${motivo}.`,
+      botao: `Começar a ${buscarFase('leve').nome.toLowerCase()}`,
+    });
+  }
+
+  const proxima = buscarFase(fase.proxima).nome;
+  if (fase.pronto) {
+    return faixaDaFase({
+      titulo: `Pronto para a ${proxima}`,
+      texto: `Os ${fase.total} critérios da ${buscarFase(fase.fase).nome} foram cumpridos.`,
+      botao: `Começar a ${proxima}`,
+      criterios: fase.criterios,
+    });
+  }
+  return faixaDaFase({
+    titulo: `Rumo à ${proxima} · ${fase.cumpridos} de ${fase.total}`,
+    texto: fase.travada
+      ? `A ${buscarFase(fase.fase).nome} já passou ${plural(fase.semanasNaFase, 'semana')}. Veja o que está travando:`
+      : null,
+    criterios: fase.criterios,
+    travada: fase.travada,
+  });
+}
+
+function faixaDaFase({ titulo, texto, botao = null, criterios = [], travada = false }) {
   return html`
-    <div class="faixa">
-      <p><strong>O ciclo de ${plural(ciclo.semanas, 'semana')} terminou.</strong> Bom momento para refazer a bioimpedância e montar o próximo.</p>
-      <a class="botao botao--secundario" href="#/novo-ciclo">Montar novo ciclo</a>
+    <div class="faixa faixa--fase">
+      <p class="fase-titulo"><strong>${titulo}</strong>${texto ? ` ${texto}` : ''}</p>
+      ${criterios.length ? listaDeCriterios(criterios, travada) : ''}
+      ${botao ? html`<a class="botao botao--secundario" href="#/novo-ciclo">${botao}</a>` : ''}
     </div>`;
+}
+
+function listaDeCriterios(criterios, travada) {
+  return html`
+    <ul class="criterios">
+      ${criterios.map((criterio) => html`
+        <li class="criterio ${criterio.ok ? 'criterio--ok' : 'criterio--falta'}">
+          <span class="criterio-marca" aria-hidden="true">${criterio.ok ? '\u2713' : '\u00b7'}</span>
+          <span class="criterio-texto">
+            <span class="criterio-nome">${criterio.nome}<span class="visualmente-oculto"> — ${criterio.ok ? 'cumprido' : 'falta'}</span></span>
+            <span class="criterio-detalhe">${criterio.texto}</span>
+            ${!criterio.ok && criterio.falta ? html`<span class="criterio-detalhe">${criterio.falta}</span>` : ''}
+            ${travada && criterio.dica ? html`<span class="criterio-dica">${criterio.dica}</span>` : ''}
+          </span>
+        </li>`)}
+    </ul>`;
 }
 
 function acoesDoTreino(estado) {
@@ -88,7 +167,7 @@ function acoesDoTreino(estado) {
   const semana = resumoDaSemana(ciclo);
   if (!semana.completa) return botaoDoTreino(proximoTreino(ciclo));
   if (semana.pendente) return botaoDoTreino(semana.pendente, { aMais: true });
-  return semanaFeita(semana, ciclo);
+  return semanaFeita(semana);
 }
 
 function botaoDoTreino(treino, { aMais = false } = {}) {
@@ -107,12 +186,10 @@ function botaoDoTreino(treino, { aMais = false } = {}) {
 
 // Treinos da semana do ciclo feitos: oferece o próximo da ordem dos dias a
 // mais ou, com 6 treinos, lembra do descanso.
-function semanaFeita(semana, ciclo) {
+function semanaFeita(semana) {
   const feitos = semana.meta === 1 ? 'O treino da semana está feito' : `Os ${semana.meta} treinos da semana estão feitos`;
   const alem = semana.alemDaMeta ? `, e mais ${semana.alemDaMeta}` : '';
-  const proxima = semana.semana.numero < ciclo.semanas
-    ? ` A próxima semana do ciclo começa ${dataComDiaDaSemana(somarDias(semana.semana.fim, 1))}.`
-    : '';
+  const proxima = ` A próxima semana começa ${dataComDiaDaSemana(somarDias(semana.semana.fim, 1))}.`;
 
   if (!semana.podeAdicionar) {
     return html`

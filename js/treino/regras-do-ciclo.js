@@ -1,12 +1,16 @@
 import { montarTreinos, montarExtra } from './gerador.js';
+import { prontidao, inicioDaFase, pausaLonga } from './prontidao.js';
 import { CONFIG } from '../config.js';
-import { FASES, PROXIMA_FASE, OPCOES, DIAS_A_MAIS, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
+import { FASES, OPCOES, DIAS_A_MAIS, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
 import { regras } from '../planos/index.js';
-import { hojeISO, somarDias, diferencaDias } from '../util/datas.js';
+import { hojeISO, somarDias, diferencaDias, dataCurta } from '../util/datas.js';
 
 // Regras do ciclo de treino.
 //
-// Um ciclo dura algumas semanas e mantém os mesmos exercícios do começo ao fim.
+// Um ciclo mantém os mesmos exercícios do começo ao fim e vale enquanto os
+// dias por semana não mudarem. Quem decide quando a fase acaba é a prontidão
+// (prontidao.js), e não um número de semanas escolhido: a fase pode atravessar
+// mais de um ciclo, por isso ela tem o próprio início (ciclo.inicioDaFase).
 // Os treinos funcionam como uma fila: o próximo é sempre o seguinte ao último
 // que ela concluiu, sem ficar preso a um dia da semana. As semanas contam a
 // partir do dia em que o ciclo começou (semana 1 = 7 primeiros dias).
@@ -29,7 +33,9 @@ export function ciclosEncerrados(estado) {
   return estado.ciclos.filter((ciclo) => ciclo.status === 'encerrado');
 }
 
-export function criarCiclo(estado, { diasPorSemana, semanas, fase = 'construcao', local = CONFIG.localPadrao, inicio = hojeISO() }) {
+export function criarCiclo(estado, { diasPorSemana, fase = 'construcao', retorno = false, local = CONFIG.localPadrao, inicio = hojeISO() }) {
+  const anterior = ultimoCiclo(estado);
+  const daFase = herdarAFase(estado, anterior, fase, inicio, retorno);
   // Mudança definitiva de dias = encerra o ciclo atual e começa outro.
   if (cicloAtivo(estado)) encerrarCiclo(estado, inicio);
 
@@ -39,8 +45,9 @@ export function criarCiclo(estado, { diasPorSemana, semanas, fase = 'construcao'
     inicio,
     fim: null,
     diasPorSemana,
-    semanas,
     fase,
+    inicioDaFase: daFase.inicioDaFase,
+    ...(daFase.retorno ? { retorno: true } : {}),
     local,
     treinos: montarTreinos({ diasPorSemana, fase }),
     proximo: 0, // posição do próximo treino na fila
@@ -138,12 +145,15 @@ export function semanaDoCiclo(ciclo, data = hojeISO()) {
   return { numero, inicio, fim: somarDias(inicio, 6) };
 }
 
-export function fimPrevisto(ciclo) {
-  return somarDias(ciclo.inicio, ciclo.semanas * 7 - 1);
-}
-
-export function cicloConcluido(ciclo, data = hojeISO()) {
-  return semanaDoCiclo(ciclo, data).numero > ciclo.semanas;
+// Um ciclo novo na mesma fase do anterior continua a mesma fase: herda o
+// início dela e a marca de retorno. É o que cobre a mudança de dias por
+// semana e o ciclo encerrado e recomeçado. Depois de uma pausa longa, a fase
+// começa de novo.
+function herdarAFase(estado, anterior, fase, inicio, retorno) {
+  if (anterior?.fase === fase && !pausaLonga(estado, inicio)) {
+    return { inicioDaFase: inicioDaFase(anterior) ?? inicio, retorno: Boolean(anterior.retorno) };
+  }
+  return { inicioDaFase: inicio, retorno };
 }
 
 // Como está a semana atual do ciclo:
@@ -221,7 +231,7 @@ export function removerTreinoAdicionado(ciclo, treinoId) {
 // dia a mais feito conta nos dois: uma semana de 3 dias com 1 a mais dá 4 de 4.
 export function constancia(ciclo, data = hojeISO()) {
   const ate = ciclo.fim ?? data;
-  const semanas = Math.max(1, Math.min(ciclo.semanas, semanaDoCiclo(ciclo, ate).numero));
+  const semanas = Math.max(1, semanaDoCiclo(ciclo, ate).numero);
   const doPlano = ciclo.diasPorSemana * semanas;
   const aMais = ciclo.sessoes.filter((sessao) => sessao.extra && (treinoAdicionado(ciclo, sessao.treinoId)?.extra?.semana ?? 0) <= semanas).length;
   const dosTreinos = ciclo.sessoes.filter((sessao) => !sessao.extra).length;
@@ -234,39 +244,52 @@ function ultimoCiclo(estado) {
   return cicloAtivo(estado) ?? [...estado.ciclos].reverse().find((ciclo) => ciclo.status === 'encerrado') ?? null;
 }
 
-function ultimoTreino(estado) {
-  return estado.ciclos.flatMap((ciclo) => ciclo.sessoes.map((sessao) => sessao.data)).sort().at(-1) ?? null;
-}
-
-// Sugestão da tela de novo ciclo, pela regra do PDF: com 80% ou mais dos
-// treinos feitos, a próxima fase; abaixo disso, repete a fase por 2 semanas.
-// Ela pode escolher outra.
+// Sugestão da tela de novo ciclo: a fase que a prontidão indica.
+//
+// A pessoa pode escolher outra, inclusive avançar sem estar pronta — a tela só
+// mostra um aviso. Devolve também o estado da prontidão, para a tela listar os
+// critérios sem recalcular.
 export function sugerirProximoCiclo(estado, data = hojeISO()) {
+  const fase = prontidao(estado, data);
   const anterior = ultimoCiclo(estado);
   const lembretes = [];
-  const sugestao = (fase, semanas, motivo) => ({ fase, semanas, motivo, lembretes, dias: anterior?.diasPorSemana ?? null });
+  const nome = (id) => buscarFase(id).nome;
+  const sugestao = (id, motivo, extras = {}) => ({
+    fase: id,
+    motivo,
+    lembretes,
+    dias: anterior?.diasPorSemana ?? null,
+    retorno: false,
+    prontidao: fase,
+    ...extras,
+  });
 
-  if (!anterior?.fase) {
-    return sugestao('adaptacao', buscarFase('adaptacao').semanas, `Primeiro ciclo do plano: começa pela ${buscarFase('adaptacao').nome}.`);
+  if (fase.primeiroCiclo) {
+    return sugestao('adaptacao', `Primeiro ciclo do plano: começa pela ${nome('adaptacao')}.`);
   }
-  const ultimo = ultimoTreino(estado);
-  if (ultimo && diferencaDias(ultimo, data) > 14) {
-    return sugestao('adaptacao', 2, `Mais de 2 semanas sem treinar: 2 semanas de ${buscarFase('adaptacao').nome} para voltar aos poucos.`);
+  if (fase.pausa) {
+    const minimo = regras.prontidao.retorno.semanasMinimas;
+    return sugestao('adaptacao', `${fase.pausa.dias} dias sem treinar: o plano sugere voltar pela ${nome('adaptacao')}, com mínimo de ${minimo} semanas.`, { retorno: true });
   }
-  const ate = anterior.status === 'ativo' ? data : anterior.fim;
-  const completo = semanaDoCiclo(anterior, ate).numero > anterior.semanas;
-  if (!completo) {
-    const faltam = Math.max(1, anterior.semanas - semanaDoCiclo(anterior, ate).numero + 1);
-    return sugestao(anterior.fase, Math.min(faltam, buscarFase(anterior.fase).semanas), `O ciclo atual ainda não terminou: continua na ${buscarFase(anterior.fase).nome}.`);
+  if (fase.fase === 'leve') {
+    if (!fase.pronto) {
+      return sugestao('leve', `A ${nome('leve').toLowerCase()} termina em ${dataCurta(somarDias(fase.inicioDaFase, 7))}.`);
+    }
+    lembretes.push(...regras.lembretesDoProximoCiclo(anterior, 'construcao'));
+    return sugestao('construcao', `A ${nome('leve').toLowerCase()} terminou: hora da nova rodada pela ${nome('construcao')}.`);
   }
-  const { feitos, planejados, porcentagem } = constancia(anterior, ate);
-  const placar = `${feitos} de ${planejados} treinos (${porcentagem}%) no ciclo anterior`;
-  if (porcentagem < 80) {
-    return sugestao(anterior.fase, 2, `${placar}: o plano repete a ${buscarFase(anterior.fase).nome} por mais 2 semanas.`);
+  if (fase.fase === 'consolidacao') {
+    if (!fase.semanaLeve.hora) return sugestao('consolidacao', `${fase.semanaLeve.espera}.`);
+    lembretes.push(...regras.lembretesDoProximoCiclo(anterior, 'leve'));
+    return sugestao('leve', `Hora da ${nome('leve').toLowerCase()}: ${fase.semanaLeve.motivo}.`);
   }
-  const fase = PROXIMA_FASE[anterior.fase];
-  lembretes.push(...regras.lembretesDoProximoCiclo(anterior, fase));
-  return sugestao(fase, buscarFase(fase).semanas, `${placar}: pode avançar para a ${buscarFase(fase).nome}.`);
+  if (!fase.pronto) {
+    const faltam = fase.total - fase.cumpridos;
+    return sugestao(fase.fase, `${faltam === 1 ? 'Ainda falta 1 critério' : `Ainda faltam ${faltam} critérios`}: continua na ${nome(fase.fase)}.`);
+  }
+  const proxima = fase.proxima;
+  lembretes.push(...regras.lembretesDoProximoCiclo(anterior, proxima));
+  return sugestao(proxima, `Pronto: os ${fase.total} critérios da ${nome(fase.fase)} foram cumpridos.`);
 }
 
 export { FASES };
