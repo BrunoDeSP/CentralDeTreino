@@ -7,6 +7,7 @@ import * as hoje from './telas/hoje.js';
 import * as ciclo from './telas/ciclo.js';
 import * as treino from './telas/treino.js';
 import * as novoCiclo from './telas/novo-ciclo.js';
+import * as registrar from './telas/registrar.js';
 import * as sessao from './telas/sessao.js';
 import * as configuracoes from './telas/configuracoes.js';
 import * as habitos from './telas/habitos.js';
@@ -16,7 +17,7 @@ import * as exercicio from './telas/exercicio.js';
 
 // Rotas por "#" (ex.: #/treino/B) funcionam no GitHub Pages sem configuração extra.
 // A tela inicial continua na rota #/hoje para não quebrar o app já instalado no celular.
-const ROTAS = { perfil, hoje, ciclo, treino, 'novo-ciclo': novoCiclo, sessao, configuracoes, habitos, habito, exercicios, exercicio };
+const ROTAS = { perfil, hoje, ciclo, treino, 'novo-ciclo': novoCiclo, registrar, sessao, configuracoes, habitos, habito, exercicios, exercicio };
 
 // Aba marcada em cada tela. O treino em andamento esconde as abas.
 const ABA_DA_ROTA = {
@@ -25,6 +26,7 @@ const ABA_DA_ROTA = {
   ciclo: 'ciclo',
   treino: 'ciclo',
   'novo-ciclo': 'ciclo',
+  registrar: 'hoje', // aberta pelo botão do Início
   sessao: null,
   configuracoes: 'hoje', // aberta pela engrenagem do Início
   habitos: 'habitos',

@@ -181,6 +181,7 @@ function botaoDoTreino(treino, { aMais = false } = {}) {
       <button class="botao botao--anilha" type="button" data-acao="iniciar" data-treino="${treino.id}">Começar ${nomeNaFrase(nome)}</button>
       <p class="treino-acoes-nota">${treino.foco}, ${detalhe}${aMais ? ', a mais nesta semana' : ''}</p>
       <button class="botao botao--texto" type="button" data-acao="concluir" data-treino="${treino.id}">Já fiz, só marcar como feito</button>
+      ${linkDeRegistrar()}
     </div>`;
 }
 
@@ -195,6 +196,7 @@ function semanaFeita(semana) {
     return html`
       <div class="treino-acoes">
         <p class="semana-feita"><strong>Semana cheia: ${plural(semana.feitos, 'treino')}.</strong> O 7º dia é descanso.${proxima}</p>
+        ${linkDeRegistrar()}
       </div>`;
   }
 
@@ -204,7 +206,13 @@ function semanaFeita(semana) {
       <p class="semana-feita"><strong>${feitos}${alem}.</strong>${proxima}</p>
       <button class="botao botao--secundario" type="button" data-acao="adicionar">Adicionar treino</button>
       <p class="treino-acoes-nota">Próximo da ordem: ${treino.nome}, ${treino.foco.toLowerCase()}</p>
+      ${linkDeRegistrar()}
     </div>`;
+}
+
+// Treinou fora do app? O registro entra como dia a mais, sem mexer na fila.
+function linkDeRegistrar() {
+  return html`<a class="botao botao--texto" href="#/registrar">Registrar treino feito fora</a>`;
 }
 
 // Põe o próximo da ordem na semana, com "Desfazer" para um toque sem querer.

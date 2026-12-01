@@ -1,5 +1,6 @@
-import { buscarExercicio } from '../dados/exercicios.js';
-import { REGIOES, regiaoDoExercicio, buscarCardio } from '../dados/regioes.js';
+import { EXERCICIOS, buscarExercicio } from '../dados/exercicios.js';
+import { REGIOES, TIPOS_DE_CARDIO, regiaoDoExercicio, buscarCardio } from '../dados/regioes.js';
+import { doseSugerida } from './gerador.js';
 import { usaCarga } from './progressao.js';
 import { kg, numero } from '../util/texto.js';
 
@@ -103,23 +104,89 @@ export function resumoDeCardio(tipoId, registros) {
   };
 }
 
-// Lista da aba Exercícios: cada região com os exercícios já feitos, em ordem alfabética.
+// Lista da aba Exercícios: cada região com todos os exercícios do plano, em
+// ordem alfabética, tenham sido feitos ou não.
+//
+// Entram os `liberado` (que vão para os treinos montados), os `alternativa`
+// (que entram pela troca no dia) e qualquer um com histórico, mesmo os que já
+// saíram do plano — a carga antiga não some da tela. O mesmo vale para os
+// aparelhos de cardio liberados.
+//
+// Cada item traz `feito`: com histórico vem o `resumo` completo; sem
+// histórico vem a dose que o plano sugere, para a tela mostrar o que esperar.
 export function exerciciosPorRegiao(estado) {
   const grupos = new Map(REGIOES.map((regiao) => [regiao.id, []]));
+  const feitos = new Set();
+
   for (const [id, registros] of historicoDeForca(estado)) {
     const resumo = resumoDeForca(id, registros, estado.progressao?.[id]);
     if (!resumo.exercicio || !grupos.has(resumo.regiao)) continue;
-    grupos.get(resumo.regiao).push({ id, nome: resumo.exercicio.nome, valor: valorDeForca(resumo), resumo });
+    feitos.add(id);
+    grupos.get(resumo.regiao).push({
+      id,
+      nome: resumo.exercicio.nome,
+      papel: papelNoPlano(resumo.exercicio),
+      feito: true,
+      valor: valorDeForca(resumo),
+      dose: null,
+      resumo,
+    });
   }
+
+  for (const exercicio of EXERCICIOS) {
+    if (feitos.has(exercicio.id) || !DO_PLANO.has(exercicio.status)) continue;
+    if (!grupos.has(exercicio.regiao)) continue;
+    grupos.get(exercicio.regiao).push({
+      id: exercicio.id,
+      nome: exercicio.nome,
+      papel: papelNoPlano(exercicio),
+      feito: false,
+      valor: null,
+      dose: doseSugerida(exercicio.id),
+      resumo: null,
+    });
+  }
+
+  const cardioFeito = new Set();
   for (const [tipo, registros] of historicoDeCardio(estado)) {
     const resumo = resumoDeCardio(tipo, registros);
     if (!resumo.tipo) continue;
-    grupos.get('cardio').push({ id: `cardio-${tipo}`, nome: resumo.tipo.nome, valor: `${resumo.ultima.minutos} min`, resumo });
+    cardioFeito.add(tipo);
+    grupos.get('cardio').push({
+      id: `cardio-${tipo}`,
+      nome: resumo.tipo.nome,
+      papel: 'liberado',
+      feito: true,
+      valor: `${resumo.ultima.minutos} min`,
+      dose: null,
+      resumo,
+    });
   }
+  for (const tipo of TIPOS_DE_CARDIO) {
+    if (cardioFeito.has(tipo.id) || tipo.status !== 'liberado') continue;
+    grupos.get('cardio').push({
+      id: `cardio-${tipo.id}`,
+      nome: tipo.nome,
+      papel: 'liberado',
+      feito: false,
+      valor: null,
+      dose: null,
+      resumo: null,
+    });
+  }
+
   return REGIOES.map((regiao) => ({
     regiao,
     itens: grupos.get(regiao.id).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
   }));
+}
+
+// Exercícios que o plano pode colocar num treino: os dos treinos montados e
+// as alternativas, que entram pela troca no dia.
+const DO_PLANO = new Set(['liberado', 'alternativa']);
+
+function papelNoPlano(exercicio) {
+  return DO_PLANO.has(exercicio.status) ? exercicio.status : 'fora';
 }
 
 export function valorDeForca(resumo) {

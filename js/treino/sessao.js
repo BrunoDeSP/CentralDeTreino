@@ -1,5 +1,5 @@
 import { buscarExercicio } from '../dados/exercicios.js';
-import { cicloAtivo, buscarTreino, concluirTreino, desfazerSessao, letraDoTreino, nomeDoTreino } from './regras-do-ciclo.js';
+import { cicloAtivo, buscarTreino, concluirTreino, desfazerSessao, letraDoTreino, nomeDoTreino, limparTreinosLivresSoltos } from './regras-do-ciclo.js';
 import { usaCarga, avaliarExercicio, registroDe } from './progressao.js';
 import {
   indicesComAquecimento,
@@ -8,6 +8,7 @@ import {
   temCargaDeTrabalho,
   PAUSA_DO_AQUECIMENTO,
 } from './aquecimento.js';
+import { doseSugerida } from './gerador.js';
 import { regras } from '../planos/index.js';
 import { hojeISO, diferencaDias } from '../util/datas.js';
 import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO } from '../dados/regioes.js';
@@ -173,22 +174,59 @@ function seriesIniciais(estado, exercicioId, alvo, quantidade) {
   return Array.from({ length: quantidade }, (_, indice) => ({ carga, reps: repsIniciais(registro, carga, indice, alvo), feita: false }));
 }
 
-// --- Aparelho ocupado: troca pela alternativa ----------------------------------
+// --- Trocar e acrescentar exercício no dia -------------------------------------
 
-// Troca o exercício pela alternativa (ou volta ao principal). Só antes da
-// primeira série; a alternativa tem carga própria.
-export function trocarExercicio(estado, sessao, i) {
+// Troca o exercício do cartão por outro. Sem destino, alterna entre o do
+// plano e a alternativa dele (o atalho do "aparelho ocupado"); com destino,
+// vale qualquer exercício do plano.
+//
+// Só antes da primeira série válida: o que já foi marcado fica do jeito que
+// foi feito. O número de séries é o do dia (a fase já ajustou); a faixa vem
+// do exercício que entra, porque um isolado não deve herdar a faixa do
+// composto que ele substituiu. Cada exercício tem carga própria.
+export function trocarExercicio(estado, sessao, i, destinoId = null) {
   const item = sessao.itens[i];
   if (!item || item.series.some((serie) => serie.feita)) return false;
   const atual = buscarExercicio(item.exercicioId);
-  const destinoId = item.exercicioId === item.base ? atual?.alternativa : item.base;
-  const destino = buscarExercicio(destinoId);
-  if (!destino) return false;
+  const alvoDaTroca = destinoId ?? (item.exercicioId === item.base ? atual?.alternativa : item.base);
+  const destino = buscarExercicio(alvoDaTroca);
+  if (!destino || destino.id === item.exercicioId) return false;
   item.exercicioId = destino.id;
-  item.alvo = destino.id === item.base ? item.alvoBase : destino.alvo ?? item.alvoBase;
+  item.alvo = destino.id === item.base ? item.alvoBase : doseSugerida(destino.id).alvo;
   item.series = seriesIniciais(estado, destino.id, item.alvo, item.series.length);
-  // O aquecimento passa para a alternativa, com a carga registrada dela.
+  // O aquecimento passa para o exercício que entrou, com a carga dele.
   if (temAquecimento(item)) item.aquecimento = aquecimentoInicial(estado, destino.id, sessao.fase ?? 'construcao');
+  return true;
+}
+
+// Acrescenta um exercício ao treino do dia, no fim da lista. Serve para o que
+// você fez além do planejado: entra com a dose do plano e conta na progressão
+// como qualquer outro. Não vira exercício da fase: o ciclo não muda.
+export function acrescentarExercicio(estado, sessao, exercicioId) {
+  const exercicio = buscarExercicio(exercicioId);
+  if (!exercicio || sessao.itens.some((item) => item.exercicioId === exercicioId)) return false;
+  const { series, alvo } = doseSugerida(exercicioId);
+  const quantas = sessao.circuito ? (sessao.itens[0]?.series.length ?? series) : series;
+  sessao.itens.push({
+    exercicioId,
+    base: exercicioId,
+    alvo,
+    alvoBase: alvo,
+    joelho: false,
+    aquecimento: [],
+    series: seriesIniciais(estado, exercicioId, alvo, quantas),
+    ordem: sessao.itens.length,
+    aMais: true,
+  });
+  return true;
+}
+
+// Tira um exercício que foi acrescentado por engano. Só enquanto nada foi
+// marcado nele, e só os acrescentados: os do plano ficam.
+export function tirarExercicioAMais(sessao, i) {
+  const item = sessao.itens[i];
+  if (!item?.aMais || item.series.some((serie) => serie.feita) || item.joelho) return false;
+  sessao.itens.splice(i, 1);
   return true;
 }
 
@@ -494,5 +532,7 @@ export function desfazerFinalizacao(estado, { sessao, registro, cicloId, progres
 }
 
 export function cancelarSessao(estado) {
+  const sessao = estado.sessaoEmAndamento;
   estado.sessaoEmAndamento = null;
+  if (sessao) limparTreinosLivresSoltos(estado.ciclos?.find((ciclo) => ciclo.id === sessao.cicloId) ?? null);
 }

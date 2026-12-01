@@ -1,8 +1,9 @@
 import { html, cru } from '../ui/html.js';
 import { anilha } from '../ui/componentes.js';
 import { avisar, confirmar } from '../ui/avisos.js';
-import { buscarExercicio, ehDePerna } from '../dados/exercicios.js';
-import { regiaoDoExercicio } from '../dados/regioes.js';
+import { EXERCICIOS, buscarExercicio, ehDePerna } from '../dados/exercicios.js';
+import { REGIOES, regiaoDoExercicio } from '../dados/regioes.js';
+import { doseSugerida } from '../treino/gerador.js';
 import { lerEstado } from '../estado.js';
 import { usaCarga, registroDe, descreverSeries } from '../treino/progressao.js';
 import { buscarTreino } from '../treino/regras-do-ciclo.js';
@@ -21,6 +22,8 @@ import {
   cancelarSessao,
   definirCardio,
   trocarExercicio,
+  acrescentarExercicio,
+  tirarExercicioAMais,
   encerrarPorJoelho,
   retomarExercicio,
   iniciarIntervalado,
@@ -72,6 +75,10 @@ let cardioAberto = false;
 let comoFazerAberto = false;
 // "Mudar a ordem": troca a lista de cartões por linhas compactas que arrastam.
 let modoOrdem = false;
+// Escolha de exercício aberta por cima do treino: { tipo: 'trocar', i } para
+// pôr outro no lugar de um cartão, { tipo: 'acrescentar' } para somar um que
+// não estava no treino. Null quando a lista normal está na tela.
+let escolha = null;
 // Último cartão tocado: é nele que a série da vez leva o id da rolagem,
 // porque mais de um pode estar aberto ao mesmo tempo.
 let cartaoEmFoco = null;
@@ -87,6 +94,7 @@ function sincronizarCartoes(sessao) {
   cardioAberto = false;
   comoFazerAberto = false;
   modoOrdem = false;
+  escolha = null;
   cartaoEmFoco = null;
 }
 
@@ -107,6 +115,7 @@ export function render(_params, { estado }) {
   }
 
   sincronizarCartoes(sessao);
+  if (escolha) return telaDeEscolha(sessao);
   const { feitas, total } = progresso(sessao);
   const atual = serieAtual(sessao);
   const porcentagem = total ? Math.round((feitas / total) * 100) : 0;
@@ -137,6 +146,11 @@ export function render(_params, { estado }) {
       ${sessao.circuito
         ? porVolta(sessao, atual, estado)
         : html`${barraDaOrdem(sessao)}${modoOrdem ? listaDaOrdem(sessao, estado) : porExercicio(sessao, estado)}`}
+
+      ${sessao.circuito || modoOrdem ? '' : html`
+        <div class="ordem-barra">
+          <button class="exercicio-acao" type="button" data-acao="acrescentar" data-foco="acrescentar">Fiz mais um exercício</button>
+        </div>`}
 
       ${sessao.cardio && !cardioPrimeiro ? cartaoDeCardio(sessao, atual, false) : ''}
 
@@ -224,6 +238,81 @@ function porExercicio(sessao, estado) {
         </div>
       </section>`;
   });
+}
+
+// --- Escolher outro exercício ----------------------------------------------
+
+// Lista de escolha por cima do treino, para trocar o exercício de um cartão
+// ou acrescentar um que não estava no treino. Entram os exercícios do plano:
+// os dos treinos montados e as alternativas.
+//
+// Fica na mesma tela, e não numa rota nova, para o treino em andamento não
+// perder os cartões abertos nem a rolagem.
+function telaDeEscolha(sessao) {
+  const trocando = escolha.tipo === 'trocar';
+  const item = trocando ? sessao.itens[escolha.i] : null;
+  const saindo = trocando ? buscarExercicio(item?.exercicioId) : null;
+  const jaNoTreino = new Set(sessao.itens.map((outro) => outro.exercicioId));
+  const sugerido = trocando ? buscarExercicio(buscarExercicio(item?.base)?.alternativa) : null;
+
+  const porRegiao = REGIOES
+    .filter((regiao) => regiao.id !== 'cardio')
+    .map((regiao) => ({
+      regiao,
+      itens: EXERCICIOS
+        .filter((exercicio) => ['liberado', 'alternativa'].includes(exercicio.status)
+          && exercicio.regiao === regiao.id
+          && exercicio.id !== saindo?.id
+          && !(escolha.tipo === 'acrescentar' && jaNoTreino.has(exercicio.id)))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
+
+  return html`
+    <div class="sessao">
+      <button class="voltar voltar--botao" type="button" data-acao="fechar-escolha">Voltar ao treino</button>
+      <h1>${trocando ? 'Fiz outro no lugar' : 'Fiz mais um exercício'}</h1>
+      <p class="texto-apoio pagina-intro">
+        ${trocando
+          ? html`No lugar de <strong>${saindo?.nome ?? 'este exercício'}</strong>. A carga é a que você já registrou para o que entrar.`
+          : html`Ele entra no fim da lista, com a dose do plano, e a carga conta na progressão como qualquer outro.`}
+      </p>
+
+      <div class="busca">
+        <label class="visualmente-oculto" for="busca-exercicio">Procurar exercício</label>
+        <input class="campo-texto" id="busca-exercicio" type="search" placeholder="Procurar exercício" autocomplete="off">
+      </div>
+
+      ${sugerido && sugerido.id !== saindo?.id ? html`
+        <section class="secao">
+          <h2>Alternativa do plano</h2>
+          <ul class="lista">${linhaDaEscolha(sugerido)}</ul>
+        </section>` : ''}
+
+      ${porRegiao.map(({ regiao, itens }) => html`
+        <section class="secao busca-secao" aria-labelledby="trocar-${regiao.id}">
+          <h2 id="trocar-${regiao.id}">${regiao.nome}</h2>
+          <ul class="lista">${itens.map(linhaDaEscolha)}</ul>
+        </section>`)}
+
+      <p class="busca-vazia texto-apoio" hidden>Nenhum exercício com esse nome.</p>
+    </div>`;
+}
+
+function linhaDaEscolha(exercicio) {
+  const { series, alvo } = doseSugerida(exercicio.id);
+  const faixa = alvo.min === alvo.max ? `${alvo.min}` : `${alvo.min}–${alvo.max}`;
+  const dose = `${series} × ${faixa}${alvo.medida === 'segundos' ? ' s' : ''}`;
+  return html`
+    <li data-nome="${exercicio.nome.toLowerCase()}">
+      <button class="lista-item lista-item--botao" type="button" data-acao="usar" data-exercicio="${exercicio.id}">
+        <span class="lista-texto">
+          <span class="lista-titulo">${exercicio.nome}${exercicio.status === 'alternativa' ? html`<span class="selo-alternativa">alternativa</span>` : ''}</span>
+          <span class="lista-sub">${exercicio.grupo} · ${dose}</span>
+        </span>
+        <svg class="lista-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </li>`;
 }
 
 // --- Mudar a ordem dos exercícios ------------------------------------------
@@ -548,8 +637,16 @@ function apoioDoExercicio(item, exercicio, i, terminado, estado) {
       data-foco="detalhes-${i}"
       aria-expanded="${comDetalhes ? 'true' : 'false'}"
       aria-controls="detalhes-${i}">${comDetalhes ? 'Esconder detalhes' : 'Detalhes'}</button>`];
-  if (alternativa && !comecou && !item.joelho) {
-    botoes.push(html`<button class="exercicio-acao" type="button" data-acao="trocar" data-item="${i}">${trocado ? `Voltar para ${base?.nome}` : `Aparelho ocupado? Trocar por ${alternativa.nome}`}</button>`);
+  if (!comecou && !item.joelho) {
+    botoes.push(html`<button class="exercicio-acao" type="button" data-acao="escolher-troca" data-item="${i}" data-foco="escolher-troca-${i}">${trocado ? 'Trocar de novo' : 'Fiz outro no lugar'}</button>`);
+    if (trocado) {
+      botoes.push(html`<button class="exercicio-acao" type="button" data-acao="trocar" data-item="${i}">Voltar para ${base?.nome}</button>`);
+    } else if (alternativa) {
+      botoes.push(html`<button class="exercicio-acao" type="button" data-acao="trocar" data-item="${i}">Aparelho ocupado? Trocar por ${alternativa.nome}</button>`);
+    }
+    if (item.aMais) {
+      botoes.push(html`<button class="exercicio-acao" type="button" data-acao="tirar" data-item="${i}">Tirar do treino</button>`);
+    }
   }
   if (ehDePerna(exercicio) && !item.joelho && !terminado) {
     botoes.push(html`<button class="exercicio-acao exercicio-acao--joelho" type="button" data-acao="joelho" data-item="${i}">Joelho incomodou</button>`);
@@ -560,7 +657,8 @@ function apoioDoExercicio(item, exercicio, i, terminado, estado) {
     <div class="exercicio-detalhes" id="detalhes-${i}" ${comDetalhes ? '' : cru('hidden')}>
       <p class="exercicio-alvo">${meta(item, exercicio)}</p>
       ${infoDeCarga(exercicio, registroDe(estado, item.exercicioId))}
-      ${trocado ? html`<p class="exercicio-troca">No lugar de ${base?.nome}, que estava ocupado.</p>` : ''}
+      ${trocado ? html`<p class="exercicio-troca">No lugar de ${base?.nome}.</p>` : ''}
+      ${item.aMais ? html`<p class="exercicio-troca">Acrescentado hoje, fora do treino do plano.</p>` : ''}
       ${exercicio?.dica ? html`<p class="exercicio-dica">${exercicio.dica}</p>` : ''}
       ${notaDoAquecimento(item, exercicio)}
     </div>
@@ -839,6 +937,7 @@ export function aoSair() {
 
 export function depoisDeRenderizar(extras, ctx) {
   acompanharIntervalado();
+  ligarBuscaDeExercicio();
   // A tela se redesenha a cada toque, então o arrasto é religado a cada vez.
   ligarReordenacao(document.getElementById('ordem-dos-exercicios'), async (ordem) => {
     await ctx.alterar((estado) => reordenarItens(sessaoAtual(estado), ordem));
@@ -1013,6 +1112,57 @@ export const acoes = {
     if (trocou) avisar(`Agora: ${buscarExercicio(sessaoAtual(lerEstado())?.itens[i]?.exercicioId)?.nome ?? 'exercício trocado'}`);
   },
 
+  'escolher-troca'({ item }, ctx) {
+    escolha = { tipo: 'trocar', i: Number(item) };
+    ctx.render();
+    window.scrollTo(0, 0);
+  },
+
+  acrescentar(_dados, ctx) {
+    escolha = { tipo: 'acrescentar' };
+    ctx.render();
+    window.scrollTo(0, 0);
+  },
+
+  'fechar-escolha'(_dados, ctx) {
+    escolha = null;
+    ctx.render();
+  },
+
+  // Põe o exercício escolhido no lugar do cartão, ou no fim da lista.
+  async usar({ exercicio: exercicioId }, ctx) {
+    const pedido = escolha;
+    if (!pedido) return;
+    const feito = await ctx.alterar((estado) => {
+      const sessao = sessaoAtual(estado);
+      if (!sessao) return false;
+      if (pedido.tipo === 'trocar') return trocarExercicio(estado, sessao, pedido.i, exercicioId);
+      return acrescentarExercicio(estado, sessao, exercicioId);
+    });
+    escolha = null;
+    if (feito && pedido.tipo === 'acrescentar') {
+      const ultimo = (sessaoAtual(lerEstado())?.itens.length ?? 1) - 1;
+      cartoesAbertos.add(ultimo);
+      cartaoEmFoco = ultimo;
+    }
+    ctx.render({ rolar: pedido.tipo === 'acrescentar' });
+    const nome = buscarExercicio(exercicioId)?.nome ?? 'exercício';
+    if (feito) avisar(pedido.tipo === 'trocar' ? `Agora: ${nome}` : `${nome} entrou no treino`);
+    else avisar('Este exercício já está no treino');
+  },
+
+  async tirar({ item }, ctx) {
+    const i = Number(item);
+    const tirou = await ctx.alterar((estado) => tirarExercicioAMais(sessaoAtual(estado), i));
+    if (tirou) {
+      cartoesAbertos.delete(i);
+      detalhesAbertos.delete(i);
+      if (cartaoEmFoco === i) cartaoEmFoco = null;
+    }
+    ctx.render();
+    avisar(tirou ? 'Exercício tirado do treino' : 'Só dá para tirar um exercício acrescentado e ainda sem séries');
+  },
+
   async joelho({ item }, ctx) {
     const ok = await confirmar({
       titulo: 'Encerrar este exercício hoje?',
@@ -1117,4 +1267,27 @@ export async function aoMudar(evento, ctx) {
     ),
   );
   ctx.render();
+}
+
+// Filtro da lista de escolha, aplicado no próprio DOM: redesenhar a tela a
+// cada tecla perderia o foco do campo e a rolagem.
+function ligarBuscaDeExercicio() {
+  const busca = document.getElementById('busca-exercicio');
+  if (!busca) return;
+  busca.addEventListener('input', () => {
+    const procurado = busca.value.trim().toLowerCase();
+    let achou = 0;
+    for (const secao of document.querySelectorAll('.busca-secao')) {
+      let visiveis = 0;
+      for (const linha of secao.querySelectorAll('li[data-nome]')) {
+        const mostra = !procurado || linha.dataset.nome.includes(procurado);
+        linha.hidden = !mostra;
+        if (mostra) visiveis += 1;
+      }
+      secao.hidden = visiveis === 0;
+      achou += visiveis;
+    }
+    const vazio = document.querySelector('.busca-vazia');
+    if (vazio) vazio.hidden = achou > 0;
+  });
 }

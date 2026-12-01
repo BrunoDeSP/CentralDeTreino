@@ -44,6 +44,7 @@
   --anilha-f: #2F3640;  --sobre-f: #FFFFFF;
   --anilha-i: #6B46C1;  --sobre-i: #FFFFFF;
   --anilha-s: #0E7490;  --sobre-s: #FFFFFF;
+  --anilha-l: #9A5B2E;  --sobre-l: #FFFFFF;
 
   --fonte: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --raio: 12px;
@@ -100,6 +101,8 @@
 [data-anilha="f"] { --cor: var(--anilha-f); --cor-texto: var(--sobre-f); --anel: rgba(255, 255, 255, 0.3); }
 [data-anilha="i"] { --cor: var(--anilha-i); --cor-texto: var(--sobre-i); --anel: rgba(255, 255, 255, 0.4); }
 [data-anilha="s"] { --cor: var(--anilha-s); --cor-texto: var(--sobre-s); --anel: rgba(255, 255, 255, 0.4); }
+/* L: treino registrado à mão, feito fora do app. */
+[data-anilha="l"] { --cor: var(--anilha-l); --cor-texto: var(--sobre-l); --anel: rgba(255, 255, 255, 0.4); }
 
 /* --- Base ---------------------------------------------------------------- */
 
@@ -669,6 +672,99 @@ a {
   border: 2px solid var(--anilha-c);
   border-radius: var(--raio);
   background: var(--superficie);
+}
+
+/* --- Registrar treino feito fora do app ----------------------------------- */
+
+/* Os três caminhos da tela: cartões grandes, de toque fácil no celular. */
+.caminhos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caminho {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: var(--raio-g);
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.caminho-texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.caminho-titulo {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.caminho-sub {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Voltar que é botão, e não link: a escolha dos exercícios volta sem mudar
+   de rota, para a seleção não se perder. */
+.voltar--botao {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.busca {
+  margin: 1.25rem 0 0.5rem;
+}
+
+/* Exercício marcado na escolha, com o número da ordem em que foi tocado. */
+.escolha-marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 2px var(--linha-forte);
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lista-item--marcado .escolha-marca {
+  background: var(--tinta);
+  box-shadow: none;
+  color: var(--fundo);
+}
+
+.lista-item--marcado .lista-titulo {
+  color: var(--tinta);
+}
+
+/* Botão que fica grudado no fim da lista longa de exercícios. */
+.barra-acao {
+  position: sticky;
+  bottom: calc(var(--altura-abas) + 0.75rem);
+  margin-top: 1.5rem;
+  padding: 0.75rem 0;
+  background: linear-gradient(to top, var(--fundo) 65%, transparent);
 }
 
 /* --- Tela vazia ---------------------------------------------------------- */
@@ -2191,6 +2287,26 @@ button.serie-marca {
   font-variant-numeric: tabular-nums;
 }
 
+/* Exercício do plano que ainda não foi feito: o valor fica apagado, para a
+   lista continuar sendo lida pelo que já tem carga. */
+.lista-item--novo .lista-valor {
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.selo-alternativa {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 1.5px var(--linha-forte);
+  color: var(--tinta-suave);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
 /* --- Hábitos: cores ------------------------------------------------------ */
 
 :root {
@@ -3103,6 +3219,13 @@ button.dia--feito:active {
   border-radius: var(--raio-g);
   background: var(--superficie);
   box-shadow: var(--sombra-1);
+}
+
+/* Cartão que é só um parágrafo (a dica de execução de um exercício). */
+.cartao--texto {
+  margin: 0;
+  color: var(--tinta-suave);
+  line-height: 1.5;
 }
 
 .destaques {

@@ -1,7 +1,7 @@
 import { montarTreinos, montarExtra } from './gerador.js';
 import { prontidao, inicioDaFase, pausaLonga } from './prontidao.js';
 import { CONFIG } from '../config.js';
-import { FASES, OPCOES, DIAS_A_MAIS, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
+import { FASES, OPCOES, DIAS_A_MAIS, DESCANSO, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
 import { regras } from '../planos/index.js';
 import { hojeISO, somarDias, diferencaDias, dataCurta } from '../util/datas.js';
 
@@ -167,7 +167,9 @@ export function resumoDaSemana(ciclo, data = hojeISO()) {
   const meta = ciclo.diasPorSemana;
   const doPlano = feitas.filter((sessao) => !sessao.extra).length;
   const feitosIds = new Set(feitas.map((sessao) => sessao.treinoId));
-  const adicionados = (ciclo.extras ?? []).filter((treino) => treino.extra?.semana === semana.numero);
+  // Só os dias a mais do plano entram nesta conta: um treino registrado à
+  // mão não consome a ordem dos dias a mais nem fica pendente.
+  const adicionados = (ciclo.extras ?? []).filter((treino) => treino.extra?.semana === semana.numero && !treino.extra?.livre);
   const pendente = adicionados.find((treino) => !feitosIds.has(treino.id)) ?? null;
   const completa = doPlano >= meta;
   const cheia = feitas.length >= MAXIMO_DE_TREINOS_NA_SEMANA || adicionados.length >= (DIAS_A_MAIS[meta] ?? []).length;
@@ -215,6 +217,69 @@ export function adicionarTreino(ciclo, data = hojeISO()) {
   ciclo.extras ??= [];
   ciclo.extras.push(treino);
   return treino;
+}
+
+// --- Treino feito fora do app --------------------------------------------------
+
+// Um treino que aconteceu fora do app (com outra pessoa, em outra academia).
+// Ele entra como dia a mais: não mexe em qual treino vem agora e conta como
+// dia treinado, planejado e feito. Vive em ciclo.extras, como os outros dias
+// a mais, só que marcado com `livre` — por isso não consome a ordem dos dias
+// a mais do plano.
+//
+// Com exercícios, ele vira um treino normal na tela: cartões com séries,
+// carga e repetições. Sem exercícios, é só o registro do dia.
+export const LETRA_DO_TREINO_LIVRE = 'L';
+
+export function criarTreinoLivre(ciclo, { nome, foco, letra = LETRA_DO_TREINO_LIVRE, exercicios = [], origem = null, cardio = null }, data = hojeISO()) {
+  limparTreinosLivresSoltos(ciclo);
+  const treino = {
+    id: novoId('livre'),
+    letra,
+    nome,
+    foco,
+    modelo: origem,
+    tipo: exercicios.length ? 'musculacao' : 'cardio',
+    formato: 'series',
+    voltas: null,
+    descanso: DESCANSO,
+    aquecimento: null,
+    cardio,
+    exercicios,
+    extra: { semana: semanaDoCiclo(ciclo, data).numero, posicao: null, grupo: null, origem, livre: true },
+  };
+  ciclo.extras ??= [];
+  ciclo.extras.push(treino);
+  return treino;
+}
+
+// Cópia de um treino do ciclo, para registrar que você fez justamente ele
+// fora do app. Mantém a letra e os exercícios do original.
+export function copiarTreinoDoCiclo(ciclo, treinoId, data = hojeISO()) {
+  const base = ciclo.treinos.find((treino) => treino.id === treinoId);
+  if (!base) return null;
+  return criarTreinoLivre(ciclo, {
+    nome: base.nome,
+    foco: base.foco,
+    letra: base.letra ?? base.id,
+    exercicios: base.exercicios.map((item) => ({ ...item, alvo: { ...item.alvo } })),
+    origem: base.modelo ?? null,
+    cardio: base.cardio ? { ...base.cardio } : null,
+  }, data);
+}
+
+// "Só treinei": registra o dia, sem exercício nenhum.
+export function registrarDiaTreinado(ciclo, { nome = 'Treino fora do app', foco = 'Registrado sem exercícios' } = {}, data = hojeISO()) {
+  const treino = criarTreinoLivre(ciclo, { nome, foco }, data);
+  return { treino, sessao: concluirTreino(ciclo, treino.id, data) };
+}
+
+// Treino registrado à mão que ficou sem nenhuma sessão (o registro foi
+// cancelado no meio): sai da lista, para não aparecer no histórico vazio.
+export function limparTreinosLivresSoltos(ciclo) {
+  if (!ciclo?.extras?.length) return;
+  const comSessao = new Set(ciclo.sessoes.map((sessao) => sessao.treinoId));
+  ciclo.extras = ciclo.extras.filter((treino) => !treino.extra?.livre || comSessao.has(treino.id));
 }
 
 // "Desfazer" logo depois de adicionar. Só tira o dia se ele ainda não foi feito.

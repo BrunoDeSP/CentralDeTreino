@@ -177,6 +177,75 @@ function seriesDaFase(base, fase, { principal, reforco }) {
   return comReforco;
 }
 
+// --- Exercício fora do treino montado ------------------------------------------
+
+// Todas as chaves de treino que o plano pode montar: a sequência de cada
+// opção de dias, os dias a mais e os grupos que entram como dia a mais.
+let chavesDoPlano = null;
+
+function chavesDeTreino() {
+  chavesDoPlano ??= [...new Set([
+    ...Object.values(OPCOES).flatMap((opcao) => opcao.sequencia),
+    ...Object.values(DIAS_A_MAIS).flat().map((item) => item.chave).filter(Boolean),
+    ...Object.values(GRUPOS_A_MAIS).flatMap((grupo) => grupo.chaves),
+  ])];
+  return chavesDoPlano;
+}
+
+function todasAsLinhas() {
+  return chavesDeTreino().flatMap((chave) => linhasDoTreino(chave));
+}
+
+// Quantas séries e qual faixa o plano usa para um exercício, mesmo quando ele
+// entra fora do treino montado: trocado no dia, acrescentado na hora ou
+// escolhido na tela de registrar um treino feito fora do app.
+//
+// Quem aparece numa linha do plano usa a linha dele. Quem não aparece (as
+// alternativas) herda o número de séries de quem ele substitui e pega a faixa
+// da dose mais comum do plano para o tipo dele: um isolado não deve entrar com
+// a faixa de 8 a 12 do composto que ele substituiu.
+export function doseSugerida(exercicioId) {
+  const exercicio = buscarExercicio(exercicioId);
+  const medida = exercicio?.medida === 'segundos' ? 'segundos' : 'reps';
+  const comum = doseComumDoTipo(exercicio?.tipo, medida);
+  const propria = daLinhaDoPlano(exercicioId);
+  const linha = propria ?? { series: seriesDoPrincipal(exercicioId) ?? comum.series, min: comum.min, max: comum.max };
+  const alvo = exercicio?.alvo ?? { min: linha.min, max: linha.max, medida };
+  return {
+    exercicioId,
+    series: linha.series,
+    alvo: { min: alvo.min, max: alvo.max, medida: alvo.medida ?? medida },
+  };
+}
+
+function daLinhaDoPlano(exercicioId) {
+  return todasAsLinhas().find((linha) => linha.id === exercicioId || linha.semana5 === exercicioId) ?? null;
+}
+
+// Séries da linha do exercício de quem este é alternativa.
+function seriesDoPrincipal(exercicioId) {
+  return todasAsLinhas().find((linha) => buscarExercicio(linha.id)?.alternativa === exercicioId)?.series ?? null;
+}
+
+// A dose que mais aparece no plano para exercícios do mesmo tipo e medida.
+// Só chega aqui quem não entra em nenhum treino, nem como alternativa.
+function doseComumDoTipo(tipo, medida) {
+  const contagem = new Map();
+  for (const linha of todasAsLinhas()) {
+    const exercicio = buscarExercicio(linha.id);
+    if (!exercicio || exercicio.tipo !== tipo) continue;
+    if ((exercicio.medida === 'segundos' ? 'segundos' : 'reps') !== medida) continue;
+    const chave = `${linha.series}|${linha.min}|${linha.max}`;
+    contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
+  }
+  const maisComum = [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (maisComum) {
+    const [series, min, max] = maisComum.split('|').map(Number);
+    return { series, min, max };
+  }
+  return medida === 'segundos' ? { series: 2, min: 20, max: 30 } : { series: 3, min: 10, max: 12 };
+}
+
 // Prévia usada na tela de novo ciclo.
 export function resumoDoModelo(diasPorSemana) {
   const opcao = OPCOES[diasPorSemana];

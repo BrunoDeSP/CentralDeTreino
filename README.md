@@ -48,6 +48,9 @@ No código, essa escolha se chama perfil.
 - **Cartão da fase (Início):** o caminho para a próxima fase, com os 5
   critérios marcados como cumpridos ou não, o que falta em cada um e o botão
   de montar o ciclo novo quando tudo fecha.
+- **Registrar treino feito fora (Início):** para o dia em que você treinou com
+  outra pessoa ou em outra academia. Dá para escolher os exercícios, copiar um
+  treino do ciclo ou só marcar o dia. Ver "Treino feito fora do app".
 - **Ordem do rodízio, na mão:** na tela Ciclo, os treinos são cartões que
   arrastam pelo pegador (≡), de cima para baixo. A ordem da lista é a ordem
   em que eles se repetem. Mudar um de lugar nunca troca sozinho qual é o
@@ -98,10 +101,15 @@ No código, essa escolha se chama perfil.
   Abaixo, 4 meses de cada hábito em quadradinhos, como no GitHub (cada coluna
   é uma semana, as linhas vão de segunda a domingo), com os dias feitos em
   verde e troca de mês.
-- **Exercícios (aba):** os exercícios já feitos, separados em Inferiores,
-  Superiores, Core e Cardio, com a carga atual e quantas vezes você fez cada
-  um. A página de cada exercício tem o gráfico da evolução, quantas vezes você
-  fez com cada carga e o histórico com as séries.
+- **Exercícios (aba):** o plano inteiro, separado em Inferiores, Superiores,
+  Core e Cardio — não precisa ter feito o exercício para ele aparecer. Os que
+  você já fez mostram a carga atual e quantas vezes; os que ainda não, a dose
+  que o plano sugere (ex.: 3 × 8–12). As alternativas vêm marcadas: elas não
+  entram nos treinos montados, só pela troca no dia. Quem saiu do plano
+  continua na lista enquanto tiver histórico.
+  A página de cada exercício tem o gráfico da evolução, quantas vezes você fez
+  com cada carga e o histórico com as séries; sem nenhum treino ainda, ela
+  mostra a dose, a dica de execução e a alternativa.
 - **Cardio:** registrado no fim do treino (tipo e minutos). É opcional e não
   conta nas séries.
 - **Configurações (engrenagem):** tempo de pausa, comportamento durante o
@@ -328,6 +336,47 @@ carga do agachamento parou de variar entre a 3ª e a 4ª sessão (Silva-Batista
 2011). A semana leve costuma vir a cada 4 a 6 semanas (Bell 2023, Rogerson
 2024).
 
+## Treino feito fora do app
+
+O botão **Registrar treino feito fora**, no Início, abre três caminhos:
+
+| Caminho                    | O que acontece                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| Escolher os exercícios     | Você marca o que fez (com busca por nome) e o app monta um treino normal, com cartões de séries, carga e repetições |
+| Usar um treino do plano    | Uma cópia de um treino do ciclo, já com os exercícios, mantendo a letra e a cor dele |
+| Só marcar que treinei      | Registra o dia, sem exercício nenhum. Nenhuma carga muda                           |
+
+Em todos os casos ele entra como **dia a mais**:
+
+- **não mexe em qual treino vem agora** — o treino do plano continua na fila,
+  no lugar em que estava;
+- conta como dia treinado no hábito Treinos e na constância, nos dois lados
+  (planejado e feito), como qualquer dia a mais;
+- **não** consome a ordem dos dias a mais do plano: o botão "Adicionar treino"
+  continua oferecendo o mesmo de antes;
+- aparece no histórico do Ciclo com a anilha **L** (marrom) e a marca "dia a
+  mais". Quando é cópia de um treino do plano, mantém a anilha do original.
+
+Cancelar o registro no meio não deixa nada para trás.
+
+## Trocar e acrescentar exercício no dia
+
+Dentro do treino em andamento, com o cartão aberto e antes da 1ª série:
+
+- **Fiz outro no lugar** abre a lista do plano inteiro (liberados e
+  alternativas), com busca por nome e a alternativa do plano em destaque no
+  alto. Serve para o dia em que você fez outro exercício: ele conta
+  normalmente, com a carga que você já tem registrada para ele.
+- **Aparelho ocupado? Trocar por X** continua como atalho de um toque para a
+  alternativa do plano, e **Voltar para X** desfaz.
+- **Fiz mais um exercício**, no fim da lista, acrescenta um que não estava no
+  treino. Ele entra com a dose do plano, abre o cartão na hora e tem um botão
+  **Tirar do treino** enquanto estiver em branco.
+
+O número de séries é sempre o do dia (a fase já ajustou); a faixa de
+repetições vem do exercício que entra, para um isolado não herdar a faixa do
+composto que ele substituiu.
+
 ## Progressão de carga
 
 - Cada exercício tem uma meta de repetições (ex.: 10 a 12).
@@ -400,6 +449,7 @@ central-de-treino/
     │   ├── habito.js           criar e editar um hábito
     │   ├── sessao.js           treino em andamento
     │   ├── novo-ciclo.js       escolher a fase e os dias por semana
+    │   ├── registrar.js        registrar um treino feito fora do app
     │   ├── ciclo.js            treinos, histórico, cargas atuais
     │   ├── treino.js           ficha de qualquer treino do ciclo
     │   ├── configuracoes.js    pausa, opções do treino e dados
@@ -477,6 +527,18 @@ node testes/conferir-prontidao.mjs hipertrofia .
 
 O mesmo com `emagrecimento`.
 
+### Registrar, trocar e acrescentar
+
+Confere o treino feito fora do app (que não pode mexer na fila nem consumir a
+ordem dos dias a mais), a troca por qualquer exercício do plano, o acréscimo
+de um exercício no dia e a lista cheia da aba Exercícios:
+
+```
+node testes/conferir-registro.mjs hipertrofia .
+```
+
+O mesmo com `emagrecimento`.
+
 ## Publicar e atualizar no GitHub Pages
 
 - **Primeira vez:** envie os arquivos mantendo as pastas, com o `index.html`
@@ -507,6 +569,9 @@ O mesmo com `emagrecimento`.
 | O que muda de um plano para o outro                  | `js/planos/<perfil>/regras.js` |
 | Tempo mínimo e critérios que fecham a fase           | `js/planos/<perfil>/regras.js` |
 | A conta dos critérios de prontidão                   | `js/treino/prontidao.js`   |
+| Dose de um exercício que entra fora do treino montado | `js/treino/gerador.js`    |
+| Registro de um treino feito fora do app              | `js/treino/regras-do-ciclo.js` |
+| Trocar e acrescentar exercício no dia                | `js/treino/sessao.js`      |
 | Regra das séries de aquecimento                      | `js/treino/aquecimento.js` |
 | Ordem dos cartões do treino em andamento             | `js/treino/sessao.js`      |
 | Arrasto das listas que se reordenam                  | `js/ui/reordenar.js`       |

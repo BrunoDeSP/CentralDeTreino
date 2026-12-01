@@ -147,6 +147,28 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
     com a dica do plano.
   - A pessoa pode avançar antes da hora; o app só mostra um aviso.
   - Detalhes e os critérios em tabela: `docs/fases-e-maquinas.md`.
+- **Treino feito fora do app** (`#/registrar`, botão "Registrar treino feito
+  fora" no Início): para o dia em que você treinou com outra pessoa ou em
+  outra academia. Três caminhos: escolher os exercícios, copiar um treino do
+  ciclo ou só marcar o dia. Nos dois primeiros, vira uma sessão normal, com
+  cartões de séries e progressão.
+  - Ele entra como **dia a mais**: vive em `ciclo.extras` com
+    `extra.livre: true`, **não mexe em `ciclo.proximo`** e conta na constância
+    nos dois lados (planejado e feito), como qualquer dia a mais.
+  - O `livre` existe para ele **não** consumir a ordem dos dias a mais do
+    plano (`DIAS_A_MAIS`) nem ficar pendente em `resumoDaSemana`.
+  - Cancelar o registro no meio apaga o treino solto
+    (`limparTreinosLivresSoltos`).
+- **Trocar e acrescentar exercício no treino em andamento**: o botão "Fiz
+  outro no lugar" abre a lista do plano inteiro (liberados e alternativas);
+  "Aparelho ocupado?" continua como atalho para a alternativa. "Fiz mais um
+  exercício" acrescenta um que não estava no treino, marcado com `aMais` e com
+  um botão para tirar. A troca só vale antes da 1ª série válida.
+  - A dose de quem entra vem de `doseSugerida` (`js/treino/gerador.js`): a
+    linha do plano em que ele aparece; se não aparece, as séries de quem ele
+    substitui e a faixa mais comum do plano para o tipo dele. Assim um isolado
+    não entra com a faixa de 8 a 12 do composto que ele trocou.
+  - O número de séries é sempre o do dia, para a fase não ser desfeita.
 - **Exercício que sai do plano** fica com `status: 'fora'` e `contaComo`
   apontando para quem ocupou o lugar dele. O histórico e as cargas continuam
   salvos, e os treinos antigos contam como prática do novo (mas não como carga
@@ -160,6 +182,10 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
 - **Check-up médico** (Configurações): libera o intervalado nos dois planos.
 - **Alternativa por exercício**, para quando o aparelho estiver ocupado, com
   carga própria.
+- **Aba Exercícios**: lista o plano inteiro, feito ou não — os `liberado`, os
+  `alternativa` (marcados como tal) e qualquer um com histórico, inclusive os
+  que saíram. Quem já foi feito mostra a carga atual; quem não, a dose do
+  plano. O mesmo vale para os aparelhos de cardio liberados.
 - **Carga registrada por exercício** vale para qualquer ciclo e treino, dentro
   do perfil.
 - **Ordem do rodízio** (`js/treino/regras-do-ciclo.js`): a ordem de
