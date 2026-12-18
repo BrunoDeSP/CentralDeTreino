@@ -25,6 +25,11 @@ import {
 // 4); semana leve = metade das séries da 3ª fase. Os exercícios do campo
 // "semana5" só aparecem a partir da Construção; antes disso vale o exercício
 // da linha (só o plano de hipertrofia usa isso).
+//
+// A faixa de repetições é a da linha, menos num caso: nos treinos das opções de
+// dias que marcam faixaCurtaNaHipertrofia, os principais do plano
+// (regras.principaisDeFaixaCurta) vão para a faixa curta na 3ª fase — 6 a 10 no
+// plano de hipertrofia, nenhuma no de emagrecimento.
 
 // Cada treino da semana leva a cor de uma anilha olímpica, na ordem em que
 // aparece: A vermelha, B azul, C amarela, D verde, E branca, F preta. Os dias
@@ -36,6 +41,19 @@ const letraDaPosicao = (posicao) => LETRAS[Math.min(posicao, LETRAS.length - 1)]
 // A letra sai do modelo quando ele tem uma (plano de emagrecimento, em que o
 // Treino E é sempre o E); se não tem, sai da posição na semana (hipertrofia).
 const letraDoModelo = (chave, posicao) => buscarModelo(chave)?.letra ?? letraDaPosicao(posicao);
+
+// Treinos que usam a faixa curta dos principais na 3ª fase: os das opções de
+// dias marcadas com faixaCurtaNaHipertrofia. Vai pela chave do treino, e não
+// pelo total de dias da semana: um Inferior A que entra como dia a mais de uma
+// semana de 4 dias não vira treino de 5 dias por causa disso.
+let chavesDeFaixaCurta = null;
+
+function comFaixaCurta(chave) {
+  chavesDeFaixaCurta ??= new Set(Object.values(OPCOES)
+    .filter((opcao) => opcao.faixaCurtaNaHipertrofia)
+    .flatMap((opcao) => opcao.sequencia));
+  return chavesDeFaixaCurta.has(chave);
+}
 
 export function montarTreinos({ diasPorSemana, fase = 'construcao' }) {
   const opcao = OPCOES[diasPorSemana];
@@ -54,6 +72,7 @@ export function montarTreinos({ diasPorSemana, fase = 'construcao' }) {
         fase,
         intervalado: intervaladoDoTreino(chave, opcao, fase),
         maisSeries: opcao.maisSeries ?? 0,
+        faixaCurta: comFaixaCurta(chave),
       }),
     };
   });
@@ -99,6 +118,7 @@ export function montarExtra({ diasPorSemana, fase = 'construcao', posicao, seman
       fase,
       intervalado,
       maisSeries: opcaoDoTotal?.maisSeries ?? 0,
+      faixaCurta: comFaixaCurta(chave),
     }),
     extra: { semana, posicao, grupo, origem: chave },
   };
@@ -122,7 +142,8 @@ function intervaladoDoTreino(chave, opcao, fase) {
 // - versao: dias por semana cujas linhas valem (com 5 ou 6, as linhas "so4" saem).
 // - dias: dias por semana, que decidem o aquecimento geral e os minutos do cardio no fim.
 // - maisSeries: quantos exercícios do começo levam 1 série a mais.
-function montarConteudo(chave, { versao, dias, fase, intervalado, maisSeries = 0 }) {
+// - faixaCurta: a opção de dias usa a faixa curta dos principais na 3ª fase.
+function montarConteudo(chave, { versao, dias, fase, intervalado, maisSeries = 0, faixaCurta = false }) {
   const modelo = buscarModelo(chave);
   const diaDeCardio = DIAS_DE_CARDIO[chave] ?? null;
   const linhas = linhasDoTreino(chave).filter((linha) => !(linha.so4 && versao >= 5));
@@ -133,10 +154,11 @@ function montarConteudo(chave, { versao, dias, fase, intervalado, maisSeries = 0
     const ehComposto = exercicio?.tipo === 'composto';
     const principal = ehComposto && compostos < regras.compostosQueGanhamSerie;
     if (ehComposto) compostos += 1;
+    const faixa = faixaDaFase(linha, exercicioId, fase, faixaCurta);
     return {
       exercicioId,
       series: seriesDaFase(linha.series, fase, { principal, reforco: ordem < maisSeries }),
-      alvo: { min: linha.min, max: linha.max, medida: exercicio?.medida === 'segundos' ? 'segundos' : 'reps' },
+      alvo: { min: faixa.min, max: faixa.max, medida: exercicio?.medida === 'segundos' ? 'segundos' : 'reps' },
     };
   });
 
@@ -166,6 +188,15 @@ function montarConteudo(chave, { versao, dias, fase, intervalado, maisSeries = 0
     },
     exercicios,
   };
+}
+
+// Faixa de repetições da linha. Na 3ª fase, os principais do plano podem ir
+// para a faixa curta (6 a 10, em vez de 8 a 12), quando a opção de dias pede.
+// Nas outras fases e nas outras opções, vale a faixa da linha.
+function faixaDaFase(linha, exercicioId, fase, faixaCurta) {
+  const curta = regras.faixaCurta;
+  if (!faixaCurta || fase !== 'consolidacao' || !curta) return linha;
+  return (regras.principaisDeFaixaCurta ?? []).includes(exercicioId) ? curta : linha;
 }
 
 function seriesDaFase(base, fase, { principal, reforco }) {

@@ -9,9 +9,11 @@ import { buscarExercicio } from '../dados/exercicios.js';
 // carga registrada do exercício — por isso ficam em `item.aquecimento`, fora de
 // `item.series`, que é o que a progressão lê.
 //
-// Quem aquece: o primeiro composto de cada região (inferior e superior) do
-// treino do dia. Não é um exercício fixo: como os treinos giram e a fase troca
-// alguns exercícios na Construção, o exercício aquecido muda junto.
+// Quem aquece: o primeiro exercício de cada região (inferior, superior e core)
+// do treino do dia, seja ele composto ou isolado. Não é um exercício fixo: como
+// os treinos giram, a fase troca alguns na Construção e a ordem pode mudar no
+// meio do treino, o exercício aquecido muda junto. Quem decide isso na sessão é
+// ajustarAquecimento, em js/treino/sessao.js.
 
 // Séries por fase: 1 a ~50% na Readaptação e na semana de alívio; 2 (~50% e
 // ~80%) na Construção e na Hipertrofia.
@@ -23,8 +25,16 @@ const POR_FASE = {
 };
 
 // Sem carga para calcular (peso do corpo, barra assistida ou primeira vez no
-// exercício): 1 série fácil de 5 a 6 repetições.
-export const REPS_SEM_CARGA = { min: 5, max: 6 };
+// exercício): 1 série fácil. Nos exercícios medidos em segundos, como a
+// prancha, a série fácil também é em segundos — metade do tempo das válidas.
+export const DOSE_SEM_CARGA = {
+  reps: { min: 5, max: 6 },
+  segundos: { min: 15, max: 20 },
+};
+
+export function doseSemCarga(exercicio) {
+  return exercicio?.medida === 'segundos' ? DOSE_SEM_CARGA.segundos : DOSE_SEM_CARGA.reps;
+}
 
 // Entre as séries de aquecimento, cerca de 1 min. Da última até a 1ª válida
 // vale a pausa normal das Configurações.
@@ -39,16 +49,26 @@ export function quantasDeAquecimento(fase, comCarga = true) {
   return comCarga ? (POR_FASE[fase] ?? POR_FASE.construcao).length : 1;
 }
 
-// Índices dos exercícios que recebem aquecimento: o 1º composto de inferiores
-// e o 1º de superiores. Isolados e core não aquecem — o composto anterior já
-// aqueceu a região.
+// As regiões que ganham um aquecimento cada, uma vez por treino. O exercício
+// que abre a região aquece; os seguintes não, porque ela já está aquecida.
+export const REGIOES_QUE_AQUECEM = ['inferiores', 'superiores', 'core'];
+
+// A região de aquecimento de um exercício, ou null quando ele não entra na
+// conta. O tipo não importa: isolado que abre a região aquece igual.
+export function regiaoDoAquecimento(exercicio) {
+  return REGIOES_QUE_AQUECEM.includes(exercicio?.regiao) ? exercicio.regiao : null;
+}
+
+// Índices dos exercícios que recebem aquecimento, na ordem dada: o 1º de cada
+// região. Serve para a prévia do treino montado; na sessão, quem decide é o
+// ajustarAquecimento, que leva em conta a ordem do dia e o que já foi feito.
 export function indicesComAquecimento(exercicioIds) {
-  const regioes = new Set(['inferiores', 'superiores']);
+  const regioes = new Set(REGIOES_QUE_AQUECEM);
   const indices = [];
   exercicioIds.forEach((id, i) => {
-    const exercicio = buscarExercicio(id);
-    if (exercicio?.tipo !== 'composto' || !regioes.has(exercicio.regiao)) return;
-    regioes.delete(exercicio.regiao);
+    const regiao = regiaoDoAquecimento(buscarExercicio(id));
+    if (!regiao || !regioes.has(regiao)) return;
+    regioes.delete(regiao);
     indices.push(i);
   });
   return indices;
@@ -66,7 +86,7 @@ export function cargaDeAquecimento(carga, percentual, incremento) {
 export function seriesDeAquecimento({ exercicio, carga, fase }) {
   if (!exercicio) return [];
   if (!temCargaDeTrabalho(exercicio, carga)) {
-    return [{ carga: null, reps: REPS_SEM_CARGA.min, feita: false, percentual: null }];
+    return [{ carga: null, reps: doseSemCarga(exercicio).min, feita: false, percentual: null }];
   }
   return (POR_FASE[fase] ?? POR_FASE.construcao).map(({ percentual, reps }) => ({
     carga: cargaDeAquecimento(carga, percentual, exercicio.incremento),

@@ -209,20 +209,28 @@ deste repositório, porque tem dados pessoais; o resumo das regras que o site
 aplica está no `CLAUDE.md`.
 
 - **Exercícios** (`exercicios.js`): os do plano, cada um com a dica de
-  execução e uma alternativa para quando o aparelho estiver ocupado. Só
-  máquinas, smith e polia: nada de halter nem barra livre, e o smith conta
-  como máquina, porque a barra corre guiada. O `status` decide o que entra:
-  `liberado` vai para os treinos, `alternativa` só aparece pela troca,
-  `testar` e `fora` não entram. Os que saíram ficaram como `fora`, com
-  `contaComo` apontando para quem ocupou o lugar, para o histórico não sumir.
-  Os degraus de carga seguem a regra do plano: 1 a 2 kg em braço e ombro,
-  2,5 a 5 kg nos compostos de perna.
+  execução e uma alternativa para quando o aparelho estiver ocupado. Máquinas,
+  smith e polia, menos nos superiores do treino de 5 dias, que usam halter e
+  barra; o smith conta como máquina, porque a barra corre guiada. O `status`
+  decide o que entra: `liberado` vai para os treinos, `alternativa` só aparece
+  pela troca, `testar` e `fora` não entram. **Nenhum exercício sai do banco:**
+  quem deixa de estar num treino fica como `alternativa`, para aparecer em
+  "Fiz outro no lugar", com `contaComo` apontando para quem ocupou o lugar.
+  `fora` é só para o aparelho que a academia não tem. Os degraus de carga
+  seguem a regra do plano: 1 a 2 kg em braço e ombro, 2,5 a 5 kg nos compostos
+  de perna.
 - **Treinos por dias** (`modelos.js`): 1 dia = Treino único; 2 e 3 dias =
   corpo inteiro (A, B e C); 4 dias = Inferior A, Superior A, Inferior B e
-  Superior B; 5 dias = Superior A, Inferior A, Empurrar B, Puxar B e Pernas B;
-  6 dias = Empurrar, Puxar e Pernas, A e B. Cada treino da semana leva a cor
-  de uma anilha pela ordem em que aparece (A vermelha a F preta), e os dias a
-  mais continuam a sequência, então a semana nunca repete uma cor.
+  Superior B; 5 dias = Empurrar, Puxar, Pernas, Superior e Inferior, com pesos
+  livres nos superiores; 6 dias = Empurrar, Puxar e Pernas, A e B. Cada treino
+  da semana leva a cor de uma anilha pela ordem em que aparece (A vermelha a F
+  preta), e os dias a mais continuam a sequência, então a semana nunca repete
+  uma cor.
+- **Faixa curta dos principais:** na opção de 5 dias, na Hipertrofia, o supino
+  reto com barra, a remada curvada com barra, o agachamento no smith e o stiff
+  no smith vão para 6 a 10 repetições. A lista é `principaisDeFaixaCurta` no
+  `regras.js`, e quem liga isso é o campo `faixaCurtaNaHipertrofia` da opção de
+  dias. Nas outras fases e nas outras opções, 8 a 12.
 - **Exercícios que só entram na Construção**: búlgaro no smith, supino no
   smith e barra fixa assistida. Na Readaptação, a linha do treino usa a versão
   de entrada (agachamento no smith, supino na máquina e puxada frente) e a
@@ -231,10 +239,19 @@ aplica está no `CLAUDE.md`.
 - **Séries de aquecimento** (`js/treino/aquecimento.js`, só neste plano):
   séries **extras**,
   antes das válidas do mesmo exercício. As válidas continuam com 100% da carga.
-  - **Quem aquece:** o 1º composto de cada região (inferior e superior) do
-    treino do dia. Não é exercício fixo: como os treinos giram e a fase troca
-    alguns na Construção, o exercício aquecido muda junto. Isolados e core não
-    aquecem — o composto anterior já aqueceu a região.
+  - **Quem aquece:** o 1º exercício de cada região (inferior, superior e core)
+    do treino do dia, seja ele composto ou isolado. Não é exercício fixo: como
+    os treinos giram e a fase troca alguns na Construção, o exercício aquecido
+    muda junto. Do 2º da região em diante não aquece — o primeiro já aqueceu a
+    região.
+  - **A ordem do dia manda.** Se o aparelho estiver ocupado e você arrastar
+    outro para cima, ou trocar o primeiro por outro exercício, o aquecimento
+    vai junto: ele é de quem abre a região hoje, qualquer que seja. O que você
+    já marcou não some — se já começou a aquecer numa região, o aquecimento
+    fica onde está, e quem subiu depois não ganha outro. Exercício já fechado
+    também não ganha aquecimento novo.
+  - **Medido em segundos** (prancha): a série fácil é de 15 a 20 s, bem abaixo
+    do tempo das válidas.
   - **Quantas:** 1 série a ~50% × 8 na Readaptação e na semana de alívio;
     2 séries, a ~50% × 8 e ~80% × 5, na Construção e na Hipertrofia.
   - **Carga:** percentual × carga de trabalho do dia, arredondada para baixo no
@@ -363,10 +380,18 @@ Cancelar o registro no meio não deixa nada para trás.
 
 Dentro do treino em andamento, com o cartão aberto e antes da 1ª série:
 
-- **Fiz outro no lugar** abre a lista do plano inteiro (liberados e
-  alternativas), com busca por nome e a alternativa do plano em destaque no
-  alto. Serve para o dia em que você fez outro exercício: ele conta
-  normalmente, com a carga que você já tem registrada para ele.
+- **Fiz outro no lugar** abre o banco inteiro (liberados e alternativas),
+  inclusive exercícios que não estão mais no plano, com busca por nome. Serve
+  para o dia em que você fez outro exercício: ele conta normalmente, com a
+  carga que você já tem registrada para ele.
+  - A lista vem na ordem da troca: a alternativa do plano em destaque no alto,
+    depois o mesmo grupo de quem está saindo (Peito, Costas…), o resto da
+    região dele e por último as outras regiões.
+  - Ficam de fora os exercícios que já estão no treino do dia, para o treino
+    não repetir o mesmo movimento, e os que a academia não tem.
+  - A troca vale só para aquela sessão: na próxima vez, o treino volta com o
+    exercício do plano. A carga fica no exercício que você fez; o treino conta
+    como prática do exercício do plano, na prontidão da fase.
 - **Aparelho ocupado? Trocar por X** continua como atalho de um toque para a
   alternativa do plano, e **Voltar para X** desfaz.
 - **Fiz mais um exercício**, no fim da lista, acrescenta um que não estava no
@@ -439,7 +464,7 @@ central-de-treino/
     │   ├── aquecimento.js      quem aquece, quantas séries e com qual carga
     │   ├── regras-do-ciclo.js  ciclo, fila, constância e sugestão da próxima fase
     │   ├── prontidao.js        os critérios que fecham a fase
-    │   ├── sessao.js           treino em andamento (séries, ordem dos cartões, cardio, pausa, finalizar)
+    │   ├── sessao.js           treino em andamento (séries, troca de exercício, ordem dos cartões, cardio, pausa, finalizar)
     │   ├── historico.js        histórico de cada exercício, para a aba Exercícios
     │   └── progressao.js       regras da progressão de carga
     ├── telas/
@@ -504,15 +529,33 @@ Gere a referência de novo por cima do arquivo do plano:
 node testes/gerar-referencia.mjs . testes/referencia-emagrecimento.json emagrecimento
 ```
 
-### Só máquinas, smith e polia
+### Banco de exercícios
 
-Confere o banco de exercícios e os treinos dos dois planos: nada de halter nem
-barra livre, toda linha aponta para um exercício liberado, toda alternativa
-existe e todo `contaComo` aponta para quem ocupou o lugar.
+Confere o banco e os treinos dos dois planos: toda linha aponta para um
+exercício liberado, toda alternativa existe, todo `contaComo` aponta para quem
+ocupou o lugar, nenhum banco tem dois exercícios com o mesmo nome e os nomes
+dos exercícios de polia seguem a regra (posição, acessório, "um braço"). Halter
+e barra só nos treinos de 5 dias do Bruno; em qualquer outro treino dos dois
+planos, nada de peso livre.
 
 ```
 node testes/conferir-maquinas.mjs .
 ```
+
+### Treino de 5 dias e troca livre
+
+Confere a opção de 5 dias do Bruno — as 5 tabelas do documento na Hipertrofia,
+as séries de cada fase, o volume da semana por músculo e nenhuma alternativa
+no mesmo treino do exercício dela — e a troca por outro exercício do banco: o
+que a lista mostra, onde a carga fica e a prática que continua contando para o
+exercício do plano.
+
+```
+node testes/conferir-5-dias.mjs .
+```
+
+Só o plano de hipertrofia tem treino de 5 dias com pesos livres, então este
+roda só nele.
 
 ### Fases por prontidão
 

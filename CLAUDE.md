@@ -50,6 +50,8 @@ Regras da arquitetura, para não quebrar um plano ao mexer no outro:
   | `cardioPadrao`             | bike                       | esteira                  |
   | `lembretesDoProximoCiclo`  | os lembretes de cada plano | os de cada plano         |
   | `prontidao`                | mínimo de 4 semanas na 1ª  | mínimo de 3 na 1ª        |
+  | `principaisDeFaixaCurta`   | nenhum                     | 6 ids, 6–10 na 3ª fase   |
+  | `faixaCurta`               | `null`                     | 6 a 10 repetições        |
 
 - **Os treinos são identificados por chave** (`inteiro-a`, `inferior-a`,
   `cardio-core`…). A letra da anilha sai de `modelo.letra` quando o plano tem
@@ -96,27 +98,45 @@ Fica só no computador, e o `.gitignore` cobre `docs/treino-hipertrofia-*` e
 atualizar o documento lá e refletir aqui só o que o site aplica.
 
 - **Dias por semana escolhem a divisão:** 1 dia treino único; 2 e 3 dias corpo
-  inteiro; 4 dias inferior/superior; 5 dias superior/inferior mais
-  empurrar/puxar/pernas; 6 dias empurrar/puxar/pernas 2x. A sequência roda;
+  inteiro; 4 dias inferior/superior; 5 dias empurrar/puxar/pernas mais
+  superior/inferior; 6 dias empurrar/puxar/pernas 2x. A sequência roda;
   treino perdido é o próximo (não pula).
 - **Fases:** Readaptação (2 séries, esforço 7), Construção (3 séries, esforço
   8), Hipertrofia (3 a 4 séries nos 3 primeiros compostos, esforço 8 a 9) e
   semana de alívio (metade das séries). Quanto cada uma dura, ver "Fases por
   prontidão".
-- **Só máquinas, smith e polia:** nada de halter nem barra livre. O smith
-  conta como máquina, porque a barra corre guiada.
+- **Só máquinas, smith e polia**, menos nos superiores do treino de 5 dias,
+  que usam halter e barra. O smith conta como máquina, porque a barra corre
+  guiada. Os inferiores seguem com máquina e smith em todas as opções.
 - **Exercícios que só entram na Construção:** búlgaro no smith, supino no
   smith e barra fixa assistida. Quem decide quando eles entram é a fase, pelo
   campo `semana5` em `modelos.js` (o nome ficou da época em que a fase vinha
   da semana do ciclo).
-- **Faixas:** compostos 8 a 12, isolados 10 a 15.
+- **Faixas:** compostos 8 a 12, isolados 10 a 15. Na opção de 5 dias, na
+  Hipertrofia, os principais do plano vão para 6 a 10: a lista é
+  `principaisDeFaixaCurta` em `regras.js`, e quem liga isso é o campo
+  `faixaCurtaNaHipertrofia` da opção, em `modelos.js`.
+- **Volume:** 12 a 16 séries por músculo na semana; 15 a 20 na opção de 5
+  dias, que por isso tem isolados com 4 e 5 séries nas tabelas.
 - **Tiros:** 1 min forte e 2 min caminhando, de 6 a 8, da Construção em
   diante, 1 vez por semana e nunca em dia de perna; com 1 a 3 dias vão para a
-  caminhada longa. Na Hipertrofia, um 2º dia de tiros.
+  caminhada longa. Na Hipertrofia, um 2º dia de tiros, menos na opção de 5
+  dias: lá só o Empurrar leva tiros, porque Puxar e Superior são vésperas de
+  dia de perna (`intervaladoExtra: null`).
 - **Aquecimento** (`js/treino/aquecimento.js`): séries extras antes das
   válidas, que continuam com 100% da carga.
-  - Só no 1º composto de cada região (inferior e superior) do treino do dia.
-    Muda conforme o treino e a fase. Isolados não aquecem.
+  - Só no 1º exercício de cada região (`REGIOES_QUE_AQUECEM`: inferior,
+    superior e core) do treino do dia — composto ou isolado, tanto faz. Do 2º
+    da região em diante não aquece, porque o 1º já aqueceu ela.
+  - **Quem aquece segue a ordem do dia, não a do plano** (`ajustarAquecimento`,
+    em `js/treino/sessao.js`): é o 1º de cada região entre os cartões que ainda
+    faltam, na ordem da tela. Roda de novo a cada mudança na lista — arrastar,
+    trocar por outro, acrescentar e tirar —, então o aquecimento acompanha quem
+    subiu. Duas travas: região que já começou a aquecer fica onde está (nada do
+    que foi marcado some, e ninguém aquece duas vezes), e exercício já fechado
+    não ganha aquecimento novo.
+  - Medido em segundos (prancha): a série fácil também é em segundos,
+    `DOSE_SEM_CARGA.segundos`.
   - Readaptação e alívio: 1 série a ~50% × 8. Construção e Hipertrofia:
     ~50% × 8 e ~80% × 5.
   - Carga = % × carga de trabalho do dia, arredondada para baixo. Sem carga
@@ -147,6 +167,8 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
     com a dica do plano.
   - A pessoa pode avançar antes da hora; o app só mostra um aviso.
   - Detalhes e os critérios em tabela: `docs/fases-e-maquinas.md`.
+- **Treino de 5 dias do Bruno, troca livre e nomes da polia:** detalhes em
+  `docs/treino-5-dias.md`.
 - **Treino feito fora do app** (`#/registrar`, botão "Registrar treino feito
   fora" no Início): para o dia em que você treinou com outra pessoa ou em
   outra academia. Três caminhos: escolher os exercícios, copiar um treino do
@@ -160,20 +182,36 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
   - Cancelar o registro no meio apaga o treino solto
     (`limparTreinosLivresSoltos`).
 - **Trocar e acrescentar exercício no treino em andamento**: o botão "Fiz
-  outro no lugar" abre a lista do plano inteiro (liberados e alternativas);
-  "Aparelho ocupado?" continua como atalho para a alternativa. "Fiz mais um
-  exercício" acrescenta um que não estava no treino, marcado com `aMais` e com
-  um botão para tirar. A troca só vale antes da 1ª série válida.
+  outro no lugar" abre o banco inteiro (liberados e alternativas), inclusive
+  exercícios que não estão mais no plano; "Aparelho ocupado?" continua como
+  atalho para a alternativa. "Fiz mais um exercício" acrescenta um que não
+  estava no treino, marcado com `aMais` e com um botão para tirar. A troca só
+  vale antes da 1ª série válida.
+  - **Quem a lista mostra** (`opcoesDeTroca`, em `js/treino/sessao.js`): a
+    alternativa do plano primeiro, depois o mesmo grupo de quem está saindo, o
+    resto da região dele e por último as outras regiões. Ficam de fora os
+    `fora` e os que já estão no treino do dia, para o treino não repetir o
+    mesmo exercício. A tela só desenha o que essa função devolve.
+  - **A troca vale para a sessão.** Na próxima vez, o treino volta com o
+    exercício do plano: a sessão é montada de novo a partir de
+    `ciclo.treinos`.
+  - **A carga fica no id do exercício feito**; o exercício da linha do plano
+    fica em `item.base` e vai para o registro da sessão no campo `base`. A
+    prontidão conta o treino como prática do exercício do plano (`contaNaPratica`,
+    em `prontidao.js`); a carga, não, que é de outro aparelho.
   - A dose de quem entra vem de `doseSugerida` (`js/treino/gerador.js`): a
     linha do plano em que ele aparece; se não aparece, as séries de quem ele
     substitui e a faixa mais comum do plano para o tipo dele. Assim um isolado
     não entra com a faixa de 8 a 12 do composto que ele trocou.
   - O número de séries é sempre o do dia, para a fase não ser desfeita.
-- **Exercício que sai do plano** fica com `status: 'fora'` e `contaComo`
-  apontando para quem ocupou o lugar dele. O histórico e as cargas continuam
-  salvos, e os treinos antigos contam como prática do novo (mas não como carga
-  dele, que é de outro aparelho). **Nenhum id é reaproveitado por outro
-  exercício.**
+- **Nenhum exercício sai do banco.** Quem deixa de estar num treino continua
+  com o status que tem, para aparecer em "Fiz outro no lugar". `fora` só
+  quando o aparelho não existe na academia (é o caso do
+  `supino-inclinado-maquina`) ou quando ele pedir — nunca por sair de um
+  treino. Quem saiu de um treino guarda `contaComo` apontando para quem ocupou
+  o lugar dele: o histórico e as cargas continuam salvos, e os treinos antigos
+  contam como prática do novo (mas não como carga dele, que é de outro
+  aparelho). **Nenhum id é reaproveitado por outro exercício.**
 - **Progressão** (`js/treino/progressao.js`): bateu o topo da faixa em todas
   as séries → sobe a carga no treino seguinte, no `incremento` do exercício.
   Não atingiu o mínimo em 2 sessões seguidas → mantém; na 3ª → baixa ~10%.
@@ -209,6 +247,11 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
 
 - Textos da interface em português do Brasil, em "você": o mesmo texto serve
   para os dois perfis.
+- **Nomes dos exercícios de polia:** o nome diz a posição da polia (alta, média
+  ou baixa), o acessório quando há mais de uma opção (barra, corda,
+  tornozeleira) e "um braço" quando é unilateral — "Tríceps na polia alta,
+  corda", "Elevação lateral na polia baixa, um braço". Trocar o nome nunca
+  troca o id: a carga e o histórico ficam no id.
 - Não quebrar um plano ao mexer no outro: a lógica é compartilhada, os dados
   de cada plano são separados.
 - Nada de dado pessoal (peso, medidas, metas) em arquivo versionado. Falta

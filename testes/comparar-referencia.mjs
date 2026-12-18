@@ -2,9 +2,9 @@
 //
 //   node testes/comparar-referencia.mjs <antes.json> <depois.json> <plano>
 //
-// As referências de testes/ foram geradas depois da troca para máquinas,
-// smith e polia (docs/fases-e-maquinas.md), então nenhuma diferença é
-// esperada: qualquer uma é mudança no motor ou nos treinos de um plano.
+// As referências de testes/ foram geradas depois do treino de 5 dias
+// (docs/treino-5-dias.md), então nenhuma diferença é esperada: qualquer uma é
+// mudança no motor ou nos treinos de um plano.
 // Sai com código 1 nesse caso.
 //
 // Mudou os treinos de propósito? Gere a referência de novo:

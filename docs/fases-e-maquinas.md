@@ -7,6 +7,8 @@ São duas mudanças, e as duas valem para os dois planos:
 - **Parte A: fase por prontidão.** A pessoa deixa de escolher quantas semanas a fase dura. A fase termina quando ela cumpre critérios que o app calcula com o que já registra.
 - **Parte B: só máquinas, smith e polia.** Saem os exercícios com halter ou barra livre, o Pallof press (com a prancha lateral), o supino inclinado na máquina (a academia não tem) e os tríceps francês e testa.
 
+> **Depois deste documento:** o `docs/treino-5-dias.md` mudou duas coisas daqui. O **teste 3 da Parte B** ("nenhum 'liberado' ou 'alternativa' tem halter ou barra em `requer`") foi substituído pelo **teste 5** de lá, porque os superiores do treino de 5 dias do Bruno passaram a usar halter e barra: a proibição vale por treino, e não por banco. E **nenhum exercício do Bruno fica mais `fora`** por sair de um treino: os dez que saíram aqui viraram `alternativa`, para aparecerem na troca livre; só o supino inclinado na máquina continua `fora`, porque a academia não tem o aparelho. Os nomes dos exercícios de polia também mudaram (Parte C de lá); os ids, não.
+
 ## Como trabalhar
 
 1. Crie uma branch, por exemplo `fases-e-maquinas`.
@@ -145,7 +147,7 @@ Teste o motor no Node, como na unificação, com estados montados à mão e a da
 - Peso do corpo, caneleira e elástico continuam onde já estão: não são halter nem barra.
 - O Pallof press sai, com a alternativa dele (prancha lateral). No lugar entra a prancha.
 - O supino inclinado na máquina sai, porque a academia não tem.
-- Os tríceps francês e testa saem. No lugar entra o tríceps na polia com corda.
+- Os tríceps francês e testa saem. No lugar entra o tríceps na polia alta, corda.
 - Todo exercício continua com uma alternativa, também em máquina, smith, polia ou peso do corpo.
 - Para o teste ficar automático, os exercícios no smith passam a ter `requer: ['maquina']` (hoje estão com `['barra']`).
 - Os campos novos seguem o padrão do banco (`e(...)` para principais e `alt(...)` para alternativas). `contaComo` é um campo novo, só nos que saem.
@@ -162,12 +164,12 @@ Teste o motor no Node, como na unificação, com estados montados à mão e a da
 | Supino reto com halteres | Supino na máquina | Treino A, Treino único, Superior A, Empurrar A e B |
 | Supino reto com barra (Construção) | Supino no smith (Construção) | Superior A, Empurrar A |
 | Supino inclinado com halteres e supino inclinado na máquina | Supino inclinado no smith | Treino C, Superior B, Empurrar A e B |
-| Remada unilateral com halter | Remada unilateral na polia | Treino C, Superior B, Puxar A |
+| Remada unilateral com halter | Remada na polia média, um braço | Treino C, Superior B, Puxar A |
 | Desenvolvimento com halteres sentado | Desenvolvimento na máquina | Treino B, Treino único, Superior A, Empurrar A |
-| Elevação lateral (halteres) | Elevação lateral na polia | Treino A, Treino único, Superior A e B, Empurrar A |
-| Rosca direta | Rosca na polia | Treino A, Treino único, Superior A, Puxar A |
-| Rosca martelo | Rosca com corda na polia | Treino B, Superior B, Puxar A e B |
-| Tríceps francês com halter | Tríceps na polia com corda | Treino C, Superior B, Empurrar B |
+| Elevação lateral (halteres) | Elevação lateral na polia baixa, um braço | Treino A, Treino único, Superior A e B, Empurrar A |
+| Rosca direta | Rosca na polia baixa, barra | Treino A, Treino único, Superior A, Puxar A |
+| Rosca martelo | Rosca martelo na polia baixa, corda | Treino B, Superior B, Puxar A e B |
+| Tríceps francês com halter | Tríceps na polia alta, corda | Treino C, Superior B, Empurrar B |
 | Pallof press | Prancha, 2×30–45 s | Treino B, Inferior B, Empurrar B |
 
 #### Exercícios novos
@@ -178,9 +180,9 @@ Teste o motor no Node, como na unificação, com estados montados à mão e a da
 | `bulgaro-smith` | Búlgaro no smith | Pernas e glúteo | inferiores | composto | 2.5 | maquina | liberado | `leg-press-unilateral` | sim | Pé de trás num banco atrás do smith, tronco levemente à frente; descer o joelho de trás em direção ao chão. Começar só com a barra. |
 | `leg-press-unilateral` | Leg press unilateral | Pernas e glúteo | inferiores | composto | 5 | maquina | alternativa | — | sim | Uma perna por vez, pé no meio da plataforma; descer até o joelho dobrar uns 90°, sem tirar o quadril do encosto. |
 | `supino-inclinado-smith` | Supino inclinado no smith | Peito | superiores | composto | 2.5 | maquina | liberado | `crossover-baixo` | não | Banco a 30–45° embaixo da barra, travas na altura do peito; descer até a parte de cima do peito, sem jogar os ombros para a frente. |
-| `crossover-baixo` | Crossover de baixo para cima | Peito | superiores | isolado | 2.5 | polia | alternativa | — | não | Polias embaixo; subir as mãos até a altura dos ombros, com os cotovelos levemente dobrados. Puxa mais a parte de cima do peito. |
-| `crucifixo-polia` | Crucifixo na polia | Peito | superiores | isolado | 2.5 | polia | alternativa | — | não | Polias na altura dos ombros; fechar os braços à frente do peito com os cotovelos levemente dobrados, sem bater as mãos. |
-| `remada-unilateral-polia` | Remada unilateral na polia | Costas | superiores | composto | 2.5 | polia | liberado | `remada-articulada` | sim | Pegador na polia média ou baixa; puxar o cotovelo para trás junto ao corpo, sem girar o tronco. |
+| `crossover-baixo` | Crucifixo na polia baixa, de baixo para cima | Peito | superiores | isolado | 2.5 | polia | alternativa | — | não | Polias embaixo; subir as mãos até a altura dos ombros, com os cotovelos levemente dobrados. Puxa mais a parte de cima do peito. |
+| `crucifixo-polia` | Crucifixo na polia média | Peito | superiores | isolado | 2.5 | polia | alternativa | — | não | Polias na altura dos ombros; fechar os braços à frente do peito com os cotovelos levemente dobrados, sem bater as mãos. |
+| `remada-unilateral-polia` | Remada na polia média, um braço | Costas | superiores | composto | 2.5 | polia | liberado | `remada-articulada` | sim | Pegador na polia média ou baixa; puxar o cotovelo para trás junto ao corpo, sem girar o tronco. |
 | `elevacao-lateral-maquina` | Elevação lateral na máquina | Ombros | superiores | isolado | 2.5 | maquina | alternativa | — | não | Cotovelos apoiados nas almofadas; subir até a altura dos ombros, sem encolher. |
 
 #### Mudanças nos que ficam
@@ -236,12 +238,12 @@ Corpo inteiro (1 a 3 dias):
 |---|---|---|---|
 | 1 | Agachamento no smith 3×8–12 | Stiff no smith 3×8–12 | Agachamento no smith 3×8–12 (Búlgaro no smith na Construção) |
 | 2 | Supino na máquina 3×8–12 | Desenvolvimento na máquina 3×8–12 | Supino inclinado no smith 3×8–12 |
-| 3 | Puxada frente 3×8–12 | Remada baixa 3×8–12 | Remada unilateral na polia 3×8–12 por lado |
+| 3 | Puxada frente 3×8–12 | Remada baixa 3×8–12 | Remada na polia média, um braço 3×8–12 por lado |
 | 4 | Mesa flexora 3×10–15 | Leg press 45° 3×8–12 | Elevação pélvica 3×8–12 |
-| 5 | Elevação lateral na polia 3×12–15 | Crucifixo na máquina 2×10–15 | Cadeira extensora 2×10–15 |
-| 6 | Tríceps na polia 2×10–15 | Rosca com corda na polia 2×10–15 | Face pull 2×12–15 |
-| 7 | Rosca na polia 2×10–15 | Panturrilha em pé 3×10–15 | Tríceps na polia com corda 2×10–15 |
-| 8 | Prancha 3×30–45 s | Prancha 2×30–45 s | Abdominal na polia 2×10–15 |
+| 5 | Elevação lateral na polia baixa, um braço 3×12–15 | Crucifixo na máquina 2×10–15 | Cadeira extensora 2×10–15 |
+| 6 | Tríceps na polia alta, barra 2×10–15 | Rosca martelo na polia baixa, corda 2×10–15 | Face pull na polia alta, corda 2×12–15 |
+| 7 | Rosca na polia baixa, barra 2×10–15 | Panturrilha em pé 3×10–15 | Tríceps na polia alta, corda 2×10–15 |
+| 8 | Prancha 3×30–45 s | Prancha 2×30–45 s | Abdominal ajoelhado na polia alta, corda 2×10–15 |
 
 Treino único (1 dia):
 
@@ -254,9 +256,9 @@ Treino único (1 dia):
 | 5 | Desenvolvimento na máquina 3×8–12 |
 | 6 | Puxada frente 3×8–12 |
 | 7 | Leg press 45° 3×8–12 |
-| 8 | Elevação lateral na polia 3×12–15 |
-| 9 | Rosca na polia 2×10–15 |
-| 10 | Tríceps na polia 2×10–15 |
+| 8 | Elevação lateral na polia baixa, um braço 3×12–15 |
+| 9 | Rosca na polia baixa, barra 2×10–15 |
+| 10 | Tríceps na polia alta, barra 2×10–15 |
 
 Inferior e superior (4 dias):
 
@@ -264,12 +266,12 @@ Inferior e superior (4 dias):
 |---|---|---|---|---|
 | 1 | Agachamento no smith 3×8–12 | Supino na máquina 3×8–12 (Supino no smith na Construção) | Leg press 45° 3×8–12 | Supino inclinado no smith 3×8–12 |
 | 2 | Stiff no smith 3×8–12 | Puxada frente 3×8–12 | Agachamento no smith 3×8–12 (Búlgaro no smith na Construção) | Puxada frente 3×8–12 (Barra fixa assistida na Construção) |
-| 3 | Hack machine 3×8–12 | Desenvolvimento na máquina 3×8–12 | Elevação pélvica 3×8–12 | Remada unilateral na polia 3×8–12 por lado |
+| 3 | Hack machine 3×8–12 | Desenvolvimento na máquina 3×8–12 | Elevação pélvica 3×8–12 | Remada na polia média, um braço 3×8–12 por lado |
 | 4 | Mesa flexora 3×10–15 | Remada baixa 3×8–12 | Cadeira flexora 3×10–15 | Crucifixo na máquina 3×10–15 |
-| 5 | Cadeira extensora 2×10–15 | Elevação lateral na polia 3×12–15 | Cadeira extensora 3×10–15 | Elevação lateral na polia 3×12–15 |
-| 6 | Panturrilha em pé 3×10–15 | Tríceps na polia 3×10–15 | Panturrilha sentada 3×12–15 | Face pull 2×12–15 |
-| 7 | Prancha 3×30–45 s | Rosca na polia 3×10–15 | Prancha 2×30–45 s | Rosca com corda na polia 2×10–15 |
-| 8 | — | — | — | Tríceps na polia com corda 2×10–15 |
+| 5 | Cadeira extensora 2×10–15 | Elevação lateral na polia baixa, um braço 3×12–15 | Cadeira extensora 3×10–15 | Elevação lateral na polia baixa, um braço 3×12–15 |
+| 6 | Panturrilha em pé 3×10–15 | Tríceps na polia alta, barra 3×10–15 | Panturrilha sentada 3×12–15 | Face pull na polia alta, corda 2×12–15 |
+| 7 | Prancha 3×30–45 s | Rosca na polia baixa, barra 3×10–15 | Prancha 2×30–45 s | Rosca martelo na polia baixa, corda 2×10–15 |
+| 8 | — | — | — | Tríceps na polia alta, corda 2×10–15 |
 
 Empurrar, puxar e pernas (5 e 6 dias):
 
@@ -277,18 +279,18 @@ Empurrar, puxar e pernas (5 e 6 dias):
 |---|---|---|---|
 | 1 | Supino na máquina 3×8–12 (Supino no smith na Construção) | Puxada frente 3×8–12 | Agachamento no smith 3×8–12 |
 | 2 | Desenvolvimento na máquina 3×8–12 | Remada baixa 3×8–12 | Stiff no smith 3×8–12 |
-| 3 | Supino inclinado no smith 3×8–12 | Remada unilateral na polia 3×8–12 por lado | Leg press 45° 3×8–12 |
-| 4 | Elevação lateral na polia 3×12–15 | Face pull 3×12–15 | Mesa flexora 3×10–15 |
-| 5 | Tríceps na polia 3×10–15 | Rosca na polia 3×10–15 | Panturrilha em pé 3×10–15 |
-| 6 | Prancha 2×30–45 s | Rosca com corda na polia 2×10–15 | Abdominal na polia 2×10–15 |
+| 3 | Supino inclinado no smith 3×8–12 | Remada na polia média, um braço 3×8–12 por lado | Leg press 45° 3×8–12 |
+| 4 | Elevação lateral na polia baixa, um braço 3×12–15 | Face pull na polia alta, corda 3×12–15 | Mesa flexora 3×10–15 |
+| 5 | Tríceps na polia alta, barra 3×10–15 | Rosca na polia baixa, barra 3×10–15 | Panturrilha em pé 3×10–15 |
+| 6 | Prancha 2×30–45 s | Rosca martelo na polia baixa, corda 2×10–15 | Abdominal ajoelhado na polia alta, corda 2×10–15 |
 
 | Ordem | Empurrar B (`empurrar-b`) | Puxar B (`puxar-b`) | Pernas B (`pernas-b`) |
 |---|---|---|---|
 | 1 | Supino na máquina 3×8–12 | Puxada frente 3×8–12 (Barra fixa assistida na Construção) | Agachamento no smith 3×8–12 (Búlgaro no smith na Construção) |
 | 2 | Supino inclinado no smith 3×8–12 | Remada na máquina 3×8–12 | Elevação pélvica 3×8–12 |
 | 3 | Crucifixo na máquina 3×10–15 | Crucifixo inverso na máquina 3×12–15 | Hack machine 3×8–12 |
-| 4 | Elevação lateral na polia 3×12–15 | Rosca na polia 3×10–15 | Cadeira extensora 3×10–15 |
-| 5 | Tríceps na polia com corda 3×10–15 | Rosca com corda na polia 2×10–15 | Cadeira flexora 3×10–15 |
+| 4 | Elevação lateral na polia baixa, um braço 3×12–15 | Rosca na polia baixa, barra 3×10–15 | Cadeira extensora 3×10–15 |
+| 5 | Tríceps na polia alta, corda 3×10–15 | Rosca martelo na polia baixa, corda 2×10–15 | Cadeira flexora 3×10–15 |
 | 6 | Prancha 2×30–45 s | — | Panturrilha sentada 3×12–15 |
 
 Os compostos continuam nas mesmas posições de antes. Por isso as séries a mais da Hipertrofia (3 primeiros compostos) e o aquecimento (1º composto de cada região) caem nos mesmos lugares.
@@ -303,8 +305,8 @@ Os compostos continuam nas mesmas posições de antes. Por isso as séries a mai
 | Stiff com halteres | Stiff no smith | Treino B, Inferior B |
 | Supino com halteres | Supino no smith | Treino C, Superior B |
 | Desenvolvimento sentada (máquina ou halteres) | Desenvolvimento na máquina | Treino B, Superior A |
-| Elevação lateral (halteres) | Elevação lateral na polia | Treino C, Superior A |
-| Rosca direta ou alternada | Rosca na polia baixa | Treino B, Superior A |
+| Elevação lateral (halteres) | Elevação lateral na polia baixa, um braço | Treino C, Superior A |
+| Rosca direta ou alternada | Rosca na polia baixa, barra | Treino B, Superior A |
 | Pallof press | Prancha, 2×20–30 s | Treino B, Inferior B |
 | Pallof press do Cardio + core | Dead bug, 2×8–12 por lado | Cardio + core (já tem prancha inclinada; duas pranchas seguidas ficariam repetidas) |
 
@@ -317,8 +319,8 @@ O agachamento no banco continua como alternativa do agachamento no smith, só co
 | `stiff-smith` | Stiff no smith | Posterior e glúteo | inferiores | composto | 2.5 | maquina | liberado | `pull-through` | não | Barra do smith na frente das coxas; joelhos levemente dobrados e parados; o quadril vai para trás. Comece leve. |
 | `supino-smith` | Supino no smith | Peito | superiores | composto | 2.5 | maquina | liberado | `supino-maquina` | não | Banco embaixo da barra, travas na altura do peito; descer até a linha do peito, cotovelos um pouco abaixo dos ombros. |
 | `panturrilha-smith` | Panturrilha em pé no smith | Panturrilha | inferiores | isolado | 5 | maquina | alternativa | — | não | Pontas dos pés num step embaixo da barra; subir os calcanhares e pausar em cima. |
-| `rosca-corda` | Rosca com corda na polia | Bíceps e antebraço | superiores | isolado | 2.5 | polia | alternativa | — | não | Pegada neutra na corda, cotovelos parados ao lado do corpo. |
-| `triceps-corda` | Tríceps na polia com corda | Tríceps | superiores | isolado | 2.5 | polia | alternativa | — | não | Cotovelos colados ao corpo; abrir a corda no fim do movimento. |
+| `rosca-corda` | Rosca martelo na polia baixa, corda | Bíceps e antebraço | superiores | isolado | 2.5 | polia | alternativa | — | não | Pegada neutra na corda, cotovelos parados ao lado do corpo. |
+| `triceps-corda` | Tríceps na polia alta, corda | Tríceps | superiores | isolado | 2.5 | polia | alternativa | — | não | Cotovelos colados ao corpo; abrir a corda no fim do movimento. |
 | `elevacao-lateral-maquina` | Elevação lateral na máquina | Ombros | superiores | isolado | 2.5 | maquina | alternativa | — | não | Cotovelos apoiados nas almofadas; subir até a altura dos ombros, sem encolher. |
 
 #### Mudanças nos que ficam
@@ -368,7 +370,7 @@ Corpo inteiro (1 a 3 dias):
 | 3 | Supino na máquina 3×10–12 | Remada baixa 3×10–12 | Supino no smith 3×10–12 |
 | 4 | Puxada frente 3×10–12 | Desenvolvimento na máquina 3×10–12 | Remada na máquina 3×10–12 |
 | 5 | Cadeira abdutora 2×12–15 | Cadeira extensora 2×12–15 | Cadeira adutora 2×12–15 |
-| 6 | Tríceps na polia 2×12–15 | Rosca na polia baixa 2×12–15 | Elevação lateral na polia 2×12–15 por lado |
+| 6 | Tríceps na polia alta, barra 2×12–15 | Rosca na polia baixa, barra 2×12–15 | Elevação lateral na polia baixa, um braço 2×12–15 por lado |
 | 7 | Prancha inclinada 2×20–30 s | Prancha 2×20–30 s | Abdominal na máquina 2×12–15 |
 
 Inferior e superior (4 a 6 dias). "(só com 4 dias)" é a linha `so4`:
@@ -378,9 +380,9 @@ Inferior e superior (4 a 6 dias). "(só com 4 dias)" é a linha `so4`:
 | 1 | Agachamento no smith 3×10–12 | Puxada frente 3×10–12 | Stiff no smith 3×10–12 | Remada na máquina 3×10–12 |
 | 2 | Cadeira extensora 2×12–15 | Supino na máquina 3×10–12 | Agachamento no smith 3×10–12 | Supino no smith 3×10–12 |
 | 3 | Elevação pélvica 3×10–12 | Remada baixa 3×10–12 | Mesa ou cadeira flexora 2×12–15 | Puxada frente 3×10–12 |
-| 4 | Cadeira abdutora 2×12–15 | Desenvolvimento na máquina 3×10–12 | Glúteo na polia ou na máquina 2×12–15 por lado | Face pull na polia 2×12–15 |
-| 5 | Panturrilha sentada ou no aparelho 2×12–15 | Rosca na polia baixa 2×12–15 | Cadeira adutora 2×12–15 | Tríceps na polia 2×12–15 |
-| 6 | Prancha inclinada 2×20–30 s (só com 4 dias) | Elevação lateral na polia 2×12–15 por lado (só com 4 dias) | Prancha 2×20–30 s (só com 4 dias) | Abdominal na máquina 2×12–15 (só com 4 dias) |
+| 4 | Cadeira abdutora 2×12–15 | Desenvolvimento na máquina 3×10–12 | Glúteo na polia ou na máquina 2×12–15 por lado | Face pull na polia alta, corda 2×12–15 |
+| 5 | Panturrilha sentada ou no aparelho 2×12–15 | Rosca na polia baixa, barra 2×12–15 | Cadeira adutora 2×12–15 | Tríceps na polia alta, barra 2×12–15 |
+| 6 | Prancha inclinada 2×20–30 s (só com 4 dias) | Elevação lateral na polia baixa, um braço 2×12–15 por lado (só com 4 dias) | Prancha 2×20–30 s (só com 4 dias) | Abdominal na máquina 2×12–15 (só com 4 dias) |
 
 Cardio + core (5 e 6 dias):
 

@@ -597,7 +597,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -701,7 +702,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -807,7 +809,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -911,7 +914,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -1017,7 +1021,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -1121,7 +1126,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -1227,7 +1233,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -1331,7 +1338,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -1437,7 +1445,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -1541,7 +1550,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -1645,7 +1655,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -1751,7 +1762,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -1855,7 +1867,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -1959,7 +1972,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -2065,7 +2079,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -2169,7 +2184,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -2273,7 +2289,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -2379,7 +2396,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -2483,7 +2501,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -2587,7 +2606,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -2683,7 +2703,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -2871,7 +2892,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -3070,7 +3092,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -3258,7 +3281,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -3457,7 +3481,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -3645,7 +3670,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -3844,7 +3870,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -4032,7 +4059,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -4144,9 +4172,9 @@
       {
         "id": "A",
         "letra": "A",
-        "nome": "Superior A",
-        "foco": "Peito, costas, ombro e braço",
-        "modelo": "superior-a",
+        "nome": "Empurrar",
+        "foco": "Peito, ombro e tríceps, com pesos livres",
+        "modelo": "cinco-empurrar",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4160,8 +4188,8 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -4170,7 +4198,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-maquina",
+            "exercicioId": "supino-barra",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4180,7 +4208,7 @@
             "aquecer": 1
           },
           {
-            "exercicioId": "puxada-frente",
+            "exercicioId": "desenvolvimento-halteres",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4189,25 +4217,16 @@
             }
           },
           {
-            "exercicioId": "desenvolvimento-maquina",
+            "exercicioId": "crucifixo-polia",
             "series": 2,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "remada-baixa",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "elevacao-lateral-polia",
+            "exercicioId": "elevacao-lateral",
             "series": 2,
             "alvo": {
               "min": 12,
@@ -4225,22 +4244,127 @@
             }
           },
           {
-            "exercicioId": "rosca-polia",
+            "exercicioId": "crucifixo-inverso",
             "series": 2,
             "alvo": {
-              "min": 10,
+              "min": 12,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "prancha",
+            "series": 2,
+            "alvo": {
+              "min": 30,
+              "max": 45,
+              "medida": "segundos"
+            },
+            "aquecer": 1
           }
         ]
       },
       {
         "id": "B",
         "letra": "B",
-        "nome": "Inferior A",
-        "foco": "Pernas: agachamento, stiff e quadríceps",
-        "modelo": "inferior-a",
+        "nome": "Puxar",
+        "foco": "Costas, bíceps e tríceps",
+        "modelo": "cinco-puxar",
+        "tipo": "musculacao",
+        "formato": "series",
+        "voltas": null,
+        "descanso": {
+          "segundos": [
+            90,
+            120
+          ]
+        },
+        "aquecimento": 5,
+        "cardio": {
+          "chave": "fim",
+          "minutos": [
+            20,
+            25
+          ],
+          "ritmo": "moderado",
+          "intervalado": false,
+          "primeiro": false,
+          "como": null
+        },
+        "exercicios": [
+          {
+            "exercicioId": "barra-fixa",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            },
+            "aquecer": 1
+          },
+          {
+            "exercicioId": "remada-curvada-barra",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-direta",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "triceps-acima-cabeca-polia",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "elevacao-lateral-polia",
+            "series": 2,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-martelo",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 1
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "letra": "C",
+        "nome": "Pernas",
+        "foco": "Pernas e glúteo: agachamento, stiff e quadríceps",
+        "modelo": "cinco-pernas",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4283,7 +4407,7 @@
             }
           },
           {
-            "exercicioId": "hack-machine",
+            "exercicioId": "elevacao-pelvica",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4292,7 +4416,7 @@
             }
           },
           {
-            "exercicioId": "mesa-flexora",
+            "exercicioId": "cadeira-extensora",
             "series": 2,
             "alvo": {
               "min": 10,
@@ -4301,7 +4425,7 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
+            "exercicioId": "mesa-flexora",
             "series": 2,
             "alvo": {
               "min": 10,
@@ -4317,24 +4441,15 @@
               "max": 15,
               "medida": "reps"
             }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 2,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
           }
         ]
       },
       {
-        "id": "C",
-        "letra": "C",
-        "nome": "Empurrar B",
-        "foco": "Peito, ombro e tríceps",
-        "modelo": "empurrar-b",
+        "id": "D",
+        "letra": "D",
+        "nome": "Superior",
+        "foco": "Tronco inteiro: peito, costas, ombro e braço",
+        "modelo": "cinco-superior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4348,8 +4463,8 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -4358,7 +4473,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-maquina",
+            "exercicioId": "supino-inclinado-halteres",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4368,7 +4483,7 @@
             "aquecer": 1
           },
           {
-            "exercicioId": "supino-inclinado-smith",
+            "exercicioId": "remada-unilateral",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4377,7 +4492,25 @@
             }
           },
           {
-            "exercicioId": "crucifixo-maquina",
+            "exercicioId": "puxada-frente",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "desenvolvimento-barra",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-halteres",
             "series": 2,
             "alvo": {
               "min": 10,
@@ -4386,7 +4519,7 @@
             }
           },
           {
-            "exercicioId": "elevacao-lateral-polia",
+            "exercicioId": "elevacao-lateral",
             "series": 2,
             "alvo": {
               "min": 12,
@@ -4402,100 +4535,15 @@
               "max": 15,
               "medida": "reps"
             }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 2,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
-          }
-        ]
-      },
-      {
-        "id": "D",
-        "letra": "D",
-        "nome": "Puxar B",
-        "foco": "Costas e bíceps",
-        "modelo": "puxar-b",
-        "tipo": "musculacao",
-        "formato": "series",
-        "voltas": null,
-        "descanso": {
-          "segundos": [
-            90,
-            120
-          ]
-        },
-        "aquecimento": 5,
-        "cardio": {
-          "chave": "fim",
-          "minutos": [
-            15,
-            20
-          ],
-          "ritmo": "moderado",
-          "intervalado": false,
-          "primeiro": false,
-          "como": null
-        },
-        "exercicios": [
-          {
-            "exercicioId": "puxada-frente",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            },
-            "aquecer": 1
-          },
-          {
-            "exercicioId": "remada-maquina",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "crucifixo-inverso",
-            "series": 2,
-            "alvo": {
-              "min": 12,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-polia",
-            "series": 2,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-corda",
-            "series": 2,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
           }
         ]
       },
       {
         "id": "E",
         "letra": "E",
-        "nome": "Pernas B",
-        "foco": "Pernas e glúteo",
-        "modelo": "pernas-b",
+        "nome": "Inferior",
+        "foco": "Pernas e glúteo: búlgaro, hack e glúteo",
+        "modelo": "cinco-inferior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4519,7 +4567,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "agachamento-smith",
+            "exercicioId": "bulgaro-smith",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -4527,15 +4575,6 @@
               "medida": "reps"
             },
             "aquecer": 1
-          },
-          {
-            "exercicioId": "elevacao-pelvica",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
           },
           {
             "exercicioId": "hack-machine",
@@ -4547,11 +4586,11 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
+            "exercicioId": "elevacao-pelvica",
             "series": 2,
             "alvo": {
-              "min": 10,
-              "max": 15,
+              "min": 8,
+              "max": 12,
               "medida": "reps"
             }
           },
@@ -4572,6 +4611,16 @@
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -4580,9 +4629,9 @@
       {
         "id": "A",
         "letra": "A",
-        "nome": "Superior A",
-        "foco": "Peito, costas, ombro e braço",
-        "modelo": "superior-a",
+        "nome": "Empurrar",
+        "foco": "Peito, ombro e tríceps, com pesos livres",
+        "modelo": "cinco-empurrar",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4596,17 +4645,17 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
-          "intervalado": false,
+          "intervalado": true,
           "primeiro": false,
           "como": null
         },
         "exercicios": [
           {
-            "exercicioId": "supino-smith",
+            "exercicioId": "supino-barra",
             "series": 3,
             "alvo": {
               "min": 8,
@@ -4616,8 +4665,8 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "puxada-frente",
-            "series": 3,
+            "exercicioId": "desenvolvimento-halteres",
+            "series": 2,
             "alvo": {
               "min": 8,
               "max": 12,
@@ -4625,26 +4674,17 @@
             }
           },
           {
-            "exercicioId": "desenvolvimento-maquina",
-            "series": 3,
+            "exercicioId": "crucifixo-polia",
+            "series": 4,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "remada-baixa",
-            "series": 3,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "elevacao-lateral-polia",
-            "series": 3,
+            "exercicioId": "elevacao-lateral",
+            "series": 4,
             "alvo": {
               "min": 12,
               "max": 15,
@@ -4653,6 +4693,92 @@
           },
           {
             "exercicioId": "triceps-polia",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-inverso",
+            "series": 4,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "prancha",
+            "series": 3,
+            "alvo": {
+              "min": 30,
+              "max": 45,
+              "medida": "segundos"
+            },
+            "aquecer": 2
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "letra": "B",
+        "nome": "Puxar",
+        "foco": "Costas, bíceps e tríceps",
+        "modelo": "cinco-puxar",
+        "tipo": "musculacao",
+        "formato": "series",
+        "voltas": null,
+        "descanso": {
+          "segundos": [
+            90,
+            120
+          ]
+        },
+        "aquecimento": 5,
+        "cardio": {
+          "chave": "fim",
+          "minutos": [
+            20,
+            25
+          ],
+          "ritmo": "moderado",
+          "intervalado": false,
+          "primeiro": false,
+          "como": null
+        },
+        "exercicios": [
+          {
+            "exercicioId": "barra-fixa",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            },
+            "aquecer": 2
+          },
+          {
+            "exercicioId": "remada-curvada-barra",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-direta",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "triceps-acima-cabeca-polia",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -4661,22 +4787,41 @@
             }
           },
           {
-            "exercicioId": "rosca-polia",
+            "exercicioId": "elevacao-lateral-polia",
+            "series": 4,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-martelo",
             "series": 3,
             "alvo": {
               "min": 10,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 3,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 2
           }
         ]
       },
       {
-        "id": "B",
-        "letra": "B",
-        "nome": "Inferior A",
-        "foco": "Pernas: agachamento, stiff e quadríceps",
-        "modelo": "inferior-a",
+        "id": "C",
+        "letra": "C",
+        "nome": "Pernas",
+        "foco": "Pernas e glúteo: agachamento, stiff e quadríceps",
+        "modelo": "cinco-pernas",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4719,8 +4864,8 @@
             }
           },
           {
-            "exercicioId": "hack-machine",
-            "series": 3,
+            "exercicioId": "elevacao-pelvica",
+            "series": 2,
             "alvo": {
               "min": 8,
               "max": 12,
@@ -4728,7 +4873,7 @@
             }
           },
           {
-            "exercicioId": "mesa-flexora",
+            "exercicioId": "cadeira-extensora",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -4737,8 +4882,8 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
-            "series": 2,
+            "exercicioId": "mesa-flexora",
+            "series": 4,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -4747,30 +4892,21 @@
           },
           {
             "exercicioId": "panturrilha-pe",
-            "series": 3,
+            "series": 5,
             "alvo": {
               "min": 10,
               "max": 15,
               "medida": "reps"
             }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 3,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
           }
         ]
       },
       {
-        "id": "C",
-        "letra": "C",
-        "nome": "Empurrar B",
-        "foco": "Peito, ombro e tríceps",
-        "modelo": "empurrar-b",
+        "id": "D",
+        "letra": "D",
+        "nome": "Superior",
+        "foco": "Tronco inteiro: peito, costas, ombro e braço",
+        "modelo": "cinco-superior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4784,8 +4920,8 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -4794,7 +4930,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-maquina",
+            "exercicioId": "supino-inclinado-halteres",
             "series": 3,
             "alvo": {
               "min": 8,
@@ -4804,7 +4940,7 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "supino-inclinado-smith",
+            "exercicioId": "remada-unilateral",
             "series": 3,
             "alvo": {
               "min": 8,
@@ -4813,7 +4949,25 @@
             }
           },
           {
-            "exercicioId": "crucifixo-maquina",
+            "exercicioId": "puxada-frente",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "desenvolvimento-barra",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-halteres",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -4822,8 +4976,8 @@
             }
           },
           {
-            "exercicioId": "elevacao-lateral-polia",
-            "series": 3,
+            "exercicioId": "elevacao-lateral",
+            "series": 4,
             "alvo": {
               "min": 12,
               "max": 15,
@@ -4832,92 +4986,7 @@
           },
           {
             "exercicioId": "triceps-corda",
-            "series": 3,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 2,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
-          }
-        ]
-      },
-      {
-        "id": "D",
-        "letra": "D",
-        "nome": "Puxar B",
-        "foco": "Costas e bíceps",
-        "modelo": "puxar-b",
-        "tipo": "musculacao",
-        "formato": "series",
-        "voltas": null,
-        "descanso": {
-          "segundos": [
-            90,
-            120
-          ]
-        },
-        "aquecimento": 5,
-        "cardio": {
-          "chave": "fim",
-          "minutos": [
-            15,
-            20
-          ],
-          "ritmo": "moderado",
-          "intervalado": true,
-          "primeiro": false,
-          "como": null
-        },
-        "exercicios": [
-          {
-            "exercicioId": "barra-fixa",
-            "series": 3,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            },
-            "aquecer": 2
-          },
-          {
-            "exercicioId": "remada-maquina",
-            "series": 3,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "crucifixo-inverso",
-            "series": 3,
-            "alvo": {
-              "min": 12,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-polia",
-            "series": 3,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-corda",
-            "series": 2,
+            "series": 4,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -4929,9 +4998,9 @@
       {
         "id": "E",
         "letra": "E",
-        "nome": "Pernas B",
-        "foco": "Pernas e glúteo",
-        "modelo": "pernas-b",
+        "nome": "Inferior",
+        "foco": "Pernas e glúteo: búlgaro, hack e glúteo",
+        "modelo": "cinco-inferior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -4965,15 +5034,6 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "elevacao-pelvica",
-            "series": 3,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
             "exercicioId": "hack-machine",
             "series": 3,
             "alvo": {
@@ -4983,17 +5043,17 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
+            "exercicioId": "elevacao-pelvica",
             "series": 3,
             "alvo": {
-              "min": 10,
-              "max": 15,
+              "min": 8,
+              "max": 12,
               "medida": "reps"
             }
           },
           {
             "exercicioId": "cadeira-flexora",
-            "series": 3,
+            "series": 4,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -5002,12 +5062,22 @@
           },
           {
             "exercicioId": "panturrilha-sentada",
-            "series": 3,
+            "series": 5,
             "alvo": {
               "min": 12,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -5016,9 +5086,9 @@
       {
         "id": "A",
         "letra": "A",
-        "nome": "Superior A",
-        "foco": "Peito, costas, ombro e braço",
-        "modelo": "superior-a",
+        "nome": "Empurrar",
+        "foco": "Peito, ombro e tríceps, com pesos livres",
+        "modelo": "cinco-empurrar",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5032,8 +5102,103 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
+          ],
+          "ritmo": "moderado",
+          "intervalado": true,
+          "primeiro": false,
+          "como": null
+        },
+        "exercicios": [
+          {
+            "exercicioId": "supino-barra",
+            "series": 4,
+            "alvo": {
+              "min": 6,
+              "max": 10,
+              "medida": "reps"
+            },
+            "aquecer": 2
+          },
+          {
+            "exercicioId": "desenvolvimento-halteres",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-polia",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "elevacao-lateral",
+            "series": 4,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "triceps-polia",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-inverso",
+            "series": 4,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "prancha",
+            "series": 3,
+            "alvo": {
+              "min": 30,
+              "max": 45,
+              "medida": "segundos"
+            },
+            "aquecer": 2
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "letra": "B",
+        "nome": "Puxar",
+        "foco": "Costas, bíceps e tríceps",
+        "modelo": "cinco-puxar",
+        "tipo": "musculacao",
+        "formato": "series",
+        "voltas": null,
+        "descanso": {
+          "segundos": [
+            90,
+            120
+          ]
+        },
+        "aquecimento": 5,
+        "cardio": {
+          "chave": "fim",
+          "minutos": [
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -5042,7 +5207,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-smith",
+            "exercicioId": "barra-fixa",
             "series": 4,
             "alvo": {
               "min": 8,
@@ -5052,35 +5217,35 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "puxada-frente",
+            "exercicioId": "remada-curvada-barra",
             "series": 4,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 6,
+              "max": 10,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "desenvolvimento-maquina",
+            "exercicioId": "rosca-direta",
             "series": 4,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "remada-baixa",
+            "exercicioId": "triceps-acima-cabeca-polia",
             "series": 3,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
           {
             "exercicioId": "elevacao-lateral-polia",
-            "series": 3,
+            "series": 4,
             "alvo": {
               "min": 12,
               "max": 15,
@@ -5088,7 +5253,7 @@
             }
           },
           {
-            "exercicioId": "triceps-polia",
+            "exercicioId": "rosca-martelo",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -5097,22 +5262,23 @@
             }
           },
           {
-            "exercicioId": "rosca-polia",
+            "exercicioId": "abdominal-maquina",
             "series": 3,
             "alvo": {
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
       {
-        "id": "B",
-        "letra": "B",
-        "nome": "Inferior A",
-        "foco": "Pernas: agachamento, stiff e quadríceps",
-        "modelo": "inferior-a",
+        "id": "C",
+        "letra": "C",
+        "nome": "Pernas",
+        "foco": "Pernas e glúteo: agachamento, stiff e quadríceps",
+        "modelo": "cinco-pernas",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5139,8 +5305,8 @@
             "exercicioId": "agachamento-smith",
             "series": 4,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 6,
+              "max": 10,
               "medida": "reps"
             },
             "aquecer": 2
@@ -5149,14 +5315,14 @@
             "exercicioId": "stiff-smith",
             "series": 4,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 6,
+              "max": 10,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "hack-machine",
-            "series": 4,
+            "exercicioId": "elevacao-pelvica",
+            "series": 3,
             "alvo": {
               "min": 8,
               "max": 12,
@@ -5164,7 +5330,7 @@
             }
           },
           {
-            "exercicioId": "mesa-flexora",
+            "exercicioId": "cadeira-extensora",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -5173,8 +5339,8 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
-            "series": 2,
+            "exercicioId": "mesa-flexora",
+            "series": 4,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -5183,30 +5349,21 @@
           },
           {
             "exercicioId": "panturrilha-pe",
-            "series": 3,
+            "series": 5,
             "alvo": {
               "min": 10,
               "max": 15,
               "medida": "reps"
             }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 3,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
           }
         ]
       },
       {
-        "id": "C",
-        "letra": "C",
-        "nome": "Empurrar B",
-        "foco": "Peito, ombro e tríceps",
-        "modelo": "empurrar-b",
+        "id": "D",
+        "letra": "D",
+        "nome": "Superior",
+        "foco": "Tronco inteiro: peito, costas, ombro e braço",
+        "modelo": "cinco-superior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5220,17 +5377,17 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
-          "intervalado": true,
+          "intervalado": false,
           "primeiro": false,
           "como": null
         },
         "exercicios": [
           {
-            "exercicioId": "supino-maquina",
+            "exercicioId": "supino-inclinado-halteres",
             "series": 4,
             "alvo": {
               "min": 8,
@@ -5240,7 +5397,7 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "supino-inclinado-smith",
+            "exercicioId": "remada-unilateral",
             "series": 4,
             "alvo": {
               "min": 8,
@@ -5249,7 +5406,25 @@
             }
           },
           {
-            "exercicioId": "crucifixo-maquina",
+            "exercicioId": "puxada-frente",
+            "series": 4,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "desenvolvimento-barra",
+            "series": 3,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-halteres",
             "series": 3,
             "alvo": {
               "min": 10,
@@ -5258,8 +5433,8 @@
             }
           },
           {
-            "exercicioId": "elevacao-lateral-polia",
-            "series": 3,
+            "exercicioId": "elevacao-lateral",
+            "series": 4,
             "alvo": {
               "min": 12,
               "max": 15,
@@ -5268,92 +5443,7 @@
           },
           {
             "exercicioId": "triceps-corda",
-            "series": 3,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 2,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
-          }
-        ]
-      },
-      {
-        "id": "D",
-        "letra": "D",
-        "nome": "Puxar B",
-        "foco": "Costas e bíceps",
-        "modelo": "puxar-b",
-        "tipo": "musculacao",
-        "formato": "series",
-        "voltas": null,
-        "descanso": {
-          "segundos": [
-            90,
-            120
-          ]
-        },
-        "aquecimento": 5,
-        "cardio": {
-          "chave": "fim",
-          "minutos": [
-            15,
-            20
-          ],
-          "ritmo": "moderado",
-          "intervalado": true,
-          "primeiro": false,
-          "como": null
-        },
-        "exercicios": [
-          {
-            "exercicioId": "barra-fixa",
             "series": 4,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            },
-            "aquecer": 2
-          },
-          {
-            "exercicioId": "remada-maquina",
-            "series": 4,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "crucifixo-inverso",
-            "series": 3,
-            "alvo": {
-              "min": 12,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-polia",
-            "series": 3,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-corda",
-            "series": 2,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -5365,9 +5455,9 @@
       {
         "id": "E",
         "letra": "E",
-        "nome": "Pernas B",
-        "foco": "Pernas e glúteo",
-        "modelo": "pernas-b",
+        "nome": "Inferior",
+        "foco": "Pernas e glúteo: búlgaro, hack e glúteo",
+        "modelo": "cinco-inferior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5401,15 +5491,6 @@
             "aquecer": 2
           },
           {
-            "exercicioId": "elevacao-pelvica",
-            "series": 4,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
             "exercicioId": "hack-machine",
             "series": 4,
             "alvo": {
@@ -5419,17 +5500,17 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
-            "series": 3,
+            "exercicioId": "elevacao-pelvica",
+            "series": 4,
             "alvo": {
-              "min": 10,
-              "max": 15,
+              "min": 8,
+              "max": 12,
               "medida": "reps"
             }
           },
           {
             "exercicioId": "cadeira-flexora",
-            "series": 3,
+            "series": 4,
             "alvo": {
               "min": 10,
               "max": 15,
@@ -5438,12 +5519,22 @@
           },
           {
             "exercicioId": "panturrilha-sentada",
-            "series": 3,
+            "series": 5,
             "alvo": {
               "min": 12,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 4,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 2
           }
         ]
       }
@@ -5452,9 +5543,9 @@
       {
         "id": "A",
         "letra": "A",
-        "nome": "Superior A",
-        "foco": "Peito, costas, ombro e braço",
-        "modelo": "superior-a",
+        "nome": "Empurrar",
+        "foco": "Peito, ombro e tríceps, com pesos livres",
+        "modelo": "cinco-empurrar",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5468,8 +5559,8 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -5478,7 +5569,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-smith",
+            "exercicioId": "supino-barra",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -5488,7 +5579,7 @@
             "aquecer": 1
           },
           {
-            "exercicioId": "puxada-frente",
+            "exercicioId": "desenvolvimento-halteres",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -5497,25 +5588,16 @@
             }
           },
           {
-            "exercicioId": "desenvolvimento-maquina",
+            "exercicioId": "crucifixo-polia",
             "series": 2,
             "alvo": {
-              "min": 8,
-              "max": 12,
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
           {
-            "exercicioId": "remada-baixa",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "elevacao-lateral-polia",
+            "exercicioId": "elevacao-lateral",
             "series": 2,
             "alvo": {
               "min": 12,
@@ -5533,22 +5615,127 @@
             }
           },
           {
-            "exercicioId": "rosca-polia",
+            "exercicioId": "crucifixo-inverso",
             "series": 2,
             "alvo": {
-              "min": 10,
+              "min": 12,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "prancha",
+            "series": 2,
+            "alvo": {
+              "min": 30,
+              "max": 45,
+              "medida": "segundos"
+            },
+            "aquecer": 1
           }
         ]
       },
       {
         "id": "B",
         "letra": "B",
-        "nome": "Inferior A",
-        "foco": "Pernas: agachamento, stiff e quadríceps",
-        "modelo": "inferior-a",
+        "nome": "Puxar",
+        "foco": "Costas, bíceps e tríceps",
+        "modelo": "cinco-puxar",
+        "tipo": "musculacao",
+        "formato": "series",
+        "voltas": null,
+        "descanso": {
+          "segundos": [
+            90,
+            120
+          ]
+        },
+        "aquecimento": 5,
+        "cardio": {
+          "chave": "fim",
+          "minutos": [
+            20,
+            25
+          ],
+          "ritmo": "moderado",
+          "intervalado": false,
+          "primeiro": false,
+          "como": null
+        },
+        "exercicios": [
+          {
+            "exercicioId": "barra-fixa",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            },
+            "aquecer": 1
+          },
+          {
+            "exercicioId": "remada-curvada-barra",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-direta",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "triceps-acima-cabeca-polia",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "elevacao-lateral-polia",
+            "series": 2,
+            "alvo": {
+              "min": 12,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "rosca-martelo",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 1
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "letra": "C",
+        "nome": "Pernas",
+        "foco": "Pernas e glúteo: agachamento, stiff e quadríceps",
+        "modelo": "cinco-pernas",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5591,11 +5778,20 @@
             }
           },
           {
-            "exercicioId": "hack-machine",
+            "exercicioId": "elevacao-pelvica",
             "series": 2,
             "alvo": {
               "min": 8,
               "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "cadeira-extensora",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
               "medida": "reps"
             }
           },
@@ -5609,40 +5805,22 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
-            "series": 1,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
             "exercicioId": "panturrilha-pe",
-            "series": 2,
+            "series": 3,
             "alvo": {
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 2,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
             }
           }
         ]
       },
       {
-        "id": "C",
-        "letra": "C",
-        "nome": "Empurrar B",
-        "foco": "Peito, ombro e tríceps",
-        "modelo": "empurrar-b",
+        "id": "D",
+        "letra": "D",
+        "nome": "Superior",
+        "foco": "Tronco inteiro: peito, costas, ombro e braço",
+        "modelo": "cinco-superior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5656,8 +5834,8 @@
         "cardio": {
           "chave": "fim",
           "minutos": [
-            15,
-            20
+            20,
+            25
           ],
           "ritmo": "moderado",
           "intervalado": false,
@@ -5666,7 +5844,7 @@
         },
         "exercicios": [
           {
-            "exercicioId": "supino-maquina",
+            "exercicioId": "supino-inclinado-halteres",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -5676,7 +5854,7 @@
             "aquecer": 1
           },
           {
-            "exercicioId": "supino-inclinado-smith",
+            "exercicioId": "remada-unilateral",
             "series": 2,
             "alvo": {
               "min": 8,
@@ -5685,7 +5863,25 @@
             }
           },
           {
-            "exercicioId": "crucifixo-maquina",
+            "exercicioId": "puxada-frente",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "desenvolvimento-barra",
+            "series": 2,
+            "alvo": {
+              "min": 8,
+              "max": 12,
+              "medida": "reps"
+            }
+          },
+          {
+            "exercicioId": "crucifixo-halteres",
             "series": 2,
             "alvo": {
               "min": 10,
@@ -5694,7 +5890,7 @@
             }
           },
           {
-            "exercicioId": "elevacao-lateral-polia",
+            "exercicioId": "elevacao-lateral",
             "series": 2,
             "alvo": {
               "min": 12,
@@ -5710,100 +5906,15 @@
               "max": 15,
               "medida": "reps"
             }
-          },
-          {
-            "exercicioId": "prancha",
-            "series": 1,
-            "alvo": {
-              "min": 30,
-              "max": 45,
-              "medida": "segundos"
-            }
-          }
-        ]
-      },
-      {
-        "id": "D",
-        "letra": "D",
-        "nome": "Puxar B",
-        "foco": "Costas e bíceps",
-        "modelo": "puxar-b",
-        "tipo": "musculacao",
-        "formato": "series",
-        "voltas": null,
-        "descanso": {
-          "segundos": [
-            90,
-            120
-          ]
-        },
-        "aquecimento": 5,
-        "cardio": {
-          "chave": "fim",
-          "minutos": [
-            15,
-            20
-          ],
-          "ritmo": "moderado",
-          "intervalado": false,
-          "primeiro": false,
-          "como": null
-        },
-        "exercicios": [
-          {
-            "exercicioId": "barra-fixa",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            },
-            "aquecer": 1
-          },
-          {
-            "exercicioId": "remada-maquina",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "crucifixo-inverso",
-            "series": 2,
-            "alvo": {
-              "min": 12,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-polia",
-            "series": 2,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
-          },
-          {
-            "exercicioId": "rosca-corda",
-            "series": 1,
-            "alvo": {
-              "min": 10,
-              "max": 15,
-              "medida": "reps"
-            }
           }
         ]
       },
       {
         "id": "E",
         "letra": "E",
-        "nome": "Pernas B",
-        "foco": "Pernas e glúteo",
-        "modelo": "pernas-b",
+        "nome": "Inferior",
+        "foco": "Pernas e glúteo: búlgaro, hack e glúteo",
+        "modelo": "cinco-inferior",
         "tipo": "musculacao",
         "formato": "series",
         "voltas": null,
@@ -5837,15 +5948,6 @@
             "aquecer": 1
           },
           {
-            "exercicioId": "elevacao-pelvica",
-            "series": 2,
-            "alvo": {
-              "min": 8,
-              "max": 12,
-              "medida": "reps"
-            }
-          },
-          {
             "exercicioId": "hack-machine",
             "series": 2,
             "alvo": {
@@ -5855,11 +5957,11 @@
             }
           },
           {
-            "exercicioId": "cadeira-extensora",
+            "exercicioId": "elevacao-pelvica",
             "series": 2,
             "alvo": {
-              "min": 10,
-              "max": 15,
+              "min": 8,
+              "max": 12,
               "medida": "reps"
             }
           },
@@ -5874,12 +5976,22 @@
           },
           {
             "exercicioId": "panturrilha-sentada",
-            "series": 2,
+            "series": 3,
             "alvo": {
               "min": 12,
               "max": 15,
               "medida": "reps"
             }
+          },
+          {
+            "exercicioId": "abdominal-maquina",
+            "series": 2,
+            "alvo": {
+              "min": 10,
+              "max": 15,
+              "medida": "reps"
+            },
+            "aquecer": 1
           }
         ]
       }
@@ -5966,7 +6078,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -6136,7 +6249,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -6221,7 +6335,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -6469,7 +6584,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -6639,7 +6755,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -6724,7 +6841,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -6972,7 +7090,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -7142,7 +7261,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -7227,7 +7347,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 2
           }
         ]
       },
@@ -7475,7 +7596,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -7645,7 +7767,8 @@
               "min": 10,
               "max": 15,
               "medida": "reps"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -7730,7 +7853,8 @@
               "min": 30,
               "max": 45,
               "medida": "segundos"
-            }
+            },
+            "aquecer": 1
           }
         ]
       },
@@ -7998,7 +8122,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -8108,7 +8233,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -8218,7 +8344,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -8328,7 +8455,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -8438,7 +8566,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -8548,7 +8677,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -8658,7 +8788,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -8768,7 +8899,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -8878,7 +9010,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -8988,7 +9121,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -9098,7 +9232,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -9208,7 +9343,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -9318,7 +9454,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -9428,7 +9565,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -9538,7 +9676,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -9648,7 +9787,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -9758,7 +9898,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -9868,7 +10009,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -9978,7 +10120,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -10088,7 +10231,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -10198,7 +10342,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -10308,7 +10453,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -10418,7 +10564,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -10528,7 +10675,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -10638,7 +10786,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -10748,7 +10897,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -10858,7 +11008,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -10968,7 +11119,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -11078,7 +11230,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -11188,7 +11341,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -11298,7 +11452,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -11408,7 +11563,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -11518,7 +11674,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -11628,7 +11785,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -11738,7 +11896,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -11848,7 +12007,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -11958,7 +12118,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -12068,7 +12229,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -12178,7 +12340,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -12288,7 +12451,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -12398,7 +12562,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -12508,7 +12673,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -12618,7 +12784,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -12728,7 +12895,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -12838,7 +13006,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -12948,7 +13117,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -13058,7 +13228,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -13168,7 +13339,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -13278,7 +13450,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -13388,7 +13561,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -13498,7 +13672,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -13608,7 +13783,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -13718,7 +13894,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -13828,7 +14005,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -13938,7 +14116,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -14048,7 +14227,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -14158,7 +14338,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -14268,7 +14449,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -14378,7 +14560,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -14488,7 +14671,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -14598,7 +14782,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -14708,7 +14893,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -14818,7 +15004,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -14928,7 +15115,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -15598,7 +15786,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -15708,7 +15897,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -15818,7 +16008,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -15928,7 +16119,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -16038,7 +16230,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -16148,7 +16341,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -16258,7 +16452,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -16368,7 +16563,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -16478,7 +16674,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -16588,7 +16785,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -16698,7 +16896,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -16808,7 +17007,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -16918,7 +17118,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -17028,7 +17229,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -17138,7 +17340,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -17248,7 +17451,8 @@
             "min": 10,
             "max": 15,
             "medida": "reps"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -17358,7 +17562,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -17468,7 +17673,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -17578,7 +17784,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -17688,7 +17895,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -17798,7 +18006,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -17908,7 +18117,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -18018,7 +18228,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -18128,7 +18339,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -18238,7 +18450,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -18348,7 +18561,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -18458,7 +18672,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -18568,7 +18783,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -18678,7 +18894,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -18788,7 +19005,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -18898,7 +19116,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -19008,7 +19227,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -19118,7 +19338,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -19228,7 +19449,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -19338,7 +19560,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -19448,7 +19671,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -19558,7 +19782,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -19668,7 +19893,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -19778,7 +20004,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -19888,7 +20115,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -19998,7 +20226,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -20108,7 +20337,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -20218,7 +20448,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -20328,7 +20559,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -20438,7 +20670,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -20548,7 +20781,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -20658,7 +20892,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -20768,7 +21003,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -21428,7 +21664,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -21528,7 +21765,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -21628,7 +21866,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -21728,7 +21967,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -21828,7 +22068,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -21928,7 +22169,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22028,7 +22270,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22128,7 +22371,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -22228,7 +22472,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -22328,7 +22573,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22428,7 +22674,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22528,7 +22775,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -22628,7 +22876,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -22728,7 +22977,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22828,7 +23078,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -22928,7 +23179,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -25251,7 +25503,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -25342,7 +25595,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -25375,7 +25629,7 @@
           20
         ],
         "ritmo": "moderado",
-        "intervalado": true,
+        "intervalado": false,
         "primeiro": false,
         "como": null
       },
@@ -25433,7 +25687,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -25524,7 +25779,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -25615,7 +25871,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -25706,7 +25963,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -25739,7 +25997,7 @@
           20
         ],
         "ritmo": "moderado",
-        "intervalado": true,
+        "intervalado": false,
         "primeiro": false,
         "como": null
       },
@@ -25797,7 +26055,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -25888,7 +26147,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -25979,7 +26239,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -26070,7 +26331,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -26103,7 +26365,7 @@
           20
         ],
         "ritmo": "moderado",
-        "intervalado": true,
+        "intervalado": false,
         "primeiro": false,
         "como": null
       },
@@ -26161,7 +26423,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -26252,7 +26515,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -26343,7 +26607,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -26434,7 +26699,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -26467,7 +26733,7 @@
           20
         ],
         "ritmo": "moderado",
-        "intervalado": true,
+        "intervalado": false,
         "primeiro": false,
         "como": null
       },
@@ -26525,7 +26791,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 2
         }
       ],
       "extra": {
@@ -26616,7 +26883,8 @@
             "min": 30,
             "max": 45,
             "medida": "segundos"
-          }
+          },
+          "aquecer": 1
         }
       ],
       "extra": {
@@ -27843,9 +28111,9 @@
       ]
     },
     "5": {
-      "nome": "Superior, inferior e empurrar, puxar e pernas",
-      "descricao": "Da Hipertrofia em diante, se a recuperação estiver boa. Cada músculo 2x na semana.",
-      "tempo": "1h05",
+      "nome": "Empurrar, puxar e pernas + superior e inferior",
+      "descricao": "Na Hipertrofia, se a recuperação estiver boa. Pesos livres nos superiores. Cada músculo 2x por semana; ombro lateral e tríceps 3x.",
+      "tempo": "1h30",
       "cardio": [
         10,
         20
@@ -27853,28 +28121,28 @@
       "treinos": [
         {
           "id": "A",
-          "nome": "Superior A",
-          "foco": "Peito, costas, ombro e braço"
+          "nome": "Empurrar",
+          "foco": "Peito, ombro e tríceps, com pesos livres"
         },
         {
           "id": "B",
-          "nome": "Inferior A",
-          "foco": "Pernas: agachamento, stiff e quadríceps"
+          "nome": "Puxar",
+          "foco": "Costas, bíceps e tríceps"
         },
         {
           "id": "C",
-          "nome": "Empurrar B",
-          "foco": "Peito, ombro e tríceps"
+          "nome": "Pernas",
+          "foco": "Pernas e glúteo: agachamento, stiff e quadríceps"
         },
         {
           "id": "D",
-          "nome": "Puxar B",
-          "foco": "Costas e bíceps"
+          "nome": "Superior",
+          "foco": "Tronco inteiro: peito, costas, ombro e braço"
         },
         {
           "id": "E",
-          "nome": "Pernas B",
-          "foco": "Pernas e glúteo"
+          "nome": "Inferior",
+          "foco": "Pernas e glúteo: búlgaro, hack e glúteo"
         }
       ]
     },

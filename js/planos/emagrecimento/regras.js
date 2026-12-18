@@ -14,6 +14,11 @@ export const regras = {
   // O dia a mais de cardio longo pode levar os tiros da semana.
   tirosNoCardioLongo: false,
 
+  // Faixa curta na 3ª fase: o plano dela não tem. Os compostos ficam com 8–12
+  // em todas as fases (nenhuma opção de dias marca faixaCurtaNaHipertrofia).
+  principaisDeFaixaCurta: [],
+  faixaCurta: null,
+
   // Prontidão: quando a fase acaba (js/treino/prontidao.js). A fase não tem
   // duração escolhida; estes são os números do plano. O mínimo da Adaptação é
   // de 4 semanas, uma a mais que no plano de hipertrofia, por causa do joelho.

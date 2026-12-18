@@ -35,9 +35,10 @@ const x = (id, series, min, max, extras = {}) => ({ id, series, min, max, ...ext
 // exercícios na ordem. A letra da anilha não vem daqui: ela sai da posição do
 // treino na semana (ver LETRAS em gerador.js).
 //
-// Só máquinas, smith e polia. Os compostos ficam nas mesmas posições de
-// antes, para as séries a mais da Hipertrofia (3 primeiros compostos) e o
-// aquecimento (1º composto de cada região) caírem nos mesmos lugares.
+// Só máquinas, smith e polia, menos nos superiores dos treinos de 5 dias, que
+// usam halter e barra. Os compostos ficam nas mesmas posições de antes, para as
+// séries a mais da Hipertrofia (3 primeiros compostos) e o aquecimento
+// (1º composto de cada região) caírem nos mesmos lugares.
 const TREINOS = {
   // Corpo inteiro (1 a 3 dias).
   'inteiro-a': {
@@ -214,6 +215,71 @@ const TREINOS = {
     ],
   },
 
+  // Empurrar, puxar, pernas, superior e inferior (5 dias).
+  //
+  // Os superiores usam halter e barra; os inferiores seguem com máquina e
+  // smith. Nenhum treino repete o mesmo movimento: no máximo um supino, um
+  // crucifixo, uma puxada vertical, uma remada, um desenvolvimento e um
+  // tríceps em cada um.
+  'cinco-empurrar': {
+    nome: 'Empurrar', foco: 'Peito, ombro e tríceps, com pesos livres', cardio: [20, 25], ritmo: 'moderado',
+    linhas: [
+      x('supino-barra', 3, 8, 12),
+      x('desenvolvimento-halteres', 2, 8, 12),
+      x('crucifixo-polia', 4, 10, 15),
+      x('elevacao-lateral', 4, 12, 15),
+      x('triceps-polia', 4, 10, 15),
+      x('crucifixo-inverso', 4, 12, 15),
+      x('prancha', 3, 30, 45),
+    ],
+  },
+  'cinco-puxar': {
+    nome: 'Puxar', foco: 'Costas, bíceps e tríceps', cardio: [20, 25], ritmo: 'moderado',
+    linhas: [
+      x('barra-fixa', 3, 8, 12),
+      x('remada-curvada-barra', 3, 8, 12),
+      x('rosca-direta', 4, 10, 15),
+      x('triceps-acima-cabeca-polia', 3, 10, 15),
+      x('elevacao-lateral-polia', 4, 12, 15),
+      x('rosca-martelo', 3, 10, 15),
+      x('abdominal-maquina', 3, 10, 15),
+    ],
+  },
+  'cinco-pernas': {
+    nome: 'Pernas', foco: 'Pernas e glúteo: agachamento, stiff e quadríceps', cardio: [10, 15], ritmo: 'leve',
+    linhas: [
+      x('agachamento-smith', 3, 8, 12),
+      x('stiff-smith', 3, 8, 12),
+      x('elevacao-pelvica', 2, 8, 12),
+      x('cadeira-extensora', 3, 10, 15),
+      x('mesa-flexora', 4, 10, 15),
+      x('panturrilha-pe', 5, 10, 15),
+    ],
+  },
+  'cinco-superior': {
+    nome: 'Superior', foco: 'Tronco inteiro: peito, costas, ombro e braço', cardio: [20, 25], ritmo: 'moderado',
+    linhas: [
+      x('supino-inclinado-halteres', 3, 8, 12),
+      x('remada-unilateral', 3, 8, 12),
+      x('puxada-frente', 3, 8, 12),
+      x('desenvolvimento-barra', 3, 8, 12),
+      x('crucifixo-halteres', 3, 10, 15),
+      x('elevacao-lateral', 4, 12, 15),
+      x('triceps-corda', 4, 10, 15),
+    ],
+  },
+  'cinco-inferior': {
+    nome: 'Inferior', foco: 'Pernas e glúteo: búlgaro, hack e glúteo', cardio: [10, 15], ritmo: 'leve',
+    linhas: [
+      x('bulgaro-smith', 3, 8, 12),
+      x('hack-machine', 3, 8, 12),
+      x('elevacao-pelvica', 3, 8, 12),
+      x('cadeira-flexora', 4, 10, 15),
+      x('panturrilha-sentada', 5, 12, 15),
+      x('abdominal-maquina', 4, 10, 15),
+    ],
+  },
+
   // Dia a mais só de cardio: a caminhada dos dias sem academia.
   'caminhada-longa': {
     nome: 'Caminhada longa', foco: 'Cardio do dia sem academia', cardio: [30, 40], ritmo: 'moderado', linhas: [],
@@ -226,8 +292,13 @@ const TREINOS = {
 //   Construção em diante. Nunca num dia de pernas. Com 1 a 3 dias todo treino
 //   tem perna, então os tiros ficam para um dia sem academia.
 // - intervaladoExtra: o 2º intervalado da semana, só na fase de Hipertrofia.
+//   Fica em null na opção de 5 dias: lá só sobra o Empurrar, porque Puxar e
+//   Superior são vésperas de dia de perna.
 // - maisSeries: quantos exercícios do começo levam 1 série a mais (a opção de
 //   2 dias compensa o volume da semana nos 4 primeiros).
+// - faixaCurtaNaHipertrofia: na Hipertrofia, os principais do plano
+//   (regras.principaisDeFaixaCurta) vão para 6–10 repetições. Só a opção de 5
+//   dias usa isso; nas outras, os compostos ficam com 8–12 em todas as fases.
 export const OPCOES = {
   1: {
     sequencia: ['inteiro-unico'], tempo: '1h45', cardio: [10, 20], intervalado: null, intervaladoExtra: null, maisSeries: 0,
@@ -246,8 +317,8 @@ export const OPCOES = {
     nome: 'Inferior e superior', descricao: 'A partir da Construção: dois treinos de perna e dois de tronco, alternados. Cada músculo 2x na semana.',
   },
   5: {
-    sequencia: ['superior-a', 'inferior-a', 'empurrar-b', 'puxar-b', 'pernas-b'], tempo: '1h05', cardio: [10, 20], intervalado: 'puxar-b', intervaladoExtra: 'empurrar-b', maisSeries: 0,
-    nome: 'Superior, inferior e empurrar, puxar e pernas', descricao: 'Da Hipertrofia em diante, se a recuperação estiver boa. Cada músculo 2x na semana.',
+    sequencia: ['cinco-empurrar', 'cinco-puxar', 'cinco-pernas', 'cinco-superior', 'cinco-inferior'], tempo: '1h30', cardio: [10, 20], intervalado: 'cinco-empurrar', intervaladoExtra: null, maisSeries: 0, faixaCurtaNaHipertrofia: true,
+    nome: 'Empurrar, puxar e pernas + superior e inferior', descricao: 'Na Hipertrofia, se a recuperação estiver boa. Pesos livres nos superiores. Cada músculo 2x por semana; ombro lateral e tríceps 3x.',
   },
   6: {
     sequencia: ['empurrar-a', 'puxar-a', 'pernas-a', 'empurrar-b', 'puxar-b', 'pernas-b'], tempo: '1h', cardio: [10, 20], intervalado: 'puxar-b', intervaladoExtra: 'empurrar-a', maisSeries: 0,

@@ -1,8 +1,8 @@
 import { html, cru } from '../ui/html.js';
 import { anilha } from '../ui/componentes.js';
 import { avisar, confirmar } from '../ui/avisos.js';
-import { EXERCICIOS, buscarExercicio, ehDePerna } from '../dados/exercicios.js';
-import { REGIOES, regiaoDoExercicio } from '../dados/regioes.js';
+import { buscarExercicio, ehDePerna } from '../dados/exercicios.js';
+import { regiaoDoExercicio } from '../dados/regioes.js';
 import { doseSugerida } from '../treino/gerador.js';
 import { lerEstado } from '../estado.js';
 import { usaCarga, registroDe, descreverSeries } from '../treino/progressao.js';
@@ -22,6 +22,7 @@ import {
   cancelarSessao,
   definirCardio,
   trocarExercicio,
+  opcoesDeTroca,
   acrescentarExercicio,
   tirarExercicioAMais,
   encerrarPorJoelho,
@@ -38,7 +39,7 @@ import {
   ordemDosCartoes,
   reordenarItens,
 } from '../treino/sessao.js';
-import { REPS_SEM_CARGA } from '../treino/aquecimento.js';
+import { doseSemCarga } from '../treino/aquecimento.js';
 import { regras } from '../planos/index.js';
 import {
   prepararAudio,
@@ -243,30 +244,17 @@ function porExercicio(sessao, estado) {
 // --- Escolher outro exercício ----------------------------------------------
 
 // Lista de escolha por cima do treino, para trocar o exercício de um cartão
-// ou acrescentar um que não estava no treino. Entram os exercícios do plano:
-// os dos treinos montados e as alternativas.
+// ou acrescentar um que não estava no treino. Entra o banco inteiro, menos os
+// 'fora': dá para fazer um exercício que não está mais no plano.
+//
+// A troca vale só para esta sessão: na próxima vez, o treino volta com o
+// exercício do plano, com as séries e a faixa da linha dele.
 //
 // Fica na mesma tela, e não numa rota nova, para o treino em andamento não
 // perder os cartões abertos nem a rolagem.
 function telaDeEscolha(sessao) {
   const trocando = escolha.tipo === 'trocar';
-  const item = trocando ? sessao.itens[escolha.i] : null;
-  const saindo = trocando ? buscarExercicio(item?.exercicioId) : null;
-  const jaNoTreino = new Set(sessao.itens.map((outro) => outro.exercicioId));
-  const sugerido = trocando ? buscarExercicio(buscarExercicio(item?.base)?.alternativa) : null;
-
-  const porRegiao = REGIOES
-    .filter((regiao) => regiao.id !== 'cardio')
-    .map((regiao) => ({
-      regiao,
-      itens: EXERCICIOS
-        .filter((exercicio) => ['liberado', 'alternativa'].includes(exercicio.status)
-          && exercicio.regiao === regiao.id
-          && exercicio.id !== saindo?.id
-          && !(escolha.tipo === 'acrescentar' && jaNoTreino.has(exercicio.id)))
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
-    }))
-    .filter((grupo) => grupo.itens.length > 0);
+  const { saindo, alternativa: sugerido, secoes } = opcoesDeTroca(sessao, trocando ? escolha.i : null);
 
   return html`
     <div class="sessao">
@@ -274,7 +262,7 @@ function telaDeEscolha(sessao) {
       <h1>${trocando ? 'Fiz outro no lugar' : 'Fiz mais um exercício'}</h1>
       <p class="texto-apoio pagina-intro">
         ${trocando
-          ? html`No lugar de <strong>${saindo?.nome ?? 'este exercício'}</strong>. A carga é a que você já registrou para o que entrar.`
+          ? html`No lugar de <strong>${saindo?.nome ?? 'este exercício'}</strong>, só por hoje. A carga é a que você já registrou para o que entrar; as séries e a faixa continuam as do plano, e na próxima vez o treino volta com o exercício de sempre.`
           : html`Ele entra no fim da lista, com a dose do plano, e a carga conta na progressão como qualquer outro.`}
       </p>
 
@@ -283,16 +271,16 @@ function telaDeEscolha(sessao) {
         <input class="campo-texto" id="busca-exercicio" type="search" placeholder="Procurar exercício" autocomplete="off">
       </div>
 
-      ${sugerido && sugerido.id !== saindo?.id ? html`
-        <section class="secao">
-          <h2>Alternativa do plano</h2>
+      ${sugerido ? html`
+        <section class="secao busca-secao" aria-labelledby="escolha-alternativa">
+          <h2 id="escolha-alternativa">Alternativa do plano</h2>
           <ul class="lista">${linhaDaEscolha(sugerido)}</ul>
         </section>` : ''}
 
-      ${porRegiao.map(({ regiao, itens }) => html`
-        <section class="secao busca-secao" aria-labelledby="trocar-${regiao.id}">
-          <h2 id="trocar-${regiao.id}">${regiao.nome}</h2>
-          <ul class="lista">${itens.map(linhaDaEscolha)}</ul>
+      ${secoes.map((secao) => html`
+        <section class="secao busca-secao" aria-labelledby="${secao.id}">
+          <h2 id="${secao.id}">${secao.nome}</h2>
+          <ul class="lista">${secao.itens.map(linhaDaEscolha)}</ul>
         </section>`)}
 
       <p class="busca-vazia texto-apoio" hidden>Nenhum exercício com esse nome.</p>
@@ -511,9 +499,12 @@ function rotuloDoAquecimento(item, a, curto = false) {
 
 function metaDoAquecimento(item, exercicio, a) {
   const { percentual, reps } = listaDeSeries(item, true)[a];
-  if (percentual) return `Série extra, antes das válidas: ${percentual}% da carga × ${numero(reps)} repetições.`;
-  if (!usaCarga(exercicio)) return `Série extra, fácil: ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com mais assistência que nas válidas.`;
-  return `Série extra, fácil: ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com uma carga leve.`;
+  const facil = doseSemCarga(exercicio);
+  const unidade = exercicio?.medida === 'segundos' ? 'segundos' : 'repetições';
+  if (percentual) return `Série extra, antes das válidas: ${percentual}% da carga × ${numero(reps)} ${unidade}.`;
+  if (exercicio?.medida === 'segundos') return `Série extra, fácil: ${facil.min} a ${facil.max} segundos, bem abaixo do tempo das válidas.`;
+  if (!usaCarga(exercicio)) return `Série extra, fácil: ${facil.min} a ${facil.max} ${unidade} com mais assistência que nas válidas.`;
+  return `Série extra, fácil: ${facil.min} a ${facil.max} ${unidade} com uma carga leve.`;
 }
 
 // Explicação do aquecimento no cartão do exercício.
@@ -523,9 +514,11 @@ function notaDoAquecimento(item, exercicio) {
   const percentuais = series.map((serie) => serie.percentual).filter(Boolean);
   const texto = percentuais.length
     ? `${plural(percentuais.length, 'série extra', 'séries extras')} antes das válidas, a ${percentuais.map((p) => `${p}%`).join(' e ')} da carga de trabalho. As válidas continuam com 100%, e o aquecimento não conta para volume nem muda a carga registrada.`
-    : usaCarga(exercicio)
-      ? `sem carga registrada ainda, então aqueça subindo a carga aos poucos, em 1 ou 2 séries leves, até achar a carga em que a série fica no esforço da fase.`
-      : `1 série fácil de ${REPS_SEM_CARGA.min} a ${REPS_SEM_CARGA.max} repetições com mais assistência que nas séries válidas (mais contrapeso ou elástico mais forte).`;
+    : exercicio?.medida === 'segundos'
+      ? `1 série fácil de ${doseSemCarga(exercicio).min} a ${doseSemCarga(exercicio).max} segundos, bem abaixo do tempo das séries válidas.`
+      : usaCarga(exercicio)
+        ? `sem carga registrada ainda, então aqueça subindo a carga aos poucos, em 1 ou 2 séries leves, até achar a carga em que a série fica no esforço da fase.`
+        : `1 série fácil de ${doseSemCarga(exercicio).min} a ${doseSemCarga(exercicio).max} repetições com mais assistência que nas séries válidas (mais contrapeso ou elástico mais forte).`;
   return html`<p class="aquecimento-nota"><strong>Aquecimento:</strong> ${texto}</p>`;
 }
 
@@ -940,7 +933,7 @@ export function depoisDeRenderizar(extras, ctx) {
   ligarBuscaDeExercicio();
   // A tela se redesenha a cada toque, então o arrasto é religado a cada vez.
   ligarReordenacao(document.getElementById('ordem-dos-exercicios'), async (ordem) => {
-    await ctx.alterar((estado) => reordenarItens(sessaoAtual(estado), ordem));
+    await ctx.alterar((estado) => reordenarItens(estado, sessaoAtual(estado), ordem));
     ctx.render();
   });
   if (!extras.rolar) return;
@@ -1153,7 +1146,7 @@ export const acoes = {
 
   async tirar({ item }, ctx) {
     const i = Number(item);
-    const tirou = await ctx.alterar((estado) => tirarExercicioAMais(sessaoAtual(estado), i));
+    const tirou = await ctx.alterar((estado) => tirarExercicioAMais(estado, sessaoAtual(estado), i));
     if (tirou) {
       cartoesAbertos.delete(i);
       detalhesAbertos.delete(i);

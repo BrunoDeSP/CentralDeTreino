@@ -1,8 +1,9 @@
-import { buscarExercicio } from '../dados/exercicios.js';
+import { EXERCICIOS, buscarExercicio } from '../dados/exercicios.js';
 import { cicloAtivo, buscarTreino, concluirTreino, desfazerSessao, letraDoTreino, nomeDoTreino, limparTreinosLivresSoltos } from './regras-do-ciclo.js';
 import { usaCarga, avaliarExercicio, registroDe } from './progressao.js';
 import {
-  indicesComAquecimento,
+  REGIOES_QUE_AQUECEM,
+  regiaoDoAquecimento,
   seriesDeAquecimento,
   cargaDeAquecimento,
   temCargaDeTrabalho,
@@ -11,7 +12,7 @@ import {
 import { doseSugerida } from './gerador.js';
 import { regras } from '../planos/index.js';
 import { hojeISO, diferencaDias } from '../util/datas.js';
-import { tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO } from '../dados/regioes.js';
+import { REGIOES, tiposDeCardio, buscarCardio, MINUTOS_DE_CARDIO, NIVEL_DE_CARDIO, INTERVALADO } from '../dados/regioes.js';
 
 // Treino em andamento: séries marcadas, cargas, repetições, pausa e cardio.
 // É salvo a cada toque, então fechar o app no meio do treino não perde nada.
@@ -45,17 +46,18 @@ export function iniciarSessao(estado, treinoId) {
     data: hojeISO(),
     iniciadaEm: Date.now(),
     circuito,
-    itens: montarItens(estado, treino, circuito, ciclo.fase ?? 'construcao'),
+    itens: montarItens(estado, treino, circuito),
     pausa: null,
     cardio: cardioInicial(estado, treino),
   };
+  ajustarAquecimento(estado, estado.sessaoEmAndamento);
   return estado.sessaoEmAndamento;
 }
 
-// Exercícios da sessão, com as séries válidas e, nos planos com aquecimento
-// em séries, as de aquecimento no 1º composto de cada região.
-function montarItens(estado, treino, circuito, fase) {
-  const itens = treino.exercicios
+// Exercícios da sessão, com as séries válidas. Quem aquece é decidido depois,
+// por ajustarAquecimento, que roda de novo a cada mudança na lista.
+function montarItens(estado, treino, circuito) {
+  return treino.exercicios
     .filter((item) => item.exercicioId)
     .map((item) => ({
       exercicioId: item.exercicioId,
@@ -66,18 +68,64 @@ function montarItens(estado, treino, circuito, fase) {
       aquecimento: [],
       series: seriesIniciais(estado, item.exercicioId, item.alvo, circuito ? treino.voltas : item.series),
     }));
-  if (regras.aquecimentoEmSeries && !circuito) {
-    for (const i of indicesComAquecimento(itens.map((item) => item.exercicioId))) {
-      itens[i].aquecimento = aquecimentoInicial(estado, itens[i].exercicioId, fase);
-    }
-  }
-  return itens;
 }
 
 // Séries de aquecimento pela carga de trabalho registrada do exercício.
 function aquecimentoInicial(estado, exercicioId, fase) {
   const exercicio = buscarExercicio(exercicioId);
   return seriesDeAquecimento({ exercicio, carga: registroDe(estado, exercicioId)?.carga ?? null, fase });
+}
+
+// Quem aquece hoje: o 1º exercício de cada região (inferior, superior e core)
+// entre os que ainda faltam, **na ordem da tela** — composto ou isolado, tanto
+// faz. A ordem muda no meio do treino: o aparelho estava ocupado, você arrastou
+// outro para cima, trocou por outro exercício. O aquecimento acompanha, porque
+// ele é de quem abre a região no dia, e não de um exercício fixo. Por isso roda
+// de novo a cada mudança na lista, e não só na montagem da sessão.
+//
+// Duas travas, para nunca apagar o que já foi feito nem aquecer duas vezes:
+//
+// - **Região que já começou a aquecer fica onde está.** Se você já marcou uma
+//   série de aquecimento, ela não some por causa de um arrasto, e o exercício
+//   que subiu não ganha outro: a região já está aquecida.
+// - **Exercício já fechado não ganha aquecimento novo.** Ele sobe para o alto
+//   da lista quando acaba, mas aquecer depois não serve para nada.
+//
+// Devolve true quando mudou alguma coisa.
+export function ajustarAquecimento(estado, sessao) {
+  if (!regras.aquecimentoEmSeries || !sessao?.itens || sessao.circuito) return false;
+  const fase = sessao.fase ?? 'construcao';
+  const ordem = ordemDosCartoes(sessao);
+  const comecou = (item) => listaDeSeries(item, true).some((serie) => serie.feita);
+
+  const aquecidas = new Set(ordem
+    .filter((i) => comecou(sessao.itens[i]))
+    .map((i) => regiaoDoAquecimento(buscarExercicio(sessao.itens[i].exercicioId)))
+    .filter(Boolean));
+
+  const faltam = new Set(REGIOES_QUE_AQUECEM.filter((regiao) => !aquecidas.has(regiao)));
+  const devem = new Set();
+  for (const i of ordem) {
+    const item = sessao.itens[i];
+    if (itemConcluido(item)) continue;
+    const regiao = regiaoDoAquecimento(buscarExercicio(item.exercicioId));
+    if (!regiao || !faltam.has(regiao)) continue;
+    faltam.delete(regiao);
+    devem.add(i);
+  }
+
+  let mudou = false;
+  sessao.itens.forEach((item, i) => {
+    if (devem.has(i)) {
+      if (temAquecimento(item)) return;
+      item.aquecimento = aquecimentoInicial(estado, item.exercicioId, fase);
+      mudou = mudou || item.aquecimento.length > 0;
+    } else if (temAquecimento(item) && !comecou(item)) {
+      item.aquecimento = [];
+      mudou = true;
+    }
+  });
+  return mudou;
 }
 
 // A lista de séries de um item: as de aquecimento ou as válidas.
@@ -149,7 +197,10 @@ export function ordemDosCartoes(sessao) {
 //
 // Guarda um lugar em cada item, e não uma lista à parte, para a ordem andar
 // junto com a sessão salva e sobreviver a fechar o app no meio do treino.
-export function reordenarItens(sessao, ordemDosPendentes) {
+//
+// Mudar a ordem muda quem aquece: o aquecimento é do 1º composto de cada região
+// no dia, então ele passa para quem subiu (ver ajustarAquecimento).
+export function reordenarItens(estado, sessao, ordemDosPendentes) {
   const pendentes = ordemDosPendentes
     .map(Number)
     .filter((i) => sessao.itens[i] && !itemConcluido(sessao.itens[i]));
@@ -158,6 +209,7 @@ export function reordenarItens(sessao, ordemDosPendentes) {
   [...fechados, ...pendentes].forEach((indice, lugar) => {
     sessao.itens[indice].ordem = lugar;
   });
+  ajustarAquecimento(estado, sessao);
   return true;
 }
 
@@ -194,9 +246,55 @@ export function trocarExercicio(estado, sessao, i, destinoId = null) {
   item.exercicioId = destino.id;
   item.alvo = destino.id === item.base ? item.alvoBase : doseSugerida(destino.id).alvo;
   item.series = seriesIniciais(estado, destino.id, item.alvo, item.series.length);
-  // O aquecimento passa para o exercício que entrou, com a carga dele.
-  if (temAquecimento(item)) item.aquecimento = aquecimentoInicial(estado, destino.id, sessao.fase ?? 'construcao');
+  // O aquecimento era do exercício que saiu, com a carga dele: sai junto. Quem
+  // aquece agora sai da regra de sempre — se quem entrou for o 1º composto da
+  // região, ele ganha o aquecimento, com a carga que já está registrada nele.
+  item.aquecimento = [];
+  ajustarAquecimento(estado, sessao);
   return true;
+}
+
+// Exercícios que dá para pôr num cartão do treino, em seções, na ordem em que a
+// tela mostra. Com um índice, é a troca do exercício daquele cartão; com null,
+// é o "Fiz mais um exercício".
+//
+// Entra o banco inteiro, menos os 'fora' (aparelho que a academia não tem):
+// dá para fazer um exercício que não está mais no plano. Ficam de fora os que
+// já estão no treino do dia, para o treino não repetir o mesmo exercício.
+//
+// A ordem parte de quem está saindo: a alternativa do plano primeiro (em
+// `alternativa`, que a tela mostra em cima), depois o mesmo grupo dele, o resto
+// da região dele e por último as outras regiões. Em "Fiz mais um exercício" não
+// há de quem partir, então vale só a região.
+export function opcoesDeTroca(sessao, i = null) {
+  const item = i === null ? null : sessao?.itens?.[i] ?? null;
+  const saindo = item ? buscarExercicio(item.exercicioId) : null;
+  const doPlano = item ? buscarExercicio(buscarExercicio(item.base)?.alternativa) : null;
+  const alternativa = doPlano && doPlano.id !== saindo?.id ? doPlano : null;
+  const jaNoTreino = new Set((sessao?.itens ?? []).map((outro) => outro.exercicioId));
+
+  const disponiveis = EXERCICIOS.filter((exercicio) => ['liberado', 'alternativa'].includes(exercicio.status)
+    && exercicio.id !== saindo?.id
+    && exercicio.id !== alternativa?.id
+    && !jaNoTreino.has(exercicio.id));
+
+  const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+  const jaListados = new Set();
+  const secoes = [];
+  const juntar = (nome, itens) => {
+    const novos = itens.filter((exercicio) => !jaListados.has(exercicio.id));
+    if (novos.length === 0) return;
+    for (const exercicio of novos) jaListados.add(exercicio.id);
+    secoes.push({ id: `escolha-${secoes.length}`, nome, itens: novos.sort(porNome) });
+  };
+
+  if (saindo) juntar(saindo.grupo, disponiveis.filter((exercicio) => exercicio.grupo === saindo.grupo));
+  const regioes = REGIOES.filter((regiao) => regiao.id !== 'cardio');
+  const daRegiao = regioes.filter((regiao) => regiao.id === saindo?.regiao);
+  for (const regiao of [...daRegiao, ...regioes.filter((regiao) => !daRegiao.includes(regiao))]) {
+    juntar(regiao.nome, disponiveis.filter((exercicio) => exercicio.regiao === regiao.id));
+  }
+  return { saindo, alternativa, secoes };
 }
 
 // Acrescenta um exercício ao treino do dia, no fim da lista. Serve para o que
@@ -218,15 +316,17 @@ export function acrescentarExercicio(estado, sessao, exercicioId) {
     ordem: sessao.itens.length,
     aMais: true,
   });
+  ajustarAquecimento(estado, sessao);
   return true;
 }
 
 // Tira um exercício que foi acrescentado por engano. Só enquanto nada foi
 // marcado nele, e só os acrescentados: os do plano ficam.
-export function tirarExercicioAMais(sessao, i) {
+export function tirarExercicioAMais(estado, sessao, i) {
   const item = sessao.itens[i];
   if (!item?.aMais || item.series.some((serie) => serie.feita) || item.joelho) return false;
   sessao.itens.splice(i, 1);
+  ajustarAquecimento(estado, sessao);
   return true;
 }
 
@@ -470,9 +570,14 @@ export function finalizarSessao(estado) {
   const ciclo = estado.ciclos.find((c) => c.id === sessao.cicloId) ?? null;
   const registro = ciclo ? concluirTreino(ciclo, sessao.treinoId, sessao.data) : null;
   if (registro) {
+    // "base" só aparece quando o exercício feito não é o da linha do plano
+    // (troca pela alternativa ou por outro do banco): a prontidão conta o
+    // treino como prática do exercício do plano, mas a carga fica no que foi
+    // feito, que é outro aparelho.
     registro.series = sessao.itens.map((item) => ({
       exercicioId: item.exercicioId,
       alvo: item.alvo,
+      ...(item.base && item.base !== item.exercicioId ? { base: item.base } : {}),
       ...(item.joelho ? { joelho: true } : {}),
       series: item.series.filter((serie) => serie.feita).map(({ carga, reps }) => ({ carga, reps })),
     }));

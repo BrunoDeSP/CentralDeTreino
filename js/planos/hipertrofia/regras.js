@@ -12,6 +12,13 @@ export const regras = {
   // de alívio.
   fasesComTiros: ['construcao', 'consolidacao'],
 
+  // Os principais do plano: na Hipertrofia eles podem ir para 6–10 repetições,
+  // em vez de 8–12 ("Progressão de carga" do plano). Quem aplica isso é a opção
+  // de dias por semana, pelo campo faixaCurtaNaHipertrofia de modelos.js — hoje
+  // só a de 5 dias. Nas outras fases e nas outras opções eles ficam com 8–12.
+  principaisDeFaixaCurta: ['agachamento-smith', 'supino-smith', 'stiff-smith', 'remada-baixa', 'supino-barra', 'remada-curvada-barra'],
+  faixaCurta: { min: 6, max: 10 },
+
   // Prontidão: quando a fase acaba (js/treino/prontidao.js). A fase não tem
   // duração escolhida; estes são os números do plano.
   prontidao: {

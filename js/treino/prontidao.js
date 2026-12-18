@@ -89,6 +89,7 @@ function registrosEntre(estado, de, ate) {
     (sessao.series ?? []).map((item) => ({
       data: sessao.data,
       exercicioId: item.exercicioId,
+      base: item.base ?? null,
       series: item.series ?? [],
       alvo: item.alvo ?? null,
       joelho: Boolean(item.joelho),
@@ -98,6 +99,9 @@ function registrosEntre(estado, de, ate) {
 // Ids que contam como prática do exercício: ele, a alternativa dele e os que
 // saíram apontando para ele (contaComo). Quem trocou pela alternativa ou acabou
 // de passar pela troca de exercícios não perde a prática.
+//
+// A troca por outro exercício do banco não cabe nesta lista, porque o destino é
+// qualquer um: ela entra pelo campo "base" do registro, em contaNaPratica.
 export function idsQueContam(exercicioId) {
   const exercicio = buscarExercicio(exercicioId);
   const ids = new Set([exercicioId]);
@@ -207,11 +211,18 @@ function criterioDoTempo(dias, exigencia) {
   };
 }
 
+// Um registro conta como prática do exercício quando é ele, um dos ids que
+// contam por ele, ou quando o treino o tinha no plano e você fez outro no lugar
+// ("base" guarda o exercício da linha do plano).
+function contaNaPratica(item, id, aceitos) {
+  return item.series.length > 0 && (aceitos.has(item.exercicioId) || item.base === id);
+}
+
 function criterioDaPratica(registros, exercicios, exigencia) {
   const vezes = exercicios.map((id) => {
     const aceitos = idsQueContam(id);
     const treinos = new Set(registros
-      .filter((item) => aceitos.has(item.exercicioId) && item.series.length > 0)
+      .filter((item) => contaNaPratica(item, id, aceitos))
       .map((item) => item.data));
     return { id, vezes: treinos.size };
   }).sort((a, b) => a.vezes - b.vezes);
