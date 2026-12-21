@@ -7,6 +7,11 @@
 // plano, por isso o perfil é obrigatório: o mínimo da Adaptação é de 3
 // semanas na hipertrofia e de 4 no emagrecimento.
 //
+// O critério de prática (cada exercício feito N vezes) saiu: a passagem de
+// fase não depende mais de ter repetido cada exercício um número mínimo de
+// vezes. Por isso os cenários do documento que eram só dela (6) viraram
+// conferências de que ela não existe mais.
+//
 // Sai com código 1 se algum cenário falhar.
 
 import { resolve } from 'node:path';
@@ -162,10 +167,11 @@ console.log(`\nprontidão · ${perfil} · hoje ${HOJE}`);
 // 1. Adaptação com 1 dia por semana, 1 treino feito, 8 dias depois.
 {
   const fase = prontidao(estadoCom(montarCiclo({ dias: 1, inicioDaFase: somarDias(HOJE, -8), semanas: 2, feitosPorSemana: 1, reps: 'topo' })), HOJE);
-  // 2 treinos em 2 semanas, mas o mínimo de tempo e a prática não fecham.
+  // 2 treinos em 2 semanas, mas o mínimo de tempo da fase não fechou.
   conferir('1. 8 dias na Adaptação não está pronto', fase.pronto, false);
   conferir('1. o tempo não fechou', criterio(fase, 'tempo').ok, false);
-  conferir('1. a prática não fechou', criterio(fase, 'pratica').ok, false);
+  conferir('1. são 4 critérios, sem o da prática', fase.total, 4);
+  conferir('1. não existe critério de prática', criterio(fase, 'pratica'), null);
 }
 
 // 2 e 3. Tempo mínimo da Adaptação, que muda de plano para plano.
@@ -218,22 +224,27 @@ console.log(`\nprontidão · ${perfil} · hoje ${HOJE}`);
   deQuatro.sessoes = deQuatro.sessoes.map((sessao, i) => ({ ...sessao, id: `sessao_b${i}`, data: somarDias(sessao.data, 14) }));
   const fase = prontidao(estadoCom(deTres, deQuatro), HOJE);
   conferir('5. a fase continua desde o primeiro ciclo', fase.inicioDaFase, inicio);
-  conferir('5. os treinos de antes contam na prática', criterio(fase, 'pratica').ok, true);
   conferir('5. o tempo da fase já fechou', criterio(fase, 'tempo').ok, true);
 }
 
-// 6. Exercício trocado pela alternativa em 1 dos treinos: a prática conta.
+// 6. A prática saiu dos critérios: um exercício feito poucas vezes não barra
+// mais a passagem. Com 1 dia por semana, cada exercício é feito 1 vez por
+// semana — antes isso travava a fase, agora o que decide é tempo, cargas, dor
+// e constância.
 {
   const semanas = MINIMO_DA_ADAPTACAO;
-  const fase = prontidao(estadoCom(montarCiclo({ dias: 3, inicioDaFase: inicioDe(semanas), semanas, reps: 'topo', trocarNaPrimeira: true })), HOJE);
-  conferir('6. a alternativa conta como prática', criterio(fase, 'pratica').ok, true);
+  const poucasVezes = prontidao(estadoCom(montarCiclo({ dias: 1, inicioDaFase: inicioDe(semanas), semanas, reps: 'topo' })), HOJE);
+  conferir(`6. ${semanas} semanas de 1 dia: pronto, sem exigência de prática (faltando: ${faltando(poucasVezes)})`, poucasVezes.pronto, true);
+  conferir('6. nenhum critério fala em prática', poucasVezes.criterios.some((item) => item.id === 'pratica'), false);
+  conferir('6. os critérios são tempo, cargas, dor e constância',
+    poucasVezes.criterios.map((item) => item.id).join(', '), 'tempo, cargas, dor, constancia');
 }
 
-// 7. Exercício que saiu (contaComo) conta na prática, mas não nas cargas.
+// 7. Exercício que saiu (contaComo) não conta nas cargas do novo.
 //
 // O cenário é o da troca de exercícios: a fase inteira foi treinada com os
-// exercícios antigos, e os novos acabaram de entrar no ciclo. A prática não
-// se perde; as cargas, sim, porque são de outro aparelho.
+// exercícios antigos, e os novos acabaram de entrar no ciclo. As cargas não
+// vêm junto, porque são de outro aparelho.
 {
   const semanas = MINIMO_DA_ADAPTACAO;
   const { EXERCICIOS } = await modulo('js/dados/exercicios.js');
@@ -246,7 +257,6 @@ console.log(`\nprontidão · ${perfil} · hoje ${HOJE}`);
   const comOsAntigos = prontidao(estadoCom(montarCiclo({ ...comum, usarAntigo })), HOJE);
   // "12 de 20 exercícios firmes, precisa de 16" → 12
   const firmes = (fase) => Number(criterio(fase, 'cargas').texto.match(/^(\d+)/)?.[1] ?? -1);
-  conferir('7. os exercícios que saíram contam como prática', criterio(comOsAntigos, 'pratica').ok, true);
   conferir('7. com os exercícios novos as cargas fecham', criterio(comOsNovos, 'cargas').ok, true);
   conferir(`7. mas não contam como carga: ${firmes(comOsAntigos)} firmes contra ${firmes(comOsNovos)}`, firmes(comOsAntigos) < firmes(comOsNovos), true);
 }
@@ -299,6 +309,7 @@ console.log(`\nprontidão · ${perfil} · hoje ${HOJE}`);
   const minimo = OPCOES.retorno.semanasMinimas;
   const voltando = prontidao(estadoCom(montarCiclo({ dias: 3, inicioDaFase: inicioDe(minimo), semanas: minimo, reps: 'topo', retorno: true })), HOJE);
   conferir(`11. retorno com ${minimo} semanas: pronto (faltando: ${faltando(voltando)})`, voltando.pronto, true);
+  conferir('11. o retorno também não tem critério de prática', criterio(voltando, 'pratica'), null);
   conferir('11. o mínimo do retorno é menor', voltando.semanasMinimas, minimo);
 }
 

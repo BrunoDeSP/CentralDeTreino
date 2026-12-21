@@ -1,7 +1,6 @@
 import { armazenamento } from './armazenamento/index.js';
 import { CONFIGURACOES_PADRAO } from './config.js';
-import { montarTreinos, montarExtra } from './treino/gerador.js';
-import { GRUPOS_A_MAIS } from './dados/modelos.js';
+import { atualizarTreinosDoCiclo } from './treino/regras-do-ciclo.js';
 import { hojeISO } from './util/datas.js';
 
 // Estado completo do app. Formato salvo (versão 6):
@@ -159,31 +158,11 @@ function comInicioDaFase(ciclos) {
 }
 
 // Os treinos do ciclo são montados quando o ciclo é criado. Sem isto, a troca
-// para máquinas, smith e polia só apareceria no próximo ciclo. Os ids e as
-// letras não mudam, porque a sequência é a mesma; "proximo", "sessoes" e
-// "extras" ficam como estão. Um dia a mais já feito não é remontado: o que
-// ele registrou está na sessão. Um treino em andamento termina como começou.
+// para máquinas, smith e polia só apareceria no próximo ciclo. Quem remonta é
+// atualizarTreinosDoCiclo (js/treino/regras-do-ciclo.js), o mesmo que o botão
+// "Atualizar treinos" usa quando o plano muda no meio de um ciclo.
 function comExerciciosDeHoje(ciclo) {
-  if (!ciclo.fase || !ciclo.diasPorSemana) return ciclo;
-  const feitos = new Set((ciclo.sessoes ?? []).map((sessao) => sessao.treinoId));
-  return {
-    ...ciclo,
-    treinos: montarTreinos({ diasPorSemana: ciclo.diasPorSemana, fase: ciclo.fase }),
-    extras: (ciclo.extras ?? []).map((treino) => (feitos.has(treino.id) ? treino : remontarExtra(ciclo, treino) ?? treino)),
-  };
-}
-
-function remontarExtra(ciclo, treino) {
-  const { semana, posicao, grupo, origem } = treino.extra ?? {};
-  if (!Number.isFinite(posicao)) return null;
-  const chaves = grupo ? GRUPOS_A_MAIS[grupo]?.chaves ?? [] : [];
-  return montarExtra({
-    id: treino.id,
-    diasPorSemana: ciclo.diasPorSemana,
-    fase: ciclo.fase,
-    posicao,
-    semana,
-    vezesDoGrupo: Math.max(0, chaves.indexOf(origem)),
-    intervaladoLivre: Boolean(treino.cardio?.intervalado),
-  });
+  const copia = { ...ciclo, sessoes: (ciclo.sessoes ?? []).map((sessao) => ({ ...sessao })) };
+  atualizarTreinosDoCiclo(copia);
+  return copia;
 }

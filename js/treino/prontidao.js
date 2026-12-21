@@ -1,4 +1,4 @@
-import { EXERCICIOS, buscarExercicio } from '../dados/exercicios.js';
+import { buscarExercicio } from '../dados/exercicios.js';
 import { FASES, PROXIMA_FASE, buscarFase } from '../dados/modelos.js';
 import { regras } from '../planos/index.js';
 import { hojeISO, somarDias, diferencaDias, dataCurta } from '../util/datas.js';
@@ -11,19 +11,22 @@ import { plural } from '../util/texto.js';
 // cada plano ficam em js/planos/<perfil>/regras.js, no objeto "prontidao";
 // aqui fica só a conta.
 //
-// Os 5 critérios (Adaptação e Construção):
+// Os 4 critérios (Adaptação e Construção):
 //
 //   1. tempo       dias desde o início da fase ≥ 7 × tempo mínimo
-//   2. pratica     cada exercício da fase feito N vezes ou mais
-//   3. cargas      Adaptação: firmes (nada abaixo da faixa nas 2 últimas vezes)
+//   2. cargas      Adaptação: firmes (nada abaixo da faixa nas 2 últimas vezes)
 //                  Construção: subindo (força estimada maior que no começo)
-//   4. dor         nenhuma dor articular marcada nas últimas 2 semanas
-//   5. constancia  80% ou mais nas 2 últimas semanas da fase
+//   3. dor         nenhuma dor articular marcada nas últimas 2 semanas
+//   4. constancia  80% ou mais nas 2 últimas semanas da fase
+//
+// Não existe critério de prática (cada exercício feito N vezes): a passagem
+// não depende mais de ter repetido cada exercício um número mínimo de vezes.
+// Quem cuida disso é a constância, que olha os treinos da semana.
 //
 // Na Consolidação não há passagem por prontidão: a semana leve entra por
 // cansaço depois de algumas semanas, ou ao completar o teto. A semana leve
 // fecha com 7 dias. Mais de 2 semanas sem treinar leva de volta à Adaptação,
-// marcada como retorno (tempo mínimo e prática menores).
+// marcada como retorno (tempo mínimo menor).
 //
 // Por que esses critérios: tendões se adaptam mais devagar que o músculo
 // (Mersmann 2021), em quem não treinava a carga do agachamento parou de variar
@@ -62,15 +65,15 @@ export function pausaLonga(estado, data = hojeISO()) {
   return dias > regras.prontidao.pausaQueLevaAoRetorno ? { dias, ultimoTreino: ultimo } : null;
 }
 
-// Tempo mínimo e prática mínima da fase, já com o desconto do retorno. A
-// semana leve dura 1 semana, e o mínimo da Consolidação é o ponto em que a
-// semana leve já pode entrar por cansaço: os dois servem só para a tela.
-function exigencias(fase, retorno) {
-  const { semanasMinimas, praticaMinima, retorno: doRetorno, semanaLeve } = regras.prontidao;
-  if (fase === 'leve') return { semanas: 1, pratica: praticaMinima };
-  if (fase === 'consolidacao') return { semanas: semanaLeve.aPartirDe, pratica: praticaMinima };
-  if (retorno) return { semanas: doRetorno.semanasMinimas, pratica: doRetorno.praticaMinima };
-  return { semanas: semanasMinimas[fase] ?? semanasMinimas.construcao, pratica: praticaMinima };
+// Tempo mínimo da fase, já com o desconto do retorno. A semana leve dura 1
+// semana, e o mínimo da Consolidação é o ponto em que a semana leve já pode
+// entrar por cansaço: os dois servem só para a tela.
+function semanasMinimasDaFase(fase, retorno) {
+  const { semanasMinimas, retorno: doRetorno, semanaLeve } = regras.prontidao;
+  if (fase === 'leve') return 1;
+  if (fase === 'consolidacao') return semanaLeve.aPartirDe;
+  if (retorno) return doRetorno.semanasMinimas;
+  return semanasMinimas[fase] ?? semanasMinimas.construcao;
 }
 
 // --- Leitura do histórico ------------------------------------------------------
@@ -89,25 +92,10 @@ function registrosEntre(estado, de, ate) {
     (sessao.series ?? []).map((item) => ({
       data: sessao.data,
       exercicioId: item.exercicioId,
-      base: item.base ?? null,
       series: item.series ?? [],
       alvo: item.alvo ?? null,
       joelho: Boolean(item.joelho),
     })));
-}
-
-// Ids que contam como prática do exercício: ele, a alternativa dele e os que
-// saíram apontando para ele (contaComo). Quem trocou pela alternativa ou acabou
-// de passar pela troca de exercícios não perde a prática.
-//
-// A troca por outro exercício do banco não cabe nesta lista, porque o destino é
-// qualquer um: ela entra pelo campo "base" do registro, em contaNaPratica.
-export function idsQueContam(exercicioId) {
-  const exercicio = buscarExercicio(exercicioId);
-  const ids = new Set([exercicioId]);
-  if (exercicio?.alternativa) ids.add(exercicio.alternativa);
-  for (const outro of EXERCICIOS) if (outro.contaComo === exercicioId) ids.add(outro.id);
-  return ids;
 }
 
 // Registros de carga do exercício: o id dele ou o da alternativa, um de cada
@@ -211,35 +199,6 @@ function criterioDoTempo(dias, exigencia) {
   };
 }
 
-// Um registro conta como prática do exercício quando é ele, um dos ids que
-// contam por ele, ou quando o treino o tinha no plano e você fez outro no lugar
-// ("base" guarda o exercício da linha do plano).
-function contaNaPratica(item, id, aceitos) {
-  return item.series.length > 0 && (aceitos.has(item.exercicioId) || item.base === id);
-}
-
-function criterioDaPratica(registros, exercicios, exigencia) {
-  const vezes = exercicios.map((id) => {
-    const aceitos = idsQueContam(id);
-    const treinos = new Set(registros
-      .filter((item) => contaNaPratica(item, id, aceitos))
-      .map((item) => item.data));
-    return { id, vezes: treinos.size };
-  }).sort((a, b) => a.vezes - b.vezes);
-  const pior = vezes[0] ?? null;
-  const ok = Boolean(pior) && pior.vezes >= exigencia;
-  return {
-    id: 'pratica',
-    nome: 'Prática',
-    ok,
-    texto: ok
-      ? `Cada exercício feito ${exigencia} vezes ou mais`
-      : `${nomeDoExercicio(pior?.id)}: ${pior?.vezes ?? 0} de ${exigencia}`,
-    falta: ok ? null : `${faltam(exigencia - (pior?.vezes ?? 0), 'vez', 'vezes')} de ${nomeDoExercicio(pior?.id)}.`,
-    dica: ok ? null : `O exercício que falta é ${nomeDoExercicio(pior?.id)}.`,
-  };
-}
-
 // Adaptação: em 80% dos exercícios, nenhuma série abaixo do mínimo da faixa
 // nas 2 últimas vezes, e nenhum encerrado pela dor.
 function criterioDasCargasFirmes(registros, exercicios, fracao) {
@@ -337,7 +296,7 @@ export function prontidao(estado, data = hojeISO()) {
       retorno: false,
       pausa,
       semanasNaFase: 0,
-      semanasMinimas: exigencias('adaptacao', false).semanas,
+      semanasMinimas: semanasMinimasDaFase('adaptacao', false),
       inicioDaFase: null,
       criterios: [],
       cumpridos: 0,
@@ -354,7 +313,7 @@ export function prontidao(estado, data = hojeISO()) {
   const inicio = inicioDaFase(ciclo);
   const dias = Math.max(0, diferencaDias(inicio, data));
   const semanasNaFase = Math.floor(dias / DIAS_DA_SEMANA);
-  const { semanas: semanasMinimas, pratica } = exigencias(fase, retorno);
+  const semanasMinimas = semanasMinimasDaFase(fase, retorno);
   const registros = registrosEntre(estado, inicio, data);
   const exercicios = exerciciosDaFase(ciclo);
   const desdeAJanela = somarDias(data, -opcoes.janelaDaDor);
@@ -426,7 +385,6 @@ export function prontidao(estado, data = hojeISO()) {
 
   const criterios = [
     criterioDoTempo(dias, semanasMinimas),
-    criterioDaPratica(registros, exercicios, pratica),
     fase === 'adaptacao'
       ? criterioDasCargasFirmes(registros, exercicios, opcoes.cargasFirmes)
       : criterioDaForcaSubindo(registros, exercicios, opcoes.forcaSubindo, desdeAJanela),

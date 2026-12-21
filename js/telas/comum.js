@@ -2,7 +2,16 @@ import { html } from '../ui/html.js';
 import { avisar, confirmar } from '../ui/avisos.js';
 import { barraVazia } from '../ui/componentes.js';
 import { cancelarBipe, pararAcompanhamento } from '../ui/cronometro.js';
-import { cicloAtivo, ciclosEncerrados, concluirTreino, desfazerSessao, buscarTreino, nomeDoTreino } from '../treino/regras-do-ciclo.js';
+import {
+  cicloAtivo,
+  ciclosEncerrados,
+  concluirTreino,
+  desfazerSessao,
+  buscarTreino,
+  nomeDoTreino,
+  treinosForaDoPlano,
+  atualizarTreinosDoCiclo,
+} from '../treino/regras-do-ciclo.js';
 import { iniciarSessao, finalizarSessao, desfazerFinalizacao, progresso, rotuloDaSessao } from '../treino/sessao.js';
 import { dataCurta } from '../util/datas.js';
 import { plural, nomeNaFrase } from '../util/texto.js';
@@ -107,6 +116,42 @@ export function faixaDeSessao(estado, treinoMostradoId = null) {
       <p><strong>${nome} em andamento:</strong> ${feitas} de ${total} séries feitas.</p>
       <a class="botao botao--anilha" href="#/sessao">Continuar ${nomeNaFrase(nome)}</a>
     </div>`;
+}
+
+// O plano mudou depois que o ciclo começou: o aviso e o botão que remonta os
+// treinos do ciclo em andamento. Aparece no Início e na tela Ciclo, e some
+// sozinho quando o ciclo já está igual ao plano de hoje.
+export function faixaDoPlanoMudou(estado) {
+  const ciclo = cicloAtivo(estado);
+  if (!ciclo) return '';
+  const diferentes = treinosForaDoPlano(ciclo);
+  if (diferentes.length === 0) return '';
+  const quais = diferentes.map((treino) => treino.nome).join(', ');
+  return html`
+    <div class="faixa faixa--fase">
+      <p class="fase-titulo"><strong>O plano de treinos mudou.</strong> Este ciclo começou antes da mudança, então ele continua com os treinos de antes.</p>
+      <p class="texto-apoio">Atualizar troca ${plural(diferentes.length, 'treino')} pelos do plano de hoje: ${quais}. O histórico, as cargas, a fase e a ordem do rodízio ficam como estão.</p>
+      <button class="botao botao--secundario" type="button" data-acao="atualizar-plano">Atualizar treinos do ciclo</button>
+    </div>`;
+}
+
+// Botão "Atualizar treinos do ciclo", usado pelo Início e pela tela Ciclo.
+export async function atualizarPlanoComAviso(ctx) {
+  const emAndamento = Boolean(ctx.estado.sessaoEmAndamento);
+  const ok = await confirmar({
+    titulo: 'Atualizar os treinos do ciclo?',
+    texto: emAndamento
+      ? 'Os treinos passam a ser os do plano de hoje. O treino em andamento termina como começou; o histórico e as cargas continuam salvos.'
+      : 'Os treinos passam a ser os do plano de hoje. O histórico e as cargas continuam salvos, e a fase não recomeça.',
+    botao: 'Atualizar treinos',
+  });
+  if (!ok) return;
+  const atualizou = await ctx.alterar((estado) => {
+    const ciclo = cicloAtivo(estado);
+    return ciclo ? atualizarTreinosDoCiclo(ciclo) : false;
+  });
+  ctx.render();
+  avisar(atualizou ? 'Treinos do ciclo atualizados' : 'Não deu para atualizar os treinos deste ciclo');
 }
 
 // O que aparece quando não existe ciclo ativo.

@@ -570,10 +570,13 @@ export function finalizarSessao(estado) {
   const ciclo = estado.ciclos.find((c) => c.id === sessao.cicloId) ?? null;
   const registro = ciclo ? concluirTreino(ciclo, sessao.treinoId, sessao.data) : null;
   if (registro) {
+    // Vale o nome que o treino tinha quando ela começou: se o plano mudou no
+    // meio, o histórico mostra o treino que ela de fato fez.
+    registro.letra = sessao.letra ?? registro.letra;
+    registro.nome = sessao.nome ?? registro.nome;
     // "base" só aparece quando o exercício feito não é o da linha do plano
-    // (troca pela alternativa ou por outro do banco): a prontidão conta o
-    // treino como prática do exercício do plano, mas a carga fica no que foi
-    // feito, que é outro aparelho.
+    // (troca pela alternativa ou por outro do banco): a carga fica no que foi
+    // feito, que é outro aparelho, e a linha do plano fica guardada aqui.
     registro.series = sessao.itens.map((item) => ({
       exercicioId: item.exercicioId,
       alvo: item.alvo,

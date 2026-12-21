@@ -45,9 +45,20 @@ No código, essa escolha se chama perfil.
   prontidão fecham (ver "Fases por prontidão"). Os exercícios ficam fixos
   durante o ciclo e os treinos andam em fila. A tela Ciclo mostra também a
   ordem dos dias a mais.
-- **Cartão da fase (Início):** o caminho para a próxima fase, com os 5
+- **Cartão da fase (Início):** o caminho para a próxima fase, com os 4
   critérios marcados como cumpridos ou não, o que falta em cada um e o botão
-  de montar o ciclo novo quando tudo fecha.
+  de montar o ciclo novo quando tudo fecha. Embaixo dele fica sempre
+  **"Mudar de fase ou de dias por semana"**, que abre o Novo ciclo: dá para
+  trocar de fase (inclusive antes da hora) e de dias por semana a qualquer
+  momento, mesmo com um ciclo em andamento.
+- **O plano mudou? Atualizar os treinos do ciclo:** os treinos ficam salvos no
+  ciclo quando ele é montado, para não mudarem no meio do caminho. Quando o
+  plano do app muda (um treino novo, outro exercício numa linha), o Início e a
+  tela Ciclo mostram **"O plano de treinos mudou"** com o botão **Atualizar
+  treinos do ciclo**: ele remonta os treinos do ciclo em andamento com o plano
+  de hoje. O histórico, as cargas, a fase e a ordem do rodízio ficam como
+  estão, e o treino em andamento termina como começou. Sem apertar o botão,
+  o ciclo continua como está e o plano novo só entra no próximo ciclo.
 - **Registrar treino feito fora (Início):** para o dia em que você treinou com
   outra pessoa ou em outra academia. Dá para escolher os exercícios, copiar um
   treino do ciclo ou só marcar o dia. Ver "Treino feito fora do app".
@@ -321,31 +332,36 @@ critérios da passagem, que o app calcula com o que já registra
 (`js/treino/prontidao.js`). Os números de cada plano ficam no objeto
 `prontidao` de `js/planos/<perfil>/regras.js`.
 
-Os 5 critérios da 1ª para a 2ª fase, e da 2ª para a 3ª:
+Os 4 critérios da 1ª para a 2ª fase, e da 2ª para a 3ª:
 
 | Critério            | 1ª → 2ª                                              | 2ª → 3ª                                                             |
 | ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
 | Tempo mínimo        | 3 semanas (hipertrofia) ou 4 (emagrecimento)         | 4 semanas                                                            |
-| Prática             | cada exercício da fase feito 3 vezes ou mais         | igual, incluindo os que entram na 2ª fase                            |
 | Cargas              | em 80% dos exercícios, nada abaixo da faixa nas 2 últimas vezes | força estimada maior que no começo em 2 de cada 3, e nenhuma carga baixada |
 | Dor articular       | nenhuma marcada nas últimas 2 semanas                | igual                                                                |
 | Constância          | 80% ou mais nas 2 últimas semanas                    | igual                                                                |
+
+**Não existe exigência de prática.** A fase não cobra mais ter feito cada
+exercício um número mínimo de vezes: um exercício que entra pouco na semana
+não trava mais a passagem. Quem cuida da frequência é a constância.
 
 - **3ª fase → semana leve:** não é prontidão, é cansaço. Depois de 3 semanas,
   entra quando aparecerem 2 exercícios com a carga baixada ou dor articular
   nas últimas 2 semanas. Sem cansaço, entra ao completar 6 semanas.
 - **Semana leve → 2ª fase:** depois de 7 dias.
 - **Mais de 2 semanas sem treinar:** volta pela 1ª fase, marcada como
-  **retorno**, com mínimo de 2 semanas e 2 vezes cada exercício.
+  **retorno**, com mínimo de 2 semanas.
 - **Fase travada** (2 semanas além do mínimo): o Início destaca o que falta,
   com a dica — cargas paradas pedem rever sono, proteína e comida; constância
   baixa pede planejar menos dias; dor que volta pede avaliação.
 - A fase pode atravessar ciclos: mudar os dias por semana não a reinicia,
   porque ela tem o próprio início (`ciclo.inicioDaFase`).
-- Dá para avançar antes da hora. A tela de Novo ciclo só mostra um aviso.
-- A prática conta também os treinos feitos com a alternativa e com o exercício
-  que saiu no lugar daquele (campo `contaComo`). As cargas, não: são de outro
-  aparelho.
+- Dá para avançar antes da hora, a qualquer momento: o Início e a tela Ciclo
+  levam ao Novo ciclo, onde você marca a fase que quiser. A tela só mostra um
+  aviso quando a fase escolhida está à frente da sugerida.
+- As cargas de um exercício contam só com o id dele e o da alternativa: o
+  exercício que saiu no lugar daquele (campo `contaComo`) não entra, porque é
+  outro aparelho.
 
 Por quê: tendões se adaptam mais devagar que o músculo, então o tempo mínimo
 não encurta com mais dias na semana (Mersmann 2021). Em quem não treinava, a
@@ -390,8 +406,8 @@ Dentro do treino em andamento, com o cartão aberto e antes da 1ª série:
   - Ficam de fora os exercícios que já estão no treino do dia, para o treino
     não repetir o mesmo movimento, e os que a academia não tem.
   - A troca vale só para aquela sessão: na próxima vez, o treino volta com o
-    exercício do plano. A carga fica no exercício que você fez; o treino conta
-    como prática do exercício do plano, na prontidão da fase.
+    exercício do plano. A carga fica no exercício que você fez, e o registro
+    guarda a linha do plano no campo `base`.
 - **Aparelho ocupado? Trocar por X** continua como atalho de um toque para a
   alternativa do plano, e **Voltar para X** desfaz.
 - **Fiz mais um exercício**, no fim da lista, acrescenta um que não estava no
@@ -547,8 +563,7 @@ node testes/conferir-maquinas.mjs .
 Confere a opção de 5 dias do Bruno — as 5 tabelas do documento na Hipertrofia,
 as séries de cada fase, o volume da semana por músculo e nenhuma alternativa
 no mesmo treino do exercício dela — e a troca por outro exercício do banco: o
-que a lista mostra, onde a carga fica e a prática que continua contando para o
-exercício do plano.
+que a lista mostra e onde a carga fica.
 
 ```
 node testes/conferir-5-dias.mjs .
@@ -560,8 +575,8 @@ roda só nele.
 ### Fases por prontidão
 
 Monta estados à mão, com a data de hoje fixa, e confere o que o motor decide
-em cada cenário: tempo mínimo, prática, cargas, dor, constância, semana leve,
-retorno depois de uma pausa e a migração dos dados antigos. O perfil é
+em cada cenário: tempo mínimo, cargas, dor, constância, semana leve, retorno
+depois de uma pausa e a migração dos dados antigos. O perfil é
 obrigatório, porque os números são de cada plano:
 
 ```
@@ -612,6 +627,7 @@ O mesmo com `emagrecimento`.
 | O que muda de um plano para o outro                  | `js/planos/<perfil>/regras.js` |
 | Tempo mínimo e critérios que fecham a fase           | `js/planos/<perfil>/regras.js` |
 | A conta dos critérios de prontidão                   | `js/treino/prontidao.js`   |
+| Atualizar os treinos do ciclo quando o plano muda    | `js/treino/regras-do-ciclo.js` |
 | Dose de um exercício que entra fora do treino montado | `js/treino/gerador.js`    |
 | Registro de um treino feito fora do app              | `js/treino/regras-do-ciclo.js` |
 | Trocar e acrescentar exercício no dia                | `js/treino/sessao.js`      |

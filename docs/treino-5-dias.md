@@ -6,6 +6,8 @@ Documento para o Claude Code aplicar no CentralDeTreino. Coloque em `docs/treino
 - **Parte B: troca livre de exercício.** No meio do treino, dá para trocar qualquer exercício por outro do banco, inclusive um que não está mais no plano. Nenhum exercício do Bruno sai do banco.
 - **Parte C: nomes da polia.** Os exercícios de polia ganham nomes que dizem qual variação é.
 
+> **Depois deste documento:** o critério de prática saiu da prontidão (ver o aviso no alto de `docs/fases-e-maquinas.md`), e com ele o motivo de não remontar o ciclo ativo. Hoje, quando o plano muda, o Início e a tela Ciclo oferecem **"Atualizar treinos do ciclo"**, que remonta os treinos do ciclo em andamento sem mexer no histórico, nas cargas nem na fase. Onde este documento fala em prática — "Ciclo ativo", na Parte A, e a Prontidão da Parte B —, o que vale é isto.
+
 ## Como trabalhar
 
 1. Crie uma branch, por exemplo `treino-5-dias`.
@@ -220,8 +222,8 @@ A regra "só máquinas, smith e polia" continua para os treinos da Talita e para
 
 ### Ciclo ativo
 
-- Não remonte o ciclo ativo. Os treinos novos entram no próximo ciclo de 5 dias que for criado. O Bruno passa para a Hipertrofia na semana que vem.
-- Motivo: a prontidão da Construção olha os exercícios do ciclo ativo. Trocar os exercícios agora zeraria a prática dele.
+- Na época deste documento: não remonte o ciclo ativo; os treinos novos entram no próximo ciclo de 5 dias que for criado. O motivo era a prática da prontidão, que olhava os exercícios do ciclo ativo e seria zerada pela troca.
+- **Depois:** a prática saiu dos critérios, e o ciclo ativo passou a poder ser atualizado pelo botão "Atualizar treinos do ciclo", no Início e na tela Ciclo.
 - As Partes B e C não mexem nos treinos do ciclo e valem já.
 
 ---
@@ -237,7 +239,7 @@ O Bruno quer poder trocar qualquer exercício no meio da semana, inclusive por u
 - A troca vale só para aquela sessão. Na próxima vez, o treino volta com o exercício do plano.
 - Séries e faixa de repetições continuam as da linha do plano.
 - A carga fica no id do exercício feito, e a recomendação de carga vem do histórico dele, como já acontece com a alternativa.
-- **Prontidão:** a troca conta como a alternativa. O treino conta na prática do exercício do plano; as cargas, não.
+- **Prontidão:** a troca conta como a alternativa. O registro guarda a linha do plano no campo `base`; as cargas ficam no exercício feito. (A prática saiu dos critérios depois deste documento.)
 - A tela é a mesma para os dois perfis, então a troca vale para a Talita também. O banco dela não muda.
 
 ### No banco do Bruno
@@ -285,7 +287,7 @@ Hoje alguns nomes não dizem qual variação é, como "Tríceps na polia" e "Tr�
 6. Opções de 1 a 4 e de 6 dias do Bruno e todo o plano da Talita: iguais ao teste de referência de antes, a não ser pelos nomes da Parte C.
 7. Exercícios que voltaram: `liberado`, sem `contaComo`, com o histórico antigo intacto.
 8. Estado com ciclo ativo de 5 dias: o ciclo ativo continua com os treinos de antes, e um ciclo novo de 5 dias sai com os treinos novos.
-9. Troca livre: no Empurrar, o supino reto com barra trocado pelo supino na máquina. A lista mostra o supino no smith primeiro (a alternativa), o supino na máquina aparece, e o crucifixo na polia média, que já está no treino, não. A carga fica no `supino-maquina`, a prática conta para o `supino-barra`, e a sessão seguinte volta com o supino reto com barra.
+9. Troca livre: no Empurrar, o supino reto com barra trocado pelo supino na máquina. A lista mostra o supino no smith primeiro (a alternativa), o supino na máquina aparece, e o crucifixo na polia média, que já está no treino, não. A carga fica no `supino-maquina`, o registro guarda `base: supino-barra`, e a sessão seguinte volta com o supino reto com barra.
 10. Banco do Bruno: nenhum exercício `fora`, menos o `supino-inclinado-maquina`. Os dez da Parte B estão como `alternativa`.
 11. Nomes: nenhum banco tem dois exercícios com o mesmo nome, e os nomes da tabela da Parte C estão aplicados.
 
@@ -310,7 +312,7 @@ Hoje alguns nomes não dizem qual variação é, como "Tríceps na polia" e "Tr�
 
 - **Pesos livres:** os treinos de 5 dias do Bruno usam pesos livres nos superiores; o resto segue só com máquinas, smith e polia.
 - **Banco:** nenhum exercício do Bruno vai para `fora` por sair de um treino. `fora` só quando o aparelho não existe ou quando ele pedir.
-- **Troca livre:** "Trocar por outro" lista o banco por grupo e região; a troca vale para a sessão, a carga fica no id feito e a prática conta para o exercício do plano.
+- **Troca livre:** "Trocar por outro" lista o banco por grupo e região; a troca vale para a sessão, a carga fica no id feito e o registro guarda a linha do plano em `base`.
 - **Nomes da polia:** posição da polia, acessório quando há mais de um e "um braço" quando é unilateral.
 - Detalhes em `docs/treino-5-dias.md`.
 

@@ -1,7 +1,7 @@
 import { buscarExercicio } from '../dados/exercicios.js';
 import { REGIOES, regiaoDoExercicio, buscarCardio } from '../dados/regioes.js';
 import { buscarFase } from '../dados/modelos.js';
-import { buscarTreino, nomeDoTreino, constancia } from '../treino/regras-do-ciclo.js';
+import { buscarTreino, rotuloDoFeito, constancia } from '../treino/regras-do-ciclo.js';
 import { inicioDaFase } from '../treino/prontidao.js';
 import { textoDaMeta } from '../habitos/regras-dos-habitos.js';
 import { numero } from '../util/texto.js';
@@ -65,7 +65,7 @@ function linhaDoTreino({ ciclo, sessao, treino }) {
   const cardio = sessao.cardio;
   return [
     sessao.data,
-    nomeDoTreino(treino, sessao.treinoId),
+    rotuloDoFeito(ciclo, sessao).nome,
     treino?.foco ?? '',
     nomeDaFase(ciclo),
     sessao.extra ? 'Sim' : '',
@@ -77,8 +77,8 @@ function linhaDoTreino({ ciclo, sessao, treino }) {
   ];
 }
 
-function linhasDeSeries({ sessao, treino }) {
-  const nome = nomeDoTreino(treino, sessao.treinoId);
+function linhasDeSeries({ ciclo, sessao }) {
+  const nome = rotuloDoFeito(ciclo, sessao).nome;
   return (sessao.series ?? []).flatMap((item) => {
     const exercicio = buscarExercicio(item.exercicioId);
     const alvo = item.alvo;

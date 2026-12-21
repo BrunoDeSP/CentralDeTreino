@@ -9,9 +9,7 @@ import {
   cicloAtivo,
   ciclosEncerrados,
   encerrarCiclo,
-  buscarTreino,
-  letraDoTreino,
-  nomeDoTreino,
+  rotuloDoFeito,
   proximoTreino,
   reordenarTreinos,
 } from '../treino/regras-do-ciclo.js';
@@ -20,11 +18,16 @@ import { prontidao } from '../treino/prontidao.js';
 import { ligarReordenacao } from '../ui/reordenar.js';
 import { dataCurta, dataComDiaDaSemana } from '../util/datas.js';
 import { plural, kg } from '../util/texto.js';
-import { telaSemCiclo } from './comum.js';
+import { telaSemCiclo, faixaDoPlanoMudou, atualizarPlanoComAviso } from './comum.js';
 
 // Visão do ciclo: treinos da divisão, semana da fase, histórico, cargas
 // atuais e ações. O ciclo não tem mais um fim previsto: quem decide quando a
 // fase acaba é a prontidão (js/treino/prontidao.js), mostrada no Início.
+//
+// Duas ações mudam o ciclo daqui: "Montar novo ciclo" abre o Novo ciclo, que é
+// por onde se muda de fase (inclusive antes da hora) e de dias por semana; e,
+// quando o plano muda no meio de um ciclo, a faixa do alto remonta os treinos
+// do ciclo em andamento.
 
 export const titulo = 'Ciclo';
 
@@ -47,6 +50,7 @@ export function render(_params, { estado }) {
 
   return html`
     <h1>Seu ciclo</h1>
+    ${faixaDoPlanoMudou(estado)}
     <p class="ciclo-resumo">${ciclo.fase ? `${buscarFase(ciclo.fase).nome} · ` : ''}${plural(ciclo.diasPorSemana, 'dia')} por semana</p>
     <p class="contexto">
       ${ciclo.fase
@@ -70,7 +74,8 @@ export function render(_params, { estado }) {
     ${cargasAtuais(estado)}
 
     <section class="secao acoes">
-      <a class="botao botao--secundario" href="#/novo-ciclo">Mudar dias por semana</a>
+      <a class="botao botao--secundario" href="#/novo-ciclo">Montar novo ciclo: fase e dias</a>
+      <p class="texto-apoio secao-ajuda">É por aqui que você muda de fase, inclusive antes de fechar os critérios, e troca os dias por semana. O ciclo de agora é encerrado, e o histórico e as cargas continuam salvos.</p>
       <button class="botao botao--texto" type="button" data-acao="encerrar">Encerrar ciclo</button>
     </section>
 
@@ -119,7 +124,7 @@ function historico(ciclo) {
     <ul class="lista">
       ${recentesPrimeiro.map((sessao) => {
         const series = (sessao.series ?? []).reduce((total, item) => total + item.series.length, 0);
-        const treino = buscarTreino(ciclo, sessao.treinoId);
+        const { letra, nome } = rotuloDoFeito(ciclo, sessao);
         const aberta = sessoesAbertas.has(sessao.id);
         return html`
           <li class="${aberta ? 'feito--aberto' : ''}">
@@ -131,9 +136,9 @@ function historico(ciclo) {
               data-foco="feito-${sessao.id}"
               aria-expanded="${aberta ? 'true' : 'false'}"
               aria-controls="feito-${sessao.id}">
-              ${anilha(letraDoTreino(treino, sessao.treinoId), { tamanho: 'p' })}
+              ${anilha(letra, { tamanho: 'p' })}
               <span class="lista-texto">
-                <span class="lista-titulo">${nomeDoTreino(treino, sessao.treinoId)}</span>
+                <span class="lista-titulo">${nome}</span>
                 <span class="lista-sub">
                   ${dataComDiaDaSemana(sessao.data)}${series ? `, ${plural(series, 'série registrada', 'séries registradas')}` : ''}${sessao.extra ? ', dia a mais' : ''}
                 </span>
@@ -266,6 +271,8 @@ export function aoSair() {
 }
 
 export const acoes = {
+  'atualizar-plano': (_dados, ctx) => atualizarPlanoComAviso(ctx),
+
   'abrir-feito'({ sessao }, ctx) {
     if (sessoesAbertas.has(sessao)) sessoesAbertas.delete(sessao);
     else sessoesAbertas.add(sessao);

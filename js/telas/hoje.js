@@ -8,7 +8,7 @@ import { progresso, rotuloDaSessao } from '../treino/sessao.js';
 import { habitoDosTreinos, buscarHabito, alternarDia, progressoAtual } from '../habitos/regras-dos-habitos.js';
 import { hojeISO, dataPorExtenso, dataComDiaDaSemana, mesDe, somarDias } from '../util/datas.js';
 import { plural, nomeNaFrase } from '../util/texto.js';
-import { concluirComAviso, iniciarOuContinuar } from './comum.js';
+import { concluirComAviso, iniciarOuContinuar, faixaDoPlanoMudou, atualizarPlanoComAviso } from './comum.js';
 
 // Tela inicial (rota #/hoje): a semana de treino com o botão de começar e os
 // hábitos com o calendário do mês. O dourado das metas batidas fica aqui.
@@ -16,7 +16,12 @@ import { concluirComAviso, iniciarOuContinuar } from './comum.js';
 // "Adicionar treino", com o próximo da ordem dos dias a mais.
 //
 // No alto, o cartão da fase mostra o caminho para a próxima: os critérios de
-// prontidão, o que falta em cada um e o botão quando tudo fecha.
+// prontidão, o que falta em cada um e o botão quando tudo fecha. Abaixo dos
+// critérios fica sempre o atalho para montar outro ciclo, que é por onde se
+// muda de fase antes da hora ou se trocam os dias por semana.
+//
+// Quando o plano muda no meio de um ciclo, a faixa de cima oferece atualizar
+// os treinos do ciclo em andamento (faixaDoPlanoMudou, em comum.js).
 
 export const titulo = 'Início';
 
@@ -36,6 +41,7 @@ export function render(_params, { estado, extras }) {
     </div>
 
     <section class="painel-treino" aria-label="Treino">
+      ${faixaDoPlanoMudou(estado)}
       ${cartaoDaFase(estado)}
       ${semanaDeTreino(treinos, hoje, { recemFeito: Boolean(extras.destaque) })}
       ${acoesDoTreino(estado)}
@@ -124,6 +130,7 @@ function faixaDaFase({ titulo, texto, botao = null, criterios = [], travada = fa
       <p class="fase-titulo"><strong>${titulo}</strong>${texto ? ` ${texto}` : ''}</p>
       ${criterios.length ? listaDeCriterios(criterios, travada) : ''}
       ${botao ? html`<a class="botao botao--secundario" href="#/novo-ciclo">${botao}</a>` : ''}
+      <a class="botao botao--texto" href="#/novo-ciclo">${botao ? 'Montar outro ciclo' : 'Mudar de fase ou de dias por semana'}</a>
     </div>`;
 }
 
@@ -235,6 +242,7 @@ async function adicionarComAviso(ctx) {
 
 export const acoes = {
   iniciar: ({ treino }, ctx) => iniciarOuContinuar(treino, ctx),
+  'atualizar-plano': (_dados, ctx) => atualizarPlanoComAviso(ctx),
   concluir: ({ treino }, ctx) => concluirComAviso(treino, ctx),
   adicionar: (_dados, ctx) => adicionarComAviso(ctx),
   dia: ({ habito, data }, ctx) => marcar(habito, data, ctx),

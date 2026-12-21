@@ -24,8 +24,6 @@ export const regras = {
   prontidao: {
     // Tempo mínimo em cada fase, em semanas.
     semanasMinimas: { adaptacao: 3, construcao: 4 },
-    // Quantas vezes cada exercício da fase precisa ter sido feito.
-    praticaMinima: 3,
     // Adaptação: fração dos exercícios sem nenhuma série abaixo da faixa nas
     // 2 últimas vezes.
     cargasFirmes: 0.8,
@@ -39,8 +37,8 @@ export const regras = {
     janelaDaDor: 14,
     // Constância mínima nas 2 últimas semanas da fase.
     constanciaMinima: 0.8,
-    // Volta depois de uma pausa: tempo mínimo e prática menores.
-    retorno: { semanasMinimas: 2, praticaMinima: 2 },
+    // Volta depois de uma pausa: tempo mínimo menor.
+    retorno: { semanasMinimas: 2 },
     // Dias sem treinar que levam de volta à Readaptação, como retorno.
     pausaQueLevaAoRetorno: 14,
     // Semanas além do mínimo até o app mostrar o que está travando a fase.

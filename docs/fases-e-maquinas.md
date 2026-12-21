@@ -7,7 +7,17 @@ São duas mudanças, e as duas valem para os dois planos:
 - **Parte A: fase por prontidão.** A pessoa deixa de escolher quantas semanas a fase dura. A fase termina quando ela cumpre critérios que o app calcula com o que já registra.
 - **Parte B: só máquinas, smith e polia.** Saem os exercícios com halter ou barra livre, o Pallof press (com a prancha lateral), o supino inclinado na máquina (a academia não tem) e os tríceps francês e testa.
 
-> **Depois deste documento:** o `docs/treino-5-dias.md` mudou duas coisas daqui. O **teste 3 da Parte B** ("nenhum 'liberado' ou 'alternativa' tem halter ou barra em `requer`") foi substituído pelo **teste 5** de lá, porque os superiores do treino de 5 dias do Bruno passaram a usar halter e barra: a proibição vale por treino, e não por banco. E **nenhum exercício do Bruno fica mais `fora`** por sair de um treino: os dez que saíram aqui viraram `alternativa`, para aparecerem na troca livre; só o supino inclinado na máquina continua `fora`, porque a academia não tem o aparelho. Os nomes dos exercícios de polia também mudaram (Parte C de lá); os ids, não.
+> **Depois deste documento, parte A:** o **critério de prática saiu**. A
+> passagem de fase não cobra mais ter feito cada exercício um número mínimo de
+> vezes: ficaram 4 critérios — tempo, cargas, dor e constância —, e o
+> `praticaMinima` saiu do `regras.js` dos dois planos (inclusive o do retorno).
+> Quem cuida da frequência é a constância. As tabelas e a lista abaixo já estão
+> sem ela. Junto disso, o ciclo em andamento deixou de ser intocável: quando o
+> plano muda, o Início e a tela Ciclo oferecem **"Atualizar treinos do ciclo"**,
+> que remonta `ciclo.treinos` sem mexer no histórico, nas cargas nem na fase
+> (`atualizarTreinosDoCiclo`, em `js/treino/regras-do-ciclo.js`).
+>
+> **Depois deste documento, parte B:** o `docs/treino-5-dias.md` mudou duas coisas daqui. O **teste 3 da Parte B** ("nenhum 'liberado' ou 'alternativa' tem halter ou barra em `requer`") foi substituído pelo **teste 5** de lá, porque os superiores do treino de 5 dias do Bruno passaram a usar halter e barra: a proibição vale por treino, e não por banco. E **nenhum exercício do Bruno fica mais `fora`** por sair de um treino: os dez que saíram aqui viraram `alternativa`, para aparecerem na troca livre; só o supino inclinado na máquina continua `fora`, porque a academia não tem o aparelho. Os nomes dos exercícios de polia também mudaram (Parte C de lá); os ids, não.
 
 ## Como trabalhar
 
@@ -32,7 +42,6 @@ A fase não tem mais duração escolhida. Ela continua até a pessoa cumprir **t
 | Critério | Adaptação → Construção | Construção → Consolidação |
 |---|---|---|
 | Tempo mínimo na fase | Bruno: 3 semanas. Talita: 4 semanas | 4 semanas |
-| Prática | Cada exercício da fase feito 3 vezes ou mais | Igual, incluindo os que entram na Construção |
 | Cargas | **Firmes:** em 80% dos exercícios, nenhuma série abaixo do mínimo da faixa nas 2 últimas vezes | **Subindo:** força estimada maior que no começo da fase em 2 de cada 3 exercícios, e nenhum com carga baixada nas últimas 2 semanas |
 | Dor articular | Nenhuma marcada nas últimas 2 semanas | Igual |
 | Constância | 80% ou mais nas 2 últimas semanas da fase | Igual |
@@ -43,7 +52,7 @@ As outras passagens:
 
 - **Consolidação → semana leve:** deixa de ser prontidão e vira gatilho de cansaço. Depois de 3 semanas completas na fase, ela entra quando aparecer cansaço: 2 exercícios ou mais com carga baixada nas últimas 2 semanas, ou dor articular marcada nas últimas 2 semanas. Se não aparecer, ela entra ao completar 6 semanas.
 - **Semana leve → Construção:** depois de 7 dias, como hoje.
-- **Pausa:** mais de 14 dias sem treinar leva de volta à Adaptação (essa regra já existe). Agora a volta é marcada como **retorno**, com mínimo de 2 semanas e prática de 2 vezes por exercício. Os outros critérios são iguais.
+- **Pausa:** mais de 14 dias sem treinar leva de volta à Adaptação (essa regra já existe). Agora a volta é marcada como **retorno**, com mínimo de 2 semanas. Os outros critérios são iguais.
 - **Fase travada:** se a fase passar 2 semanas do tempo mínimo sem fechar, o card mostra o que está travando, com a dica do plano (ver "Telas").
 
 A pessoa pode avançar antes, como hoje. A fase sugerida vem marcada, mas dá para escolher outra. Avançar sem estar pronta mostra um aviso curto, sem bloquear.
@@ -58,7 +67,6 @@ Os números ficam no `regras.js` de cada plano (por exemplo, num objeto `prontid
 |---|---|---|
 | Tempo mínimo na Adaptação | 3 semanas | 4 semanas |
 | Tempo mínimo na Construção | 4 semanas | 4 semanas |
-| Prática mínima por exercício | 3 vezes | 3 vezes |
 | Cargas firmes (Adaptação) | 80% dos exercícios | 80% |
 | Força subindo (Construção) | 2 de cada 3 exercícios | 2 de cada 3 |
 | Semana leve por cansaço depois de | 3 semanas completas de Consolidação | 3 semanas |
@@ -66,7 +74,7 @@ Os números ficam no `regras.js` de cada plano (por exemplo, num objeto `prontid
 | Exercícios com carga baixada que contam como cansaço | 2 | 2 |
 | Janela da dor | 14 dias | 14 dias |
 | Constância mínima | 80% nas 2 últimas semanas | igual |
-| Retorno depois de pausa: tempo mínimo e prática | 2 semanas e 2 vezes | igual |
+| Retorno depois de pausa: tempo mínimo | 2 semanas | igual |
 | Pausa que leva ao retorno | mais de 14 dias sem treinar | igual |
 | Folga até mostrar o que trava | 2 semanas além do tempo mínimo | igual |
 
@@ -81,24 +89,22 @@ Definições:
 - **Início da fase:** `ciclo.inicioDaFase` (campo novo, ver "Dados"). Semanas na fase = dias desde o início da fase ÷ 7, arredondado para baixo.
 - **Treinos da fase:** as sessões de todos os ciclos desde o início da fase, incluindo os dias a mais. A fase atravessa ciclos quando a pessoa muda os dias por semana.
 - **Exercícios da fase:** os exercícios dos treinos do ciclo ativo, já com a troca da Construção resolvida (`semana5`). Os dias a mais não entram nesta lista.
-- **Um treino conta para o exercício X** quando teve pelo menos 1 série feita de X, da alternativa de X ou de um exercício que saiu com `contaComo: X` (Parte B). Assim, quem trocou pela alternativa ou acabou de passar pela troca de exercícios não perde a prática.
 - **Registros de carga de X:** as séries feitas na fase com o id de X ou com o id da alternativa, um id de cada vez (cada um tem carga própria). Use o que tiver mais registros. O `contaComo` **não** vale para cargas.
 
-Os 5 critérios:
+Os 4 critérios:
 
 1. **Tempo:** dias desde o início da fase ≥ 7 × tempo mínimo. Texto: "Semana 2 de 3".
-2. **Prática:** todo exercício da fase com pelo menos 3 treinos contados (2 no retorno). O que falta: o exercício com menos treinos, por exemplo "Stiff no smith: 2 de 3".
-3. **Cargas.**
+2. **Cargas.**
    - **Na Adaptação, cargas firmes:** para cada exercício, pegue os 2 últimos registros. O exercício passa quando, nos dois, todas as séries feitas chegaram ao mínimo da faixa (em repetições ou segundos) e ele não foi encerrado por dor. Precisam passar 80% dos exercícios da fase, arredondado para cima. Exercício com menos de 2 registros não passa.
    - **Na Construção, força subindo:** para cada exercício, compare o primeiro e o último registro da fase. A força estimada de um registro é a maior, entre as séries, de `carga × (1 + repetições ÷ 30)` (fórmula de Epley). Sem carga (peso do corpo, segundos, barra assistida), vale a maior quantidade de repetições ou segundos. Subiu quando o último é maior que o primeiro. Precisam subir 2/3 dos exercícios da fase, arredondado para cima. **E** nenhum exercício pode ter tido a carga baixada nas últimas 2 semanas: 3 registros seguidos com mais da metade das séries abaixo do mínimo, com o 3º dentro da janela. É a mesma regra de `avaliarExercicio` em `progressao.js`.
-4. **Dor articular:** nenhum registro com `joelho: true` (o botão de dor da sessão) nos últimos 14 dias. Texto: "Dor marcada em 20/11 (Agachamento no smith). Libera em 04/12 se não marcar de novo."
-5. **Constância:** nas 2 últimas semanas completas da fase, feitos ÷ planejados ≥ 80%. A semana em andamento entra no lugar da mais antiga se a meta dela já foi batida. A conta é a do `constancia` atual: planejados = dias por semana do ciclo ativo naquela semana, e cada dia a mais feito conta nos dois lados.
+3. **Dor articular:** nenhum registro com `joelho: true` (o botão de dor da sessão) nos últimos 14 dias. Texto: "Dor marcada em 20/11 (Agachamento no smith). Libera em 04/12 se não marcar de novo."
+4. **Constância:** nas 2 últimas semanas completas da fase, feitos ÷ planejados ≥ 80%. A semana em andamento entra no lugar da mais antiga se a meta dela já foi batida. A conta é a do `constancia` atual: planejados = dias por semana do ciclo ativo naquela semana, e cada dia a mais feito conta nos dois lados.
 
 Consolidação: em vez dos critérios, a função devolve se é hora da semana leve e o motivo. É hora quando as semanas na fase são 6 ou mais, ou quando são 3 ou mais e há 2 exercícios ou mais com carga baixada nas últimas 2 semanas, ou dor nos últimos 14 dias.
 
 Semana leve: pronta quando completa 7 dias.
 
-Retorno: se o último treino foi há mais de 14 dias, a sugestão é a Adaptação com `retorno: true`. Num ciclo com `retorno`, o tempo mínimo e a prática são os do retorno.
+Retorno: se o último treino foi há mais de 14 dias, a sugestão é a Adaptação com `retorno: true`. Num ciclo com `retorno`, o tempo mínimo é o do retorno.
 
 ### Dados
 
@@ -110,13 +116,13 @@ Retorno: se o último treino foi há mais de 14 dias, a sugestão é a Adaptaç�
 
 ### Telas
 
-- **Novo ciclo:** sai o bloco "Por quantas semanas?" e o texto de ajuda dele. A sugestão vem da prontidão, por exemplo "Pronto: os 5 critérios da Readaptação foram cumpridos" ou "Ainda faltam 2 critérios: continua na Readaptação". Os lembretes de cada plano continuam (cintura, bioimpedância, passar para 4 dias, check-up). Se a pessoa marcar uma fase à frente da sugerida sem estar pronta, mostre um aviso curto: "Faltam 2 de 5 critérios. Dá para avançar, mas o plano sugere esperar."
+- **Novo ciclo:** sai o bloco "Por quantas semanas?" e o texto de ajuda dele. A sugestão vem da prontidão, por exemplo "Pronto: os 4 critérios da Readaptação foram cumpridos" ou "Ainda faltam 2 critérios: continua na Readaptação". Os lembretes de cada plano continuam (cintura, bioimpedância, passar para 4 dias, check-up). Se a pessoa marcar uma fase à frente da sugerida sem estar pronta, mostre um aviso curto: "Faltam 2 de 4 critérios. Dá para avançar, mas o plano sugere esperar." A tela é a mesma com ciclo em andamento ou sem nenhum, e é o caminho para avançar de fase antes da hora.
 - **Início:** sai o aviso de fim de ciclo (`avisoDeFimDoCiclo`). No lugar, um card da fase, no mesmo estilo:
-  - Adaptação e Construção: "Rumo à Construção · 3 de 5", com os 5 critérios marcados como cumpridos ou não e o que falta em cada um. Quando fechar tudo: "Pronto para a Construção" e o botão "Começar a Construção", que abre o Novo ciclo com a fase marcada.
+  - Adaptação e Construção: "Rumo à Construção · 3 de 4", com os 4 critérios marcados como cumpridos ou não e o que falta em cada um. Quando fechar tudo: "Pronto para a Construção" e o botão "Começar a Construção", que abre o Novo ciclo com a fase marcada.
   - Consolidação: "Hipertrofia · semana 4" e "A semana leve entra quando aparecer cansaço, ou ao completar 6 semanas". Quando for a hora: "Hora da semana leve", com o motivo e o botão.
   - Semana leve: "Termina em 02/12". Depois disso: "Hora da nova rodada", com o botão para a Construção.
   - Retorno: "Você ficou 18 dias sem treinar. O plano sugere voltar pela Readaptação", com o botão.
-  - Fase travada (2 semanas além do tempo mínimo sem fechar): destaque nos critérios que faltam, com a dica. Cargas: "Cargas paradas: rever sono, proteína e comida antes de mexer no treino." Constância: "Planeje menos dias por semana e cumpra todos." Dor: "Se a dor volta, procure um fisioterapeuta ou ortopedista." Prática: o exercício que falta.
+  - Fase travada (2 semanas além do tempo mínimo sem fechar): destaque nos critérios que faltam, com a dica. Cargas: "Cargas paradas: rever sono, proteína e comida antes de mexer no treino." Constância: "Planeje menos dias por semana e cumpra todos." Dor: "Se a dor volta, procure um fisioterapeuta ou ortopedista."
 - **Ciclo:** no lugar de "durante N semanas" e de "De X a Y, semana N de M", mostre "Readaptação · 3 dias por semana" e "Semana 2 da fase, desde 09/11 (mínimo de 3)". A barra de semanas (`semanasDoCiclo`) pode mostrar as semanas da fase até o mínimo, ou sair.
 - Textos da interface e comentários que falam em "semana 5", "semanas 1 a 4" ou "semana 13" passam a falar na fase.
 
@@ -124,17 +130,17 @@ Retorno: se o último treino foi há mais de 14 dias, a sugestão é a Adaptaç�
 
 Teste o motor no Node, como na unificação, com estados montados à mão e a data de hoje fixa:
 
-1. Adaptação com 1 dia por semana, 1 treino feito, 8 dias depois: não está pronta (tempo e prática).
+1. Adaptação com 1 dia por semana, 1 treino feito, 8 dias depois: não está pronta (tempo).
 2. Bruno, 3 dias por semana, 3 semanas completas, todos os treinos feitos, sem série abaixo da faixa e sem dor: pronto. Com 2 semanas e 6 dias: não está pronto (tempo).
 3. Talita no mesmo cenário, com 3 semanas: não está pronta, porque o mínimo dela é 4.
 4. Igual ao 2, com dor marcada há 10 dias: não está pronto. Com a dor há 15 dias: pronto.
 5. Mudança de 3 para 4 dias na semana 2: a fase continua com o mesmo `inicioDaFase`, e os treinos de antes contam.
-6. Exercício trocado pela alternativa em 1 dos 3 treinos: a prática conta 3.
-7. Treinos com um exercício que saiu (`contaComo`) contam para a prática do novo, mas não para as cargas.
+6. Fase inteira com 1 dia por semana (cada exercício feito poucas vezes): fica pronta assim mesmo, porque não há exigência de prática.
+7. Treinos com um exercício que saiu (`contaComo`) não contam para as cargas do novo, que é outro aparelho.
 8. Construção com 4 semanas e força subindo em só metade dos exercícios: não está pronta. Com 2/3: pronta. Com um exercício com carga baixada há 5 dias: não está pronta.
 9. Consolidação com 2 semanas completas e 2 exercícios baixando: ainda não é hora. Com 3 semanas completas e 2 baixando: semana leve. Com 6 semanas completas sem cansaço: semana leve.
 10. Semana leve com 7 dias: Construção.
-11. Último treino há 15 dias: Adaptação com `retorno`. Fica pronta com 2 semanas e 2 vezes cada exercício.
+11. Último treino há 15 dias: Adaptação com `retorno`. Fica pronta com 2 semanas.
 12. Ciclos antigos sem `inicioDaFase`, depois da migração: mesmo resultado que ciclos novos.
 
 ---
@@ -451,14 +457,13 @@ Os treinos do ciclo são montados quando o ciclo é criado. Sem migração, a tr
 > | Critério | Readaptação → Construção | Construção → Hipertrofia |
 > |---|---|---|
 > | Tempo mínimo na fase | 3 semanas | 4 semanas |
-> | Prática | Cada exercício feito 3 vezes ou mais (a alternativa conta) | Igual, incluindo os que entram na Construção |
 > | Cargas | Em 80% dos exercícios, nenhuma série abaixo da faixa nas 2 últimas vezes | Carga ou repetições subiram em 2 de cada 3 exercícios, e nenhum teve a carga baixada nas últimas 2 semanas |
 > | Dor articular | Nenhuma marcada nas últimas 2 semanas | Igual |
 > | Constância | 80% ou mais nas 2 últimas semanas | Igual |
 >
 > - **Hipertrofia → semana de alívio:** depois de 3 semanas, quando aparecer cansaço (2 exercícios com a carga baixada ou dor articular nas últimas 2 semanas). Se não aparecer, ao completar 6 semanas.
 > - **Semana de alívio → Construção:** depois de 1 semana, com medidas e bioimpedância.
-> - **Mais de 2 semanas sem treinar:** volta pela Readaptação, com mínimo de 2 semanas e 2 vezes cada exercício.
+> - **Mais de 2 semanas sem treinar:** volta pela Readaptação, com mínimo de 2 semanas.
 > - **Fase travada:** 2 semanas depois do mínimo, o site mostra o que falta. Cargas paradas pedem rever sono, proteína e comida; constância baixa pede planejar menos dias; dor que volta pede avaliação.
 >
 > Por quê: tendões se adaptam mais devagar que o músculo, então o tempo mínimo não encurta com mais dias na semana (Mersmann 2021). Em quem não treinava, a carga do agachamento parou de variar entre a 3ª e a 4ª sessão (Silva-Batista 2011). A semana de alívio costuma vir a cada 4 a 6 semanas, planejada ou quando bate o cansaço (Bell 2023, Rogerson 2024).
@@ -493,7 +498,7 @@ A Talita não tem `.md` do plano no projeto. Não precisa criar.
 
 ### `CLAUDE.md`
 
-- No lugar de "fase pela semana do ciclo": a fase termina por prontidão (tempo mínimo, prática, cargas, dor e constância), com os números no `regras.js` de cada plano. Não existe mais escolha de semanas. Detalhes em `docs/fases-e-maquinas.md`.
+- No lugar de "fase pela semana do ciclo": a fase termina por prontidão (tempo mínimo, cargas, dor e constância), com os números no `regras.js` de cada plano. Não existe mais escolha de semanas. Detalhes em `docs/fases-e-maquinas.md`.
 - No lugar de "exercícios por semana de entrada": alguns exercícios só entram na Construção (`semana5` no código).
 - Regra nova: só máquinas, smith e polia (mais peso do corpo, caneleira e elástico); nada de halter nem barra livre. Exercício que sai fica com `status: 'fora'` e `contaComo`, e nenhum id é reaproveitado.
 

@@ -328,22 +328,16 @@ const estadoCom = (ciclo) => ({
   conferir('9. a sessão seguinte volta com o supino reto com barra', depois.itens[0].exercicioId, 'supino-barra');
 }
 
-// A prontidão conta o treino como prática do exercício do plano. O cenário é da
-// Construção, porque a Hipertrofia não passa por prontidão: ela acaba por
-// cansaço, e não pelos 5 critérios.
+// A troca não desfaz a fase: a prontidão não cobra prática de exercício nenhum,
+// e a carga do aparelho trocado não entra nas cargas do exercício do plano. O
+// cenário é da Construção, porque a Hipertrofia não passa por prontidão: ela
+// acaba por cansaço, e não pelos critérios.
 {
   const trocarSempre = { ordem: 0, para: 'supino-maquina' };
   const naConstrucao = { semanas: 4, fase: 'construcao', trocarSempre };
   const comTroca = prontidao(estadoCom(cicloDe5(naConstrucao)), HOJE);
-  const pratica = comTroca.criterios.find((item) => item.id === 'pratica');
-  conferir('9. a troca conta como prática do supino reto com barra', pratica?.ok, true);
-
-  // Sem o campo "base" (sessões salvas antes desta versão), ela não conta: é
-  // exatamente o que o campo resolve.
-  const semBase = prontidao(estadoCom(cicloDe5({ ...naConstrucao, comBase: false })), HOJE);
-  const semPratica = semBase.criterios.find((item) => item.id === 'pratica');
-  conferir('9. sem o campo "base", a prática do supino reto com barra fica zerada', semPratica?.ok, false);
-  conferir('9. e o que falta é justamente ele', semPratica?.texto, 'Supino reto com barra: 0 de 3');
+  conferir('9. a troca não cria critério de prática', comTroca.criterios.some((item) => item.id === 'pratica'), false);
+  conferir('9. os critérios continuam sendo 4', comTroca.total, 4);
 }
 
 console.log(falhas === 0

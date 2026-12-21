@@ -151,24 +151,52 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
 ## Regras compartilhadas pelos dois planos
 
 - **Fases por prontidão** (`js/treino/prontidao.js`): a fase **não tem duração
-  escolhida**. Ela acaba quando os 5 critérios fecham: tempo mínimo na fase,
-  prática (cada exercício feito N vezes), cargas (firmes na Adaptação, subindo
-  na Construção), nenhuma dor articular nas últimas 2 semanas e 80% de
-  constância nas 2 últimas semanas. Os números são de cada plano, no objeto
-  `prontidao` de `js/planos/<perfil>/regras.js`; o motor só faz a conta.
+  escolhida**. Ela acaba quando os 4 critérios fecham: tempo mínimo na fase,
+  cargas (firmes na Adaptação, subindo na Construção), nenhuma dor articular
+  nas últimas 2 semanas e 80% de constância nas 2 últimas semanas. Os números
+  são de cada plano, no objeto `prontidao` de `js/planos/<perfil>/regras.js`;
+  o motor só faz a conta.
+  - **Não existe critério de prática.** A passagem não cobra ter feito cada
+    exercício um número mínimo de vezes: quem cuida da frequência é a
+    constância. Por isso não há `praticaMinima` no `regras.js` de nenhum
+    plano.
   - A **3ª fase** não passa por prontidão: a semana leve entra por cansaço
     depois de 3 semanas (2 exercícios com a carga baixada ou dor), ou ao
     completar 6. A **semana leve** fecha com 7 dias.
   - Mais de 14 dias sem treinar volta à 1ª fase, marcada como **retorno**, com
-    tempo mínimo e prática menores (`ciclo.retorno`).
+    tempo mínimo menor (`ciclo.retorno`).
   - A fase pode atravessar ciclos (mudar os dias por semana não a reinicia):
     por isso ela tem o próprio início, em `ciclo.inicioDaFase`.
   - **Fase travada** (2 semanas além do mínimo): o Início destaca o que falta,
     com a dica do plano.
-  - A pessoa pode avançar antes da hora; o app só mostra um aviso.
+  - A pessoa pode avançar antes da hora; o app só mostra um aviso. O caminho
+    é sempre o mesmo, com ciclo em andamento ou sem nenhum: o Novo ciclo
+    (`#/novo-ciclo`), aberto pelo link fixo do cartão da fase no Início
+    ("Mudar de fase ou de dias por semana") e pelo botão "Montar novo ciclo:
+    fase e dias" na tela Ciclo.
   - Detalhes e os critérios em tabela: `docs/fases-e-maquinas.md`.
 - **Treino de 5 dias do Bruno, troca livre e nomes da polia:** detalhes em
   `docs/treino-5-dias.md`.
+- **O ciclo em andamento quando o plano muda** (`js/treino/regras-do-ciclo.js`):
+  `ciclo.treinos` é uma foto do plano tirada na criação do ciclo, e é isso que
+  mantém o mesmo treino do começo ao fim. Uma mudança no plano, então, não
+  chega sozinha a quem está no meio de um ciclo.
+  - `treinosForaDoPlano(ciclo)` compara treino a treino, pelo id (a letra),
+    com o que `montarTreinos` faria hoje; a ordem não entra na conta, porque o
+    rodízio é arrastável. Havendo diferença, o Início e a tela Ciclo mostram a
+    faixa "O plano de treinos mudou" (`faixaDoPlanoMudou`, em
+    `js/telas/comum.js`).
+  - `atualizarTreinosDoCiclo(ciclo)` remonta os treinos e os dias a mais ainda
+    não feitos. Ficam como estão: histórico, cargas, fase, `inicioDaFase`, a
+    ordem escolhida no arrasto e quem é o próximo (remapeado pelo id). A
+    sessão em andamento tem a própria cópia dos exercícios, então ela termina
+    como começou.
+  - **O histórico guarda o nome do dia:** `concluirTreino` grava `letra` e
+    `nome` na sessão, e `rotuloDoFeito(ciclo, sessao)` prefere esses campos.
+    Assim um treino feito como "Superior A" não vira "Empurrar" quando o ciclo
+    é atualizado. A tela Ciclo e a planilha usam essa função.
+  - A migração 5 → 6 do estado (`js/estado.js`) chama a mesma função: é o
+    mesmo remonte, por caminhos diferentes.
 - **Treino feito fora do app** (`#/registrar`, botão "Registrar treino feito
   fora" no Início): para o dia em que você treinou com outra pessoa ou em
   outra academia. Três caminhos: escolher os exercícios, copiar um treino do
@@ -196,9 +224,9 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
     exercício do plano: a sessão é montada de novo a partir de
     `ciclo.treinos`.
   - **A carga fica no id do exercício feito**; o exercício da linha do plano
-    fica em `item.base` e vai para o registro da sessão no campo `base`. A
-    prontidão conta o treino como prática do exercício do plano (`contaNaPratica`,
-    em `prontidao.js`); a carga, não, que é de outro aparelho.
+    fica em `item.base` e vai para o registro da sessão no campo `base`, que é
+    como a tela sabe que houve troca. A carga não volta para o exercício do
+    plano: é outro aparelho.
   - A dose de quem entra vem de `doseSugerida` (`js/treino/gerador.js`): a
     linha do plano em que ele aparece; se não aparece, as séries de quem ele
     substitui e a faixa mais comum do plano para o tipo dele. Assim um isolado
@@ -209,9 +237,9 @@ atualizar o documento lá e refletir aqui só o que o site aplica.
   quando o aparelho não existe na academia (é o caso do
   `supino-inclinado-maquina`) ou quando ele pedir — nunca por sair de um
   treino. Quem saiu de um treino guarda `contaComo` apontando para quem ocupou
-  o lugar dele: o histórico e as cargas continuam salvos, e os treinos antigos
-  contam como prática do novo (mas não como carga dele, que é de outro
-  aparelho). **Nenhum id é reaproveitado por outro exercício.**
+  o lugar dele: o histórico e as cargas continuam salvos, cada um no seu id
+  (a carga do que saiu não vira carga do novo, que é outro aparelho).
+  **Nenhum id é reaproveitado por outro exercício.**
 - **Progressão** (`js/treino/progressao.js`): bateu o topo da faixa em todas
   as séries → sobe a carga no treino seguinte, no `incremento` do exercício.
   Não atingiu o mínimo em 2 sessões seguidas → mantém; na 3ª → baixa ~10%.

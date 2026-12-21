@@ -1,7 +1,7 @@
 import { montarTreinos, montarExtra } from './gerador.js';
 import { prontidao, inicioDaFase, pausaLonga } from './prontidao.js';
 import { CONFIG } from '../config.js';
-import { FASES, OPCOES, DIAS_A_MAIS, DESCANSO, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
+import { FASES, OPCOES, DIAS_A_MAIS, GRUPOS_A_MAIS, DESCANSO, MAXIMO_DE_TREINOS_NA_SEMANA, buscarFase } from '../dados/modelos.js';
 import { regras } from '../planos/index.js';
 import { hojeISO, somarDias, diferencaDias, dataCurta } from '../util/datas.js';
 
@@ -87,6 +87,17 @@ export function nomeDoTreino(treino, treinoId = treino?.id) {
   return treino?.nome ?? `Treino ${treinoId}`;
 }
 
+// Letra e nome de um treino do histórico. Quando o plano muda e os treinos do
+// ciclo são remontados, a sessão guarda o nome que o treino tinha no dia
+// (sessao.letra e sessao.nome): o que foi feito não muda de nome depois.
+export function rotuloDoFeito(ciclo, sessao) {
+  const treino = buscarTreino(ciclo, sessao.treinoId);
+  return {
+    letra: sessao.letra ?? letraDoTreino(treino, sessao.treinoId),
+    nome: sessao.nome ?? nomeDoTreino(treino, sessao.treinoId),
+  };
+}
+
 export function proximoTreino(ciclo) {
   return ciclo.treinos[ciclo.proximo % ciclo.treinos.length];
 }
@@ -118,12 +129,24 @@ export function definirProximo(ciclo, treinoId) {
 
 // Registra um treino feito. Se ela fizer um treino fora da ordem, a fila
 // continua a partir dele. Um dia a mais não mexe na fila.
+//
+// A sessão guarda a letra e o nome do treino como ele era no dia: assim o
+// histórico não muda de nome quando o plano muda e o ciclo é atualizado.
 export function concluirTreino(ciclo, treinoId, data = hojeISO()) {
   const adicionado = treinoAdicionado(ciclo, treinoId);
   const posicao = ciclo.treinos.findIndex((treino) => treino.id === treinoId);
   if (!adicionado && posicao === -1) throw new Error(`O ${treinoId} não faz parte deste ciclo.`);
 
-  const sessao = { id: novoId('sessao'), treinoId, data, proximoAntes: ciclo.proximo, ...(adicionado ? { extra: true } : {}) };
+  const treino = adicionado ?? ciclo.treinos[posicao];
+  const sessao = {
+    id: novoId('sessao'),
+    treinoId,
+    data,
+    letra: letraDoTreino(treino, treinoId),
+    nome: nomeDoTreino(treino, treinoId),
+    proximoAntes: ciclo.proximo,
+    ...(adicionado ? { extra: true } : {}),
+  };
   ciclo.sessoes.push(sessao);
   if (!adicionado) ciclo.proximo = (posicao + 1) % ciclo.treinos.length;
   return sessao;
@@ -288,6 +311,80 @@ export function removerTreinoAdicionado(ciclo, treinoId) {
   if (ciclo.sessoes.some((sessao) => sessao.treinoId === treinoId)) return false;
   ciclo.extras = ciclo.extras.filter((treino) => treino.id !== treinoId);
   return true;
+}
+
+// --- O plano mudou depois que o ciclo começou ----------------------------------
+
+// Os treinos do ciclo são montados uma vez, quando o ciclo começa, e ficam
+// salvos nele: é isso que mantém o mesmo treino do começo ao fim. Quando o
+// plano muda (um treino novo, outro exercício numa linha, outra faixa), o
+// ciclo em andamento continua com os treinos de antes, e a mudança só
+// apareceria no próximo ciclo. As funções abaixo mostram essa diferença na
+// tela Ciclo e no Início e deixam atualizar o ciclo em andamento, sem mexer
+// no histórico, nas cargas, na fase nem na fila.
+
+// Os treinos que o plano de hoje montaria para este ciclo.
+export function treinosDoPlano(ciclo) {
+  if (!ciclo?.fase || !ciclo?.diasPorSemana || !OPCOES[ciclo.diasPorSemana]) return null;
+  return montarTreinos({ diasPorSemana: ciclo.diasPorSemana, fase: ciclo.fase });
+}
+
+// Os treinos do ciclo que ficaram diferentes do plano de hoje, comparados um a
+// um pelo id (a letra da anilha). A ordem não entra na conta: o rodízio é
+// arrastável, e arrastar não deixa o ciclo para trás.
+export function treinosForaDoPlano(ciclo) {
+  const doPlano = treinosDoPlano(ciclo);
+  if (!doPlano) return [];
+  return doPlano.filter((doPlanoDeHoje) => {
+    const noCiclo = (ciclo.treinos ?? []).find((treino) => treino.id === doPlanoDeHoje.id);
+    return !noCiclo || JSON.stringify(noCiclo) !== JSON.stringify(doPlanoDeHoje);
+  });
+}
+
+// Remonta os treinos do ciclo com o plano de hoje. Os ids e as letras não
+// mudam, porque a sequência tem o mesmo tamanho; a ordem escolhida no arrasto
+// é mantida, e "proximo", "sessoes" e "extras" continuam onde estão. Antes de
+// trocar, cada sessão guarda o nome que o treino tinha no dia, para o
+// histórico não mudar de nome junto. Um dia a mais já feito não é remontado:
+// o que ele registrou está na sessão. O treino em andamento termina como
+// começou, porque a sessão tem a própria cópia dos exercícios.
+export function atualizarTreinosDoCiclo(ciclo) {
+  const doPlano = treinosDoPlano(ciclo);
+  if (!doPlano) return false;
+
+  const feitos = new Set((ciclo.sessoes ?? []).map((sessao) => sessao.treinoId));
+  const antigos = new Map([...(ciclo.treinos ?? []), ...(ciclo.extras ?? [])].map((treino) => [treino.id, treino]));
+  for (const sessao of ciclo.sessoes ?? []) {
+    const treino = antigos.get(sessao.treinoId);
+    if (!treino) continue;
+    sessao.letra ??= letraDoTreino(treino, sessao.treinoId);
+    sessao.nome ??= nomeDoTreino(treino, sessao.treinoId);
+  }
+
+  const atual = (ciclo.treinos ?? [])[ciclo.proximo] ?? null;
+  const porId = new Map(doPlano.map((treino) => [treino.id, treino]));
+  const naOrdemDoCiclo = (ciclo.treinos ?? []).map((treino) => porId.get(treino.id)).filter(Boolean);
+  const naOrdem = new Set(naOrdemDoCiclo);
+  ciclo.treinos = [...naOrdemDoCiclo, ...doPlano.filter((treino) => !naOrdem.has(treino))];
+  ciclo.proximo = Math.max(0, ciclo.treinos.findIndex((treino) => treino.id === atual?.id));
+  ciclo.extras = (ciclo.extras ?? []).map((treino) => (feitos.has(treino.id) ? treino : remontarExtra(ciclo, treino) ?? treino));
+  return true;
+}
+
+// Um dia a mais ainda não feito, montado de novo com o plano de hoje.
+function remontarExtra(ciclo, treino) {
+  const { semana, posicao, grupo, origem } = treino.extra ?? {};
+  if (!Number.isFinite(posicao)) return null; // treino registrado à mão: não vem do plano
+  const chaves = grupo ? GRUPOS_A_MAIS[grupo]?.chaves ?? [] : [];
+  return montarExtra({
+    id: treino.id,
+    diasPorSemana: ciclo.diasPorSemana,
+    fase: ciclo.fase,
+    posicao,
+    semana,
+    vezesDoGrupo: Math.max(0, chaves.indexOf(origem)),
+    intervaladoLivre: Boolean(treino.cardio?.intervalado),
+  });
 }
 
 // --- Fases e constância --------------------------------------------------------
